@@ -6,6 +6,8 @@ Agent Scopeway installs a durable development workflow into an existing reposito
 
 Two exploratory Codex comparisons passed the same required correctness checks in both arms. On the latest small fix, Scopeway used 68% more reported tokens and 76% more task time with preparation and installation excluded. These observations do not establish an efficiency or quality advantage; the report includes the patches, regression review and measurement limits.
 
+A separate [landing-page review](docs/benchmarks/landing-review.md) retains both independently generated designs with a local comparison viewer. Both pages pass ten independent browser checks. Both GPT-6.1 Sol ultra sessions reached their shared ten-minute limit, so token usage is unknown and no speed or token advantage is established.
+
 ## Install into a repository
 
 Requires Node.js 22 or later. From this checkout, point the CLI at your project:

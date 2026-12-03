@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-03T19:57:18.200Z",
+  "kind": "comparison-viewer-review",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Default comparison loads both original desktop pages",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "visible": [
+          "baseline",
+          "scopeway"
+        ],
+        "frames": [
+          {
+            "width": 1440,
+            "height": 900,
+            "heading": "Good work needs\na way back."
+          },
+          {
+            "width": 1440,
+            "height": 900,
+            "heading": "A durable workflow.\nRight in your repo."
+          }
+        ],
+        "selected": [
+          "Both designs",
+          "Desktop"
+        ]
+      }
+    },
+    {
+      "name": "Phone selector applies equal 390x844 frames",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "visible": [
+          "baseline",
+          "scopeway"
+        ],
+        "frames": [
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "Good work needs\na way back."
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "A durable workflow.\nRight in your repo."
+          }
+        ],
+        "selected": [
+          "Both designs",
+          "Phone"
+        ]
+      }
+    },
+    {
+      "name": "Single-design selector shows only Scopeway",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "visible": [
+          "scopeway"
+        ],
+        "frames": [
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "Good work needsa way back."
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "A durable workflow.\nRight in your repo."
+          }
+        ],
+        "selected": [
+          "With Scopeway",
+          "Phone"
+        ]
+      }
+    },
+    {
+      "name": "Both mode restores equal short-laptop frames",
+      "passed": true,
+      "detail": {
+        "width": 1440,
+        "scrollWidth": 1425,
+        "visible": [
+          "baseline",
+          "scopeway"
+        ],
+        "frames": [
+          {
+            "width": 1280,
+            "height": 720,
+            "heading": "Good work needs\na way back."
+          },
+          {
+            "width": 1280,
+            "height": 720,
+            "heading": "A durable workflow.\nRight in your repo."
+          }
+        ],
+        "selected": [
+          "Both designs",
+          "Short laptop"
+        ]
+      }
+    },
+    {
+      "name": "Comparison controls and frames fit a phone document",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "visible": [
+          "baseline",
+          "scopeway"
+        ],
+        "frames": [
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "Good work needs\na way back."
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "heading": "A durable workflow.\nRight in your repo."
+          }
+        ],
+        "selected": [
+          "Both designs",
+          "Phone"
+        ]
+      }
+    },
+    {
+      "name": "Original-page links return actual pages",
+      "passed": true,
+      "detail": [
+        {
+          "status": 200,
+          "path": "/baseline/index.html"
+        },
+        {
+          "status": 200,
+          "path": "/scopeway/index.html"
+        }
+      ]
+    }
+  ]
+}
