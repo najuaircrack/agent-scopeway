@@ -17,9 +17,9 @@
   ],
   "nextParentMilestone": "Select any broader study from actual results with an explicit session allowance",
   "mode": "solo",
-  "state": "active",
-  "revision": 10,
-  "owner": "coordinator",
+  "state": "done",
+  "revision": 12,
+  "owner": null,
   "owns": [
     "README.md",
     "docs/benchmarks/general-purpose.md",
@@ -35,24 +35,24 @@
       "outcome": "Document the general-purpose core and keep Apple guidance and individual design examples scoped to relevant projects.",
       "required": true,
       "status": "passed",
-      "evidence": "The current README and evaluation plan preserve the general-purpose core and keep domain design guidance optional."
+      "evidence": "README and the comparison report preserve the general-purpose core, optional domain guidance and explicit limits on user-benefit claims."
     },
     {
       "id": "A2",
       "outcome": "Execute and retain one matched two-session coding pair with frozen source, prompt, model, effort, independent evaluator and identical deadlines, preserving failures and incomplete measurements.",
       "required": true,
-      "status": "unmet",
-      "evidence": "Both current-toolkit attempts used the matched frozen protocol but were refused by the provider before coding. The 24-skill treatment setup is verified; no comparative implementation exists."
+      "status": "passed",
+      "evidence": "Both fresh sessions completed with the same agentrouter profile, gpt-6.1-sol model, max effort, frozen contract-change inputs, independent evaluator, ten-minute deadline and two-session allowance. Both passed all three acceptance groups."
     },
     {
       "id": "A3",
       "outcome": "Independently grade and review both actual outputs, publish a privacy-reviewed comparison with overhead and limits, verify documentation and commit the scoped changes.",
       "required": true,
-      "status": "unmet",
-      "evidence": "Sanitized failures, unchanged-source review and the frozen grader results are retained. Actual output review and performance measurements remain unavailable."
+      "status": "passed",
+      "evidence": "Reviewed both delivered source/test patches without repairs, reran normal project checks, verified unchanged outputs, retained privacy-reviewed telemetry and artifacts, and documented the mixed result and measurement limits."
     }
   ],
-  "nextAction": "Run node bin/scopeway.mjs bench run --scenario contract-change --id general-contract-20261204-r3 --profile agentrouter --model gpt-6.1-sol --effort max --timeout-ms 600000 --live --max-sessions 2. Inspect and retain both actual outputs before reporting the result.",
+  "nextAction": "Use the observed eighteen-versus-nine command trace to reduce avoidable serial discovery work, preserve the full skill library and accepted behavior, then obtain an explicit allowance for repeated matched unfamiliar-task comparisons. Do not claim a universal performance or cost win from this single mixed result.",
   "acceptanceIdentity": "acc9c6869d046a95940abffe0ebc50952132a8847b371eed89ccfbad53aa5e52",
   "latestAmendment": {
     "revision": 9,
@@ -295,7 +295,134 @@
     }
   ],
   "observations": [],
-  "submission": null,
+  "submission": {
+    "actor": "coordinator",
+    "at": "2026-12-03T22:19:48.989Z",
+    "summary": "Complete and retain the explicitly authorized AgentRouter comparison. Both arms pass; treatment has fewer reported total tokens but takes longer and has higher uncached input and output.",
+    "changedFiles": [
+      "README.md",
+      "docs/benchmarks/general-purpose.md",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/results.json",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/prompt.txt",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/baseline.patch",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/treatment.patch"
+    ],
+    "criteria": [
+      {
+        "id": "A1",
+        "status": "passed",
+        "evidence": "README and the comparison report preserve the general-purpose core, optional domain guidance and explicit limits on user-benefit claims."
+      },
+      {
+        "id": "A2",
+        "status": "passed",
+        "evidence": "Both fresh sessions completed with the same agentrouter profile, gpt-6.1-sol model, max effort, frozen contract-change inputs, independent evaluator, ten-minute deadline and two-session allowance. Both passed all three acceptance groups."
+      },
+      {
+        "id": "A3",
+        "status": "passed",
+        "evidence": "Reviewed both delivered source/test patches without repairs, reran normal project checks, verified unchanged outputs, retained privacy-reviewed telemetry and artifacts, and documented the mixed result and measurement limits."
+      }
+    ],
+    "checks": [
+      {
+        "command": "Frozen baseline Codex stage through agentrouter",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/baseline",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Actual completed session with complete usage and all three frozen independent acceptance groups passed.",
+        "criteria": [
+          "A2"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+      },
+      {
+        "command": "Frozen treatment Codex stage through agentrouter",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/treatment",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Actual completed session with complete usage and all three frozen independent acceptance groups passed.",
+        "criteria": [
+          "A2"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/baseline",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Independent post-delivery ordinary verification passed 18 tests without changing source.",
+        "criteria": [
+          "A3"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/treatment",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Independent post-delivery ordinary verification passed 11 tests without changing source.",
+        "criteria": [
+          "A3"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+      },
+      {
+        "command": "node bin/scopeway.mjs verify --full",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Current metadata, skills, task records, JSON and local documentation links pass.",
+        "criteria": [
+          "A1",
+          "A3"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null
+      }
+    ],
+    "review": {
+      "actor": "coordinator",
+      "method": "frozen-output-source-and-measurement-review",
+      "evidence": "Reviewed both real output patches, independent acceptance, normal tests, immutable source hashes, profile/model/effort matching and telemetry. Cached, uncached and output counts remain separate. Found no evidence establishing an overall performance or billing win."
+    },
+    "limitations": [
+      "One synthetic JavaScript package and one baseline-first pair do not establish general user benefit, cross-language quality or a stable speed difference.",
+      "Provider-reported tokens include cached input. Reasoning-token detail and actual billing are unavailable; lower input-plus-output does not establish lower cost.",
+      "Provider latency, global client configuration, caching and stochastic generation remain confounds.",
+      "No evaluator, generated implementation or test suite was repaired by the coordinator. Test counts are descriptive, not quality scores.",
+      "Earlier unfavorable comparisons and provider refusals remain unchanged; this provider/max-effort trial is not pooled with them."
+    ],
+    "nextAction": "Use the observed eighteen-versus-nine command trace to reduce avoidable serial discovery work, preserve the full skill library and accepted behavior, then obtain an explicit allowance for repeated matched unfamiliar-task comparisons. Do not claim a universal performance or cost win from this single mixed result.",
+    "integrationEvidence": "Both independent installed workspaces completed the actual producer/helper/consumer migration and passed their normal entry point plus the frozen held-out evaluator. No coordinator repairs or additional model session were used.",
+    "acceptanceIdentity": "acc9c6869d046a95940abffe0ebc50952132a8847b371eed89ccfbad53aa5e52",
+    "snapshots": {
+      "README.md": "2a96a40f6dd1c7b7d316c29f8a1efb545d2443e26395b47876f4a313fa475b6d",
+      "docs/benchmarks/general-purpose.md": "c0ef6fb4636a607542204572703823f224bd5ebed22bad5975cc6a0a2ca680f6",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/results.json": "37b40e5eded2793d7b4ad43e9ed64a8a2d1d2cdc4ece4582302ab7543a339266",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/prompt.txt": "791653ae14773484ad19bd4384ff806fda92a754caa0c3d22c9e107448e2b728",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/baseline.patch": "1ccd0069f015e6f0e092bfa6a430b7bfc4bd9f18898bdd45630403353110777a",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/treatment.patch": "70d8869f1c7674c8f5764033602956733c2e66344a9131c0b7f1637a368bf0b3"
+    },
+    "evidenceInputs": [
+      ".scopeway/config.json",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/results.json",
+      "bench/scenarios.json",
+      "bench/evaluators.mjs"
+    ],
+    "inputSnapshots": {
+      ".scopeway/config.json": "2c28a3344114eb95088076125e208b1f44578356c5954033a96f9799aff14748",
+      "docs/benchmarks/evidence/general-contract-20261204-r3/results.json": "37b40e5eded2793d7b4ad43e9ed64a8a2d1d2cdc4ece4582302ab7543a339266",
+      "bench/scenarios.json": "01fa5583eb9f6791fa8a6e0659304b96aa41dde63119b5561dad8b5f19b570c2",
+      "bench/evaluators.mjs": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be"
+    }
+  },
   "history": [
     {
       "revision": 1,
@@ -862,8 +989,158 @@
         "priorState": "blocked",
         "priorOwner": null
       }
+    },
+    {
+      "revision": 11,
+      "at": "2026-12-03T22:19:48.998Z",
+      "actor": "coordinator",
+      "action": "submit",
+      "summary": "Complete and retain the explicitly authorized AgentRouter comparison. Both arms pass; treatment has fewer reported total tokens but takes longer and has higher uncached input and output.",
+      "nextAction": "Use the observed eighteen-versus-nine command trace to reduce avoidable serial discovery work, preserve the full skill library and accepted behavior, then obtain an explicit allowance for repeated matched unfamiliar-task comparisons. Do not claim a universal performance or cost win from this single mixed result.",
+      "details": {
+        "submission": {
+          "actor": "coordinator",
+          "at": "2026-12-03T22:19:48.989Z",
+          "summary": "Complete and retain the explicitly authorized AgentRouter comparison. Both arms pass; treatment has fewer reported total tokens but takes longer and has higher uncached input and output.",
+          "changedFiles": [
+            "README.md",
+            "docs/benchmarks/general-purpose.md",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/results.json",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/prompt.txt",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/baseline.patch",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/treatment.patch"
+          ],
+          "criteria": [
+            {
+              "id": "A1",
+              "status": "passed",
+              "evidence": "README and the comparison report preserve the general-purpose core, optional domain guidance and explicit limits on user-benefit claims."
+            },
+            {
+              "id": "A2",
+              "status": "passed",
+              "evidence": "Both fresh sessions completed with the same agentrouter profile, gpt-6.1-sol model, max effort, frozen contract-change inputs, independent evaluator, ten-minute deadline and two-session allowance. Both passed all three acceptance groups."
+            },
+            {
+              "id": "A3",
+              "status": "passed",
+              "evidence": "Reviewed both delivered source/test patches without repairs, reran normal project checks, verified unchanged outputs, retained privacy-reviewed telemetry and artifacts, and documented the mixed result and measurement limits."
+            }
+          ],
+          "checks": [
+            {
+              "command": "Frozen baseline Codex stage through agentrouter",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/baseline",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Actual completed session with complete usage and all three frozen independent acceptance groups passed.",
+              "criteria": [
+                "A2"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+            },
+            {
+              "command": "Frozen treatment Codex stage through agentrouter",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/treatment",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Actual completed session with complete usage and all three frozen independent acceptance groups passed.",
+              "criteria": [
+                "A2"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+            },
+            {
+              "command": "npm test",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/baseline",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Independent post-delivery ordinary verification passed 18 tests without changing source.",
+              "criteria": [
+                "A3"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+            },
+            {
+              "command": "npm test",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r3/contract-change-1/treatment",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Independent post-delivery ordinary verification passed 11 tests without changing source.",
+              "criteria": [
+                "A3"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r3/results.json"
+            },
+            {
+              "command": "node bin/scopeway.mjs verify --full",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Current metadata, skills, task records, JSON and local documentation links pass.",
+              "criteria": [
+                "A1",
+                "A3"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null
+            }
+          ],
+          "review": {
+            "actor": "coordinator",
+            "method": "frozen-output-source-and-measurement-review",
+            "evidence": "Reviewed both real output patches, independent acceptance, normal tests, immutable source hashes, profile/model/effort matching and telemetry. Cached, uncached and output counts remain separate. Found no evidence establishing an overall performance or billing win."
+          },
+          "limitations": [
+            "One synthetic JavaScript package and one baseline-first pair do not establish general user benefit, cross-language quality or a stable speed difference.",
+            "Provider-reported tokens include cached input. Reasoning-token detail and actual billing are unavailable; lower input-plus-output does not establish lower cost.",
+            "Provider latency, global client configuration, caching and stochastic generation remain confounds.",
+            "No evaluator, generated implementation or test suite was repaired by the coordinator. Test counts are descriptive, not quality scores.",
+            "Earlier unfavorable comparisons and provider refusals remain unchanged; this provider/max-effort trial is not pooled with them."
+          ],
+          "nextAction": "Use the observed eighteen-versus-nine command trace to reduce avoidable serial discovery work, preserve the full skill library and accepted behavior, then obtain an explicit allowance for repeated matched unfamiliar-task comparisons. Do not claim a universal performance or cost win from this single mixed result.",
+          "integrationEvidence": "Both independent installed workspaces completed the actual producer/helper/consumer migration and passed their normal entry point plus the frozen held-out evaluator. No coordinator repairs or additional model session were used.",
+          "acceptanceIdentity": "acc9c6869d046a95940abffe0ebc50952132a8847b371eed89ccfbad53aa5e52",
+          "snapshots": {
+            "README.md": "2a96a40f6dd1c7b7d316c29f8a1efb545d2443e26395b47876f4a313fa475b6d",
+            "docs/benchmarks/general-purpose.md": "c0ef6fb4636a607542204572703823f224bd5ebed22bad5975cc6a0a2ca680f6",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/results.json": "37b40e5eded2793d7b4ad43e9ed64a8a2d1d2cdc4ece4582302ab7543a339266",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/prompt.txt": "791653ae14773484ad19bd4384ff806fda92a754caa0c3d22c9e107448e2b728",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/baseline.patch": "1ccd0069f015e6f0e092bfa6a430b7bfc4bd9f18898bdd45630403353110777a",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/treatment.patch": "70d8869f1c7674c8f5764033602956733c2e66344a9131c0b7f1637a368bf0b3"
+          },
+          "evidenceInputs": [
+            ".scopeway/config.json",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/results.json",
+            "bench/scenarios.json",
+            "bench/evaluators.mjs"
+          ],
+          "inputSnapshots": {
+            ".scopeway/config.json": "2c28a3344114eb95088076125e208b1f44578356c5954033a96f9799aff14748",
+            "docs/benchmarks/evidence/general-contract-20261204-r3/results.json": "37b40e5eded2793d7b4ad43e9ed64a8a2d1d2cdc4ece4582302ab7543a339266",
+            "bench/scenarios.json": "01fa5583eb9f6791fa8a6e0659304b96aa41dde63119b5561dad8b5f19b570c2",
+            "bench/evaluators.mjs": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be"
+          }
+        }
+      }
+    },
+    {
+      "revision": 12,
+      "at": "2026-12-03T22:19:49.026Z",
+      "actor": "coordinator",
+      "action": "complete",
+      "summary": "Complete the measured AgentRouter comparison milestone while retaining the mixed result and unproven broader performance goal.",
+      "nextAction": "Use the observed eighteen-versus-nine command trace to reduce avoidable serial discovery work, preserve the full skill library and accepted behavior, then obtain an explicit allowance for repeated matched unfamiliar-task comparisons. Do not claim a universal performance or cost win from this single mixed result.",
+      "details": {
+        "acceptanceIdentity": "acc9c6869d046a95940abffe0ebc50952132a8847b371eed89ccfbad53aa5e52",
+        "submissionAt": "2026-12-03T22:19:48.989Z"
+      }
     }
   ],
   "createdAt": "2026-12-03T21:18:54.270Z",
-  "updatedAt": "2026-12-03T22:06:49.063Z"
+  "updatedAt": "2026-12-03T22:19:49.026Z"
 }

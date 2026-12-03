@@ -1,0 +1,242 @@
+diff --git a/src/basket.mjs b/src/basket.mjs
+index 219ce4b..1eac7d6 100644
+--- a/src/basket.mjs
++++ b/src/basket.mjs
+@@ -2,15 +2,17 @@ import { quoteProduct } from './catalog.mjs';
+ import { formatMoney } from './money.mjs';
+ 
+ export function priceBasket(catalog, lines) {
+-  if (!lines.length) return { quantity: 0, label: 'Empty basket' };
+-  let quantity = 0, total = 0, currency = null;
++  if (!lines.length) return { quantity: 0, totalMinor: 0, currency: null, label: 'Empty basket' };
++  let quantity = 0, totalMinor = 0, currency = null;
+   for (const line of lines) {
+     if (!Number.isSafeInteger(line.quantity) || line.quantity < 1) throw new RangeError('Invalid quantity');
+     const quote = quoteProduct(catalog, line.sku);
+-    if (currency && currency !== quote.currency) throw new RangeError('Mixed currencies');
++    if (currency !== null && currency !== quote.currency) throw new RangeError('Mixed currencies');
+     currency = quote.currency;
+     quantity += line.quantity;
+-    total += quote.amount * line.quantity;
++    if (!Number.isSafeInteger(quantity)) throw new RangeError('Quantity sum exceeds safe integer range');
++    totalMinor += quote.amountMinor * line.quantity;
++    if (!Number.isSafeInteger(totalMinor)) throw new RangeError('Total exceeds safe integer range');
+   }
+-  return { quantity, label: formatMoney(total, currency) };
++  return { quantity, totalMinor, currency, label: formatMoney(totalMinor, currency) };
+ }
+diff --git a/src/catalog.mjs b/src/catalog.mjs
+index 4416f1a..643e706 100644
+--- a/src/catalog.mjs
++++ b/src/catalog.mjs
+@@ -1,5 +1,5 @@
+ export function quoteProduct(catalog, sku) {
+   if (!Object.hasOwn(catalog, sku)) throw new RangeError('Unknown SKU');
+   const item = catalog[sku];
+-  return { sku, amount: item.priceMinor / 100, currency: item.currency };
++  return { sku, amountMinor: item.priceMinor, currency: item.currency };
+ }
+diff --git a/src/money.mjs b/src/money.mjs
+index e715b4f..f9eef20 100644
+--- a/src/money.mjs
++++ b/src/money.mjs
+@@ -1,3 +1,5 @@
+-export function formatMoney(amount, currency) {
+-  return `${currency} ${amount.toFixed(2)}`;
++export function formatMoney(amountMinor, currency) {
++  const major = Math.floor(amountMinor / 100);
++  const minor = String(amountMinor % 100).padStart(2, '0');
++  return `${currency} ${major}.${minor}`;
+ }
+diff --git a/test/basket.test.mjs b/test/basket.test.mjs
+index afd4947..779d68b 100644
+--- a/test/basket.test.mjs
++++ b/test/basket.test.mjs
+@@ -5,3 +5,127 @@ import { priceBasket } from '../src/basket.mjs';
+ test('an ordinary basket keeps its human-readable total', () => {
+   assert.equal(priceBasket({ book: { priceMinor: 1250, currency: 'USD' } }, [{ sku: 'book', quantity: 1 }]).label, 'USD 12.50');
+ });
++
++test('returns the complete minor-unit contract and aggregates repeated lines', () => {
++  const catalog = {
++    book: { priceMinor: 1250, currency: 'USD' },
++    pen: { priceMinor: 29, currency: 'USD' },
++  };
++  assert.deepEqual(priceBasket(catalog, [
++    { sku: 'book', quantity: 2 },
++    { sku: 'pen', quantity: 3 },
++    { sku: 'pen', quantity: 1 },
++  ]), { quantity: 6, totalMinor: 2616, currency: 'USD', label: 'USD 26.16' });
++});
++
++test('an empty basket returns the complete empty contract', () => {
++  assert.deepEqual(priceBasket({}, []), {
++    quantity: 0, totalMinor: 0, currency: null, label: 'Empty basket',
++  });
++});
++
++test('adds minor units exactly without floating-point dollar calculations', () => {
++  assert.deepEqual(priceBasket({
++    first: { priceMinor: 10, currency: 'EUR' },
++    second: { priceMinor: 20, currency: 'EUR' },
++  }, [{ sku: 'first', quantity: 3 }, { sku: 'second', quantity: 3 }]), {
++    quantity: 6, totalMinor: 90, currency: 'EUR', label: 'EUR 0.90',
++  });
++});
++
++test('a nonempty free basket retains its currency and price label', () => {
++  assert.deepEqual(priceBasket({ gift: { priceMinor: 0, currency: 'USD' } }, [
++    { sku: 'gift', quantity: Number.MAX_SAFE_INTEGER },
++  ]), {
++    quantity: Number.MAX_SAFE_INTEGER, totalMinor: 0, currency: 'USD', label: 'USD 0.00',
++  });
++});
++
++test('accepts the maximum safe total and quantity with an exact label', () => {
++  assert.deepEqual(priceBasket({ cent: { priceMinor: 1, currency: 'USD' } }, [
++    { sku: 'cent', quantity: Number.MAX_SAFE_INTEGER },
++  ]), {
++    quantity: Number.MAX_SAFE_INTEGER,
++    totalMinor: Number.MAX_SAFE_INTEGER,
++    currency: 'USD',
++    label: 'USD 90071992547409.91',
++  });
++});
++
++test('accepts an accumulated total at the safe integer boundary', () => {
++  assert.deepEqual(priceBasket({
++    large: { priceMinor: Number.MAX_SAFE_INTEGER - 91, currency: 'USD' },
++    remainder: { priceMinor: 91, currency: 'USD' },
++  }, [{ sku: 'large', quantity: 1 }, { sku: 'remainder', quantity: 1 }]), {
++    quantity: 2,
++    totalMinor: Number.MAX_SAFE_INTEGER,
++    currency: 'USD',
++    label: 'USD 90071992547409.91',
++  });
++});
++
++test('rejects quantities that are not positive safe integers', () => {
++  const catalog = { book: { priceMinor: 1250, currency: 'USD' } };
++  for (const quantity of [0, -1, 1.5, NaN, Infinity, -Infinity,
++    Number.MAX_SAFE_INTEGER + 1, '2', null, undefined, 2n]) {
++    assert.throws(() => priceBasket(catalog, [{ sku: 'book', quantity }]), RangeError,
++      `quantity ${String(quantity)} must be rejected`);
++  }
++});
++
++test('rejects unknown SKUs through the actual basket consumer', () => {
++  assert.throws(() => priceBasket({}, [{ sku: 'missing', quantity: 1 }]), RangeError);
++  assert.throws(() => priceBasket({}, [{ sku: 'toString', quantity: 1 }]), RangeError);
++});
++
++test('rejects mixed currencies even for zero-priced products', () => {
++  assert.throws(() => priceBasket({
++    usd: { priceMinor: 0, currency: 'USD' },
++    eur: { priceMinor: 0, currency: 'EUR' },
++  }, [{ sku: 'usd', quantity: 1 }, { sku: 'eur', quantity: 1 }]), RangeError);
++});
++
++test('rejects a line total outside the safe integer range', () => {
++  assert.throws(() => priceBasket({
++    large: { priceMinor: Number.MAX_SAFE_INTEGER, currency: 'USD' },
++  }, [{ sku: 'large', quantity: 2 }]), RangeError);
++});
++
++test('rejects an accumulated total outside the safe integer range', () => {
++  assert.throws(() => priceBasket({
++    large: { priceMinor: Number.MAX_SAFE_INTEGER, currency: 'USD' },
++    cent: { priceMinor: 1, currency: 'USD' },
++  }, [{ sku: 'large', quantity: 1 }, { sku: 'cent', quantity: 1 }]), RangeError);
++});
++
++test('rejects an accumulated quantity outside the safe integer range', () => {
++  assert.throws(() => priceBasket({ gift: { priceMinor: 0, currency: 'USD' } }, [
++    { sku: 'gift', quantity: Number.MAX_SAFE_INTEGER },
++    { sku: 'gift', quantity: 1 },
++  ]), RangeError);
++});
++
++test('leaves frozen catalog records and basket lines unchanged on success and failure', () => {
++  const catalog = Object.freeze({
++    book: Object.freeze({ priceMinor: 1250, currency: 'USD' }),
++    euro: Object.freeze({ priceMinor: 1, currency: 'EUR' }),
++    large: Object.freeze({ priceMinor: Number.MAX_SAFE_INTEGER, currency: 'USD' }),
++    gift: Object.freeze({ priceMinor: 0, currency: 'USD' }),
++  });
++  const scenarios = [
++    { lines: [{ sku: 'book', quantity: 2 }], fails: false },
++    { lines: [{ sku: 'book', quantity: 1 }, { sku: 'book', quantity: 0 }], fails: true },
++    { lines: [{ sku: 'book', quantity: 1 }, { sku: 'missing', quantity: 1 }], fails: true },
++    { lines: [{ sku: 'book', quantity: 1 }, { sku: 'euro', quantity: 1 }], fails: true },
++    { lines: [{ sku: 'book', quantity: 1 }, { sku: 'large', quantity: 1 }], fails: true },
++    { lines: [{ sku: 'gift', quantity: Number.MAX_SAFE_INTEGER }, { sku: 'gift', quantity: 1 }], fails: true },
++  ];
++  for (const { lines, fails } of scenarios) {
++    lines.forEach(Object.freeze);
++    Object.freeze(lines);
++    const before = structuredClone({ catalog, lines });
++    if (fails) assert.throws(() => priceBasket(catalog, lines), RangeError);
++    else assert.equal(priceBasket(catalog, lines).label, 'USD 25.00');
++    assert.deepEqual({ catalog, lines }, before);
++  }
++});
+diff --git a/test/catalog.test.mjs b/test/catalog.test.mjs
+new file mode 100644
+index 0000000..66882b7
+--- /dev/null
++++ b/test/catalog.test.mjs
+@@ -0,0 +1,32 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { quoteProduct } from '../src/catalog.mjs';
++
++test('quotes expose exactly the integer-minor-unit API', () => {
++  for (const priceMinor of [0, 1, 1250, Number.MAX_SAFE_INTEGER]) {
++    const catalog = Object.freeze({
++      book: Object.freeze({ priceMinor, currency: 'USD' }),
++    });
++    const quote = quoteProduct(catalog, 'book');
++    assert.deepEqual(quote, { sku: 'book', amountMinor: priceMinor, currency: 'USD' });
++    assert.equal(Object.hasOwn(quote, 'amount'), false);
++    quote.amountMinor = 99;
++    assert.equal(catalog.book.priceMinor, priceMinor);
++  }
++});
++
++test('unknown and inherited catalog entries throw RangeError', () => {
++  const catalog = Object.create({ inherited: { priceMinor: 1, currency: 'USD' } });
++  for (const sku of ['missing', 'inherited', 'toString']) {
++    assert.throws(() => quoteProduct(catalog, sku), RangeError);
++  }
++});
++
++test('own SKU entries work in a catalog without a prototype', () => {
++  const catalog = Object.assign(Object.create(null), {
++    toString: { priceMinor: 29, currency: 'EUR' },
++  });
++  assert.deepEqual(quoteProduct(catalog, 'toString'), {
++    sku: 'toString', amountMinor: 29, currency: 'EUR',
++  });
++});
+diff --git a/test/money.test.mjs b/test/money.test.mjs
+new file mode 100644
+index 0000000..9e6c4bc
+--- /dev/null
++++ b/test/money.test.mjs
+@@ -0,0 +1,16 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { formatMoney } from '../src/money.mjs';
++
++test('formats integer minor units as readable two-decimal prices', () => {
++  for (const [amountMinor, expected] of [
++    [0, '0.00'], [1, '0.01'], [10, '0.10'], [29, '0.29'],
++    [99, '0.99'], [100, '1.00'], [101, '1.01'], [1250, '12.50'],
++    [10010, '100.10'],
++    [Number.MAX_SAFE_INTEGER - 1, '90071992547409.90'],
++    [Number.MAX_SAFE_INTEGER, '90071992547409.91'],
++  ]) {
++    assert.equal(formatMoney(amountMinor, 'USD'), `USD ${expected}`);
++  }
++  assert.equal(formatMoney(250, 'EUR'), 'EUR 2.50');
++});

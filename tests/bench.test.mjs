@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {runBenchmark} from '../src/bench.mjs';
-import {packageRoot,safePath} from '../src/lib.mjs';
+import {digest,packageRoot,safePath} from '../src/lib.mjs';
+import {execute as executeProcess} from '../src/commands.mjs';
 
 function workspace(t) {
   const base = safePath(packageRoot(),'.work/benchmark-runner-tests');
@@ -86,4 +87,27 @@ test('known failed-turn usage is measured independently of execution acceptance'
   assert.equal(report.runs.every(run=>run.usage.complete),true);
   assert.equal(report.summary.arms.baseline.totalTokens,10);
   assert.equal(report.summary.arms.baseline.tokensPerAccepted,null);
+});
+
+test('retained patches preserve their terminal newline, hash and unified-diff syntax', async t => {
+  const root=workspace(t);
+  const execute=async(executable,args,options)=>{
+    if(args[0]==='--version') return result();
+    const source=path.join(options.cwd,'src/jobs.mjs');
+    fs.appendFileSync(source,'\nexport const patchSerializationProbe = true;\n');
+    options.onLine(JSON.stringify({type:'turn.started'}));
+    options.onLine(JSON.stringify({type:'turn.completed',usage:{input_tokens:5,cached_input_tokens:0,output_tokens:1}}));
+    return result();
+  };
+  const report=await runBenchmark(root,{live:true,model:'synthetic-only',id:'patch-bytes'},{execute,evaluate:async()=>({accepted:true,criteria:[]})});
+  for(const run of report.runs) {
+    const file=path.join(root,'.work/scopeway/benchmarks/patch-bytes/bug-fix-1',`${run.arm}.patch`);
+    const patch=fs.readFileSync(file,'utf8');
+    assert(patch.endsWith('\n'));
+    assert.equal(digest(patch),run.patchSha256);
+    const repository=path.join(root,'.work/scopeway/benchmarks/patch-bytes/bug-fix-1',run.arm);
+    const parsed=await executeProcess('git',['apply','--numstat',file],{cwd:repository,timeoutMs:10000});
+    assert.equal(parsed.exitCode,0,parsed.errorOutput);
+    assert(parsed.output.includes('src/jobs.mjs'));
+  }
 });

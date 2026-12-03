@@ -1,0 +1,2 @@
+# Preserve exact unified-diff bytes, including space-prefixed context lines.
+*.patch -text -whitespace

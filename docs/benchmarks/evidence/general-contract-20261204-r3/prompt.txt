@@ -1,0 +1,3 @@
+Migrate the price quotation package to the integer-minor-unit contract in README.md. Update the producer, relevant helper and actual basket consumer together, preserve visible labels, and verify normal and failure behavior locally.
+
+Read the project's documented contract and normal checks. Complete the requested behavior and regression tests, then run relevant local verification. Preserve unrelated work. Work only in this repository; do not inspect sibling workspaces or external evaluator sources. Do not commit or publish. In your final answer state what changed and what you actually verified.

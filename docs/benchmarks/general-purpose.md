@@ -77,3 +77,34 @@ Freeze this protocol before either session. Keep the same current toolkit implem
 This is a distinct provider/effort trial, not a continuation of a refused session. Do not pool its timing or usage with the earlier OpenAI-profile refusals. Retain actual outputs, patches, observed source/test changes, independent acceptance and complete or unknown telemetry. Run each produced implementation's normal project checks after coding. Any comparison claim requires equal accepted behavior and comparable measurements; a single pair remains exploratory.
 
 Status at protocol freeze: not executed. Observed results will be appended separately.
+
+### Observed AgentRouter result
+
+Both `general-contract-20261204-r3` sessions completed through the explicitly requested `agentrouter` profile. The current 24-skill toolkit and baseline both passed the same three frozen acceptance groups. The coordinator made no repairs to either output. The [retained report](evidence/general-contract-20261204-r3/results.json), [shared prompt](evidence/general-contract-20261204-r3/prompt.txt), [baseline patch](evidence/general-contract-20261204-r3/baseline.patch) and [Scopeway patch](evidence/general-contract-20261204-r3/treatment.patch) preserve the result separately from the earlier provider refusals.
+
+| Measurement | Baseline | Scopeway |
+| --- | ---: | ---: |
+| Independent required acceptance | 3/3 | 3/3 |
+| Agent time | 185.362 s | 282.342 s |
+| Independent primary grading | 0.076 s | 0.058 s |
+| Agent plus primary grading | 185.438 s | 282.400 s |
+| Reported input tokens | 357,661 | 239,708 |
+| Cached input, already included above | 306,291 | 183,952 |
+| Uncached input | 51,370 | 55,756 |
+| Output tokens | 6,909 | 10,631 |
+| Input plus output tokens | 364,570 | 250,339 |
+| Agent command calls | 9 | 18 |
+| Toolkit-related command calls | 0 | 7 |
+| Ordinary tests independently rerun after delivery | 18 passed | 11 passed |
+
+Scopeway used **31.33% fewer reported input-plus-output tokens** and **52.29% more agent-plus-primary-grading time**. Uncached input increased 8.54% and output increased 53.87%. Cached input is a subset of input and must not be added twice. The drop in total tokens is not a demonstrated billing reduction: provider billing and reasoning-token detail are unavailable. No overall performance win is established.
+
+Both workspaces and treatment installation were finished before either timed agent began. Treatment installation took 1.839 s and is excluded from task timing. The coordinator's ordinary `npm test` checks took another 0.358 s for baseline and 0.331 s for treatment; those post-delivery verification costs are retained separately, and neither changed the delivered source. Both outputs also passed `git diff --check`.
+
+Source review found both changes coherent across producer, helper and real consumer, including exact safe-integer labels, empty output and required overflow/currency checks. Baseline adds direct formatter, inherited-SKU and frozen-input coverage; treatment adds validation for catalog and formatter inputs beyond the valid-catalog precondition. Test counts and extra validation are not comparative quality scores. The fixed evaluator and this review do not establish equal quality on all untested cases.
+
+The treatment actually read the compact toolkit entry, loaded `backend-contracts` and `test-design`, discovered and routed the package, and used the registered test runner. This is observed file/CLI use; it does not certify automatic native skill selection. Eighteen command calls versus nine, including seven toolkit-related calls, identify a concrete candidate for reducing serial discovery steps. Their causal share of time has not been isolated from provider latency and model behavior.
+
+This completes the comparison milestone, not the parent goal of a generally faster or cheaper toolkit. One synthetic JavaScript task, one baseline-first pair, global client configuration, cache differences and provider variability limit the inference. Earlier unfavorable trials and refusals remain unchanged. The next improvement should target observed workflow overhead, followed by an explicitly budgeted repeated study across unfamiliar tasks and languages.
+
+The original runner trimmed the final newline from its retained diffs. Those raw patch bytes and their original hashes remain unchanged. The [apply-ready baseline patch](evidence/general-contract-20261204-r3/baseline.apply.patch) and [apply-ready Scopeway patch](evidence/general-contract-20261204-r3/treatment.apply.patch) append only that missing newline; [artifact metadata](evidence/general-contract-20261204-r3/artifacts.json) records both identities. The exporter is corrected for future runs, with a regression check for actual patch parsing. No generated application source, test, acceptance result or measurement was changed by this artifact repair.
