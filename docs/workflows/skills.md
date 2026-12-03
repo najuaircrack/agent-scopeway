@@ -1,0 +1,15 @@
+# Skill selection, integrity, and maintenance
+
+Use `node tools/scopeway.mjs skills list` to inspect selected metadata and `node tools/scopeway.mjs skills verify` to check integrity. Read the applicable `SKILL.md`; substantial references load only for the current problem. The nine default entries use the same task engine. Optional web, backend, native, and parallel guidance stays unselected until the repository needs it.
+
+The canonical installed source is `.scopeway/runtime/skills/catalog.json` and its selected entry files. Before installation the package's `skills/catalog.json` is used. A missing installed catalog is an error rather than a silent switch to package defaults. The original catalog records actual SHA-256 bytes, license identity, tags, and positive/negative cases. Original authorship is explicit; no upstream import is implied by a citation.
+
+Filesystem routing makes selected files readable to an agent. Optional namespaced Codex entries under `.agents/skills/` point to canonical content and retain the same trigger description. Their installation receipt and metadata are verified separately. A generated file or successful hash check does not establish that a particular client discovered or invoked it. Record actual client version and invocation evidence before claiming live support. Do not install globally or change account settings through this workflow.
+
+For a new skill, define the task, confusable negative cases, and the non-obvious guidance that changes decisions. Keep the entry concise. Use supporting files only when they have a concrete consumer and are routed from the entry. Prefer instructions to scripts unless deterministic behavior warrants code; execute and verify new helpers when authorized. No competing journal, plan, updater, bootstrap, or imported permission rule is installed.
+
+For an import, select immutable source paths and review the actual license and notices. Record upstream URL/revision/path/hash, local hash, adaptation reason, helper review, and retained notice paths. A popularity count or a repository license label is insufficient evidence about a selected file. Defer ambiguous imports. Verify containment before reading or copying paths. Native copies remain generated artifacts from one source.
+
+Update only after an observed gap. Preserve existing adaptations, change the smallest owning source, refresh exact hashes, test the original failure and a counterexample, and retain a reviewable rollback. Positive/negative cases are evaluation inputs, not evidence that an agent has actually been tested. Run real sessions for behavioral or efficiency claims; keep failed cases, usage completeness, and acceptance separate.
+
+The collection verifier checks metadata, selected IDs, hashes, frontmatter, supporting files, notices, contained paths, and receipt-tied native entries. It is cooperative integrity tooling, not a trust root, execution sandbox, legal certification, or proof of good decisions. A repository owner able to replace both bytes and hashes can change the collection; review provenance and diffs as well.

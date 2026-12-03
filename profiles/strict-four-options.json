@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "strict-four-options",
+  "title": "Explicit consequential design preferences",
+  "preferences": {
+    "mode": "strict-four-options",
+    "reuseDecisions": true,
+    "optionCount": 4,
+    "recommendationCount": 1,
+    "tradeoffPerOption": true,
+    "waitForUnresolvedChoice": true,
+    "routineImplementation": "agent-judgment"
+  },
+  "resources": {
+    "maxHeavyJobs": 1
+  },
+  "parallel": {
+    "authorization": "explicit",
+    "maxWorkers": 4
+  },
+  "design": {
+    "preserveExistingSystem": true,
+    "brandPreset": null
+  },
+  "notes": [
+    "Apply to consequential unresolved visible preferences, not already settled choices.",
+    "Continue independent inspection while the dependent choice remains open.",
+    "Record selected scope in the owning design doc; task-specific acceptance stays in the canonical task."
+  ]
+}

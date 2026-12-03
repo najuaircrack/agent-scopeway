@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agent-scopeway:config:1",
+  "type": "object",
+  "required": ["schemaVersion", "project", "context", "source", "resources", "skills", "adapters", "policies"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "project": { "type": "object", "required": ["root"], "properties": { "name": { "type": ["string", "null"] }, "root": { "type": "string" } } },
+    "context": { "type": "object", "properties": { "maxBytes": { "type": "integer", "minimum": 1000 }, "maxFiles": { "type": "integer", "minimum": 1 }, "includeExtensions": { "type": "array", "items": { "type": "string" } } } },
+    "source": { "type": "object", "properties": { "protectedPaths": { "type": "array", "items": { "type": "string" } }, "generatedPaths": { "type": "array", "items": { "type": "string" } }, "firstPartyManifests": { "type": "array", "items": { "type": "string" } } } },
+    "resources": { "type": "object", "properties": { "maxHeavyJobs": { "type": "integer", "minimum": 1 }, "maxOutputBytes": { "type": "integer", "minimum": 1024 }, "maxTaskBytes": { "type": "integer", "minimum": 1024 } } },
+    "skills": { "type": "object", "required": ["selected"], "properties": { "selected": { "type": "array", "items": { "type": "string" } } } },
+    "adapters": { "type": "object" },
+    "policies": { "type": "object" }
+  }
+}

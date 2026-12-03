@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { collectUsage, aggregateRuns, compareEvaluations, evaluateTaskRecord } from '../src/metrics.mjs';
+
+test('usage keeps missing telemetry unknown and never double counts cache', () => {
+  assert.equal(collectUsage([]).input_tokens, null);
+  const result = collectUsage([{ type:'turn.completed',usage:{input_tokens:100,cached_input_tokens:40,output_tokens:20} }]);
+  assert.equal(result.uncached_input_tokens, 60); assert.equal(result.billableTotalKnownTokens, 120); assert.equal(result.reasoning_tokens, null);
+  assert.equal(collectUsage([{type:'turn.completed',usage:{input_tokens:10,cached_input_tokens:20,output_tokens:0}}]).complete, false);
+});
+
+test('failed attempts count toward effort per accepted task', () => {
+  const usage = { complete:true,input_tokens:100,output_tokens:20 };
+  const result = aggregateRuns([{arm:'baseline',acceptance:{accepted:false},usage,elapsedMs:100},{arm:'baseline',acceptance:{accepted:true},usage,elapsedMs:100},{arm:'treatment',acceptance:{accepted:true},usage,elapsedMs:90}]);
+  assert.equal(result.arms.baseline.tokensPerAccepted, 240);
+  assert.equal(result.arms.treatment.tokensPerAccepted, 120);
+  assert.equal(result.comparison.acceptancePreserved, false);
+  assert.throws(() => compareEvaluations({kind:'x',acceptanceSha256:'a'}, {kind:'x',acceptanceSha256:'b'}), /matching/);
+});
+
+test('failed, cancelled and unfinished turns cannot be hidden by later usage', () => {
+  const completed = {type:'turn.completed',usage:{input_tokens:100,cached_input_tokens:10,output_tokens:20}};
+  for (const missing of [
+    {type:'turn.failed'}, {type:'turn.aborted'}, {type:'turn.cancelled'}, {type:'turn.interrupted'}, {type:'error'}
+  ]) {
+    const usage = collectUsage([missing,completed]);
+    assert.equal(usage.complete, false);
+    assert.equal(usage.input_tokens, null);
+    assert.equal(usage.billableTotalKnownTokens, null);
+  }
+  const unfinished = collectUsage([{type:'turn.started'},completed,{type:'turn.started'}]);
+  assert.equal(unfinished.complete, false);
+  assert.equal(collectUsage([completed],{executionComplete:false}).complete, false);
+  const knownFailure = collectUsage([{type:'turn.failed',usage:{input_tokens:5,cached_input_tokens:0,output_tokens:1}},completed]);
+  assert.equal(knownFailure.complete, true);
+  assert.equal(knownFailure.billableTotalKnownTokens, 126);
+});
+
+test('task metrics propagate unknown current cases and count corrected history only once', () => {
+  const unknown = {caseId:'first',metric:'model_tokens',value:null,source:'host',evidence:'No usage'};
+  const known = {...unknown,caseId:'second',value:30,evidence:'Usage receipt'};
+  const task = {id:'metrics',revision:1,state:'active',criteria:[],history:[{details:{observations:[unknown,known]}}],observations:[unknown,known]};
+  const missing = evaluateTaskRecord(task);
+  assert.equal(missing.metrics.model_tokens.value,null);
+  assert.deepEqual(missing.metrics.model_tokens.cases,['first','second']);
+  assert.deepEqual(compareEvaluations(missing,missing).metrics.model_tokens,{status:'unknown-or-incomparable'});
+  const correction = {...unknown,value:20,evidence:'Recovered usage receipt'};
+  task.history.push({details:{observations:[correction]}});
+  task.observations.push(correction);
+  const repaired = evaluateTaskRecord(task);
+  assert.equal(repaired.metrics.model_tokens.value,50);
+  assert.deepEqual(repaired.metrics.model_tokens.cases,['first','second']);
+  assert.deepEqual(compareEvaluations(repaired,repaired).metrics.model_tokens,{before:50,after:50,delta:0});
+});
