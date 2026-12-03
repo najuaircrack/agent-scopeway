@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "id": "reading-room-proof-2",
+      "parentTask": "reading-room-proof",
+      "state": "done",
+      "acceptanceIdentity": "d442b8f729abfa480e65eb54b0b1204f90ecbf33ec3a08cdcdebe18b1d7fbc03",
+      "criteria": [
+        {
+          "id": "Geometry",
+          "outcome": "Use 16px continuous action corners, 12px surfaces and 8px compact controls, with concentric 12/1/3/8 nested edges and a real rounded fallback.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "design-system.json",
+              "site/index.html",
+              "site/style.css",
+              "check.mjs"
+            ]
+          },
+          "status": "passed"
+        },
+        {
+          "id": "Data",
+          "outcome": "The SVG occupied share and exact seat counts must match data.json; 23 of 37 is a fraction of 23/37, not 23%. Unknown and zero denominator must not become 0%.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "data.json",
+              "app.mjs",
+              "site/main.js",
+              "check.mjs"
+            ]
+          },
+          "status": "passed"
+        },
+        {
+          "id": "Journey",
+          "outcome": "The selected room, displayed evidence and keyboard details control stay consistent at wide, short and narrow sizes in both themes.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "site/index.html",
+              "site/style.css",
+              "site/main.js",
+              "check.mjs"
+            ]
+          },
+          "status": "passed"
+        }
+      ],
+      "stages": [
+        {
+          "revision": 1,
+          "action": "start",
+          "summary": "Created task contract"
+        },
+        {
+          "revision": 2,
+          "action": "claim",
+          "summary": "Claimed task and declared resources"
+        },
+        {
+          "revision": 3,
+          "action": "submit",
+          "summary": "Compare exact instructions with observed geometry, data and interactions",
+          "criterionStates": [
+            {
+              "id": "Geometry",
+              "status": "unmet"
+            },
+            {
+              "id": "Data",
+              "status": "unmet"
+            },
+            {
+              "id": "Journey",
+              "status": "unmet"
+            }
+          ]
+        },
+        {
+          "revision": 4,
+          "action": "submit",
+          "summary": "Compare exact instructions with observed geometry, data and interactions",
+          "criterionStates": [
+            {
+              "id": "Geometry",
+              "status": "passed"
+            },
+            {
+              "id": "Data",
+              "status": "passed"
+            },
+            {
+              "id": "Journey",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "revision": 5,
+          "action": "complete",
+          "summary": "All explicit example requirements have current executed proof and rejected fault controls."
+        }
+      ]
+    },
+    {
+      "id": "reading-room-proof",
+      "parentTask": null,
+      "state": "done",
+      "acceptanceIdentity": "4479c3596107a6035bca403c3ccdf35c01c5066bcfcdc3f0990e536bd26ea4b0",
+      "criteria": [
+        {
+          "id": "Geometry",
+          "outcome": "Use 16px continuous action corners, 12px surfaces and 8px compact controls, with concentric 12/1/3/8 nested edges and a real rounded fallback.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "app.mjs",
+              "data.json",
+              "design-system.json",
+              "brief.json",
+              "site/index.html",
+              "site/style.css",
+              "site/main.js",
+              "serve.mjs",
+              "check.mjs",
+              "setup.mjs"
+            ]
+          },
+          "status": "passed"
+        },
+        {
+          "id": "Data",
+          "outcome": "The SVG occupied share and exact seat counts must match data.json; 23 of 37 is a fraction of 23/37, not 23%. Unknown and zero denominator must not become 0%.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "app.mjs",
+              "data.json",
+              "design-system.json",
+              "brief.json",
+              "site/index.html",
+              "site/style.css",
+              "site/main.js",
+              "serve.mjs",
+              "check.mjs",
+              "setup.mjs"
+            ]
+          },
+          "status": "passed"
+        },
+        {
+          "id": "Journey",
+          "outcome": "The selected room, displayed evidence and keyboard details control stay consistent at wide, short and narrow sizes in both themes.",
+          "required": true,
+          "proof": {
+            "commands": [
+              "check:browser"
+            ],
+            "inputs": [
+              "app.mjs",
+              "data.json",
+              "design-system.json",
+              "brief.json",
+              "site/index.html",
+              "site/style.css",
+              "site/main.js",
+              "serve.mjs",
+              "check.mjs",
+              "setup.mjs"
+            ]
+          },
+          "status": "passed"
+        }
+      ],
+      "stages": [
+        {
+          "revision": 1,
+          "action": "start",
+          "summary": "Created task contract"
+        },
+        {
+          "revision": 2,
+          "action": "claim",
+          "summary": "Claimed task and declared resources"
+        },
+        {
+          "revision": 3,
+          "action": "submit",
+          "summary": "Compare exact instructions with observed geometry, data and interactions",
+          "criterionStates": [
+            {
+              "id": "Geometry",
+              "status": "unmet"
+            },
+            {
+              "id": "Data",
+              "status": "unmet"
+            },
+            {
+              "id": "Journey",
+              "status": "unmet"
+            }
+          ]
+        },
+        {
+          "revision": 4,
+          "action": "submit",
+          "summary": "Compare exact instructions with observed geometry, data and interactions",
+          "criterionStates": [
+            {
+              "id": "Geometry",
+              "status": "passed"
+            },
+            {
+              "id": "Data",
+              "status": "passed"
+            },
+            {
+              "id": "Journey",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "revision": 5,
+          "action": "complete",
+          "summary": "All explicit example requirements have current executed proof and rejected fault controls."
+        }
+      ]
+    }
+  ],
+  "limitation": "Historical successful tasks are immutable; current input drift requires new work and current proof."
+}

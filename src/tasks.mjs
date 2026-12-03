@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { assert, covers, digest, id, json, nonempty, normalizeClaim, overlaps, readJson, safePath, snapshot, withLock, writeAtomic } from './lib.mjs';
 import { loadConfig } from './config.mjs';
+import { verifyCommandReceipt } from './commands.mjs';
 
 const store = 'docs/agent/tasks';
 const states = new Set(['planned', 'active', 'review', 'done', 'handoff', 'blocked', 'paused', 'cancelled']);
@@ -38,17 +39,34 @@ function reference(root, relative, config, { claim = false, changed = false } = 
   return normalized;
 }
 
+function proofFrom(value) {
+  if (value == null) return undefined;
+  assert(typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(key => ['commands', 'inputs'].includes(key)), 'Invalid criterion proof binding');
+  const commands = unique(value.commands, 'proof command IDs', command => {
+    assert(typeof command === 'string' && /^[a-z0-9][a-z0-9:._-]{0,100}$/.test(command), 'Invalid proof command ID'); return command;
+  }, 20);
+  const inputs = unique(value.inputs, 'proof inputs', input => {
+    const normalized = normalizeClaim(input);
+    assert(input === normalized && normalized !== '.' && !normalized.endsWith('/') && !/[?*]/.test(normalized), 'Proof inputs require exact canonical files');
+    return normalized;
+  }, 100);
+  assert(commands.length && inputs.length, 'Proof bindings need commands and relevant source/test/data inputs');
+  return { commands, inputs };
+}
+
 function criteriaFrom(value, previous = []) {
   const prior = new Map(previous.map(item => [item.id, item]));
   const result = unique(value, 'criteria', item => {
     assert(item && typeof item === 'object' && !Array.isArray(item), 'Invalid criterion');
+    assert(Object.keys(item).every(key => ['id', 'outcome', 'required', 'status', 'evidence', 'proof'].includes(key)), 'Unsupported criterion field');
     assert(typeof item.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(item.id), 'Invalid criterion identifier');
     assert(item.required === undefined || typeof item.required === 'boolean', 'Invalid required criterion flag');
     const outcome = text(item.outcome, 'criterion outcome', 12000);
     const required = item.required !== false;
     const old = prior.get(item.id);
-    const retained = old && old.outcome === outcome && old.required === required;
-    return { id: item.id, outcome, required, status: retained ? old.status : 'pending', evidence: retained ? old.evidence : null };
+    const proof = proofFrom(item.proof === undefined ? old?.proof : item.proof);
+    const retained = old && old.outcome === outcome && old.required === required && same(old.proof ?? null, proof ?? null);
+    return { id: item.id, outcome, required, ...(proof ? { proof } : {}), status: retained ? old.status : 'pending', evidence: retained ? old.evidence : null };
   });
   assert(result.length && new Set(result.map(item => item.id)).size === result.length, 'Criteria need unique stable IDs');
   assert(result.some(item => item.required), 'A task needs at least one required criterion');
@@ -62,7 +80,7 @@ function contract(task) {
     currentMilestone: task.currentMilestone, releaseOrder: task.releaseOrder,
     nextParentMilestone: task.nextParentMilestone, mode: task.mode,
     owns: task.owns, resources: task.resources, dependsOn: task.dependsOn,
-    criteria: task.criteria.map(({ id: criterionId, outcome, required }) => ({ id: criterionId, outcome, required }))
+    criteria: task.criteria.map(({ id: criterionId, outcome, required, proof }) => ({ id: criterionId, outcome, required, ...(proof ? { proof } : {}) }))
   };
 }
 
@@ -79,7 +97,10 @@ function validateRecord(record, expectedId) {
   for (const field of ['owns', 'resources', 'dependsOn', 'criteria', 'amendments', 'observations']) assert(Array.isArray(record[field]), `Invalid task ${field}`);
   const criteria = criteriaFrom(record.criteria);
   assert(criteria.length === record.criteria.length, 'Invalid criterion list');
-  for (const item of record.criteria) assert(criterionStates.has(item.status) && (item.evidence === null || typeof item.evidence === 'string'), 'Invalid criterion evidence');
+  for (const item of record.criteria) {
+    assert(criterionStates.has(item.status) && (item.evidence === null || typeof item.evidence === 'string'), 'Invalid criterion evidence');
+    if (item.proof !== undefined) assert(item.proof && same(proofFrom(item.proof), item.proof), 'Invalid recorded proof binding');
+  }
   record.owns.forEach(normalizeClaim); record.dependsOn.forEach(id);
   assert((record.owner !== null) === heldStates.has(record.state), 'Task owner and state disagree');
   if (record.owner !== null) text(record.owner, 'owner', 120);
@@ -127,7 +148,7 @@ export function resumeTask(root, taskId, { full = false } = {}) {
   const { id: taskIdValue, title, objective, authorization, parentObjective, parentTask, scope, currentMilestone, releaseOrder, nextParentMilestone, state, revision, owner, owns, resources, dependsOn, nextAction, acceptanceIdentity, latestAmendment } = task;
   return {
     schemaVersion: 1, full: false,
-    task: { id: taskIdValue, title, objective, authorization, parentObjective, parentTask, scope, currentMilestone, releaseOrder, nextParentMilestone, state, revision, owner, owns, resources, dependsOn, nextAction, acceptanceIdentity, latestAmendment, criteria: task.criteria.map(({ id: criterionId, status, required }) => ({ id: criterionId, status, required })) },
+    task: { id: taskIdValue, title, objective, authorization, parentObjective, parentTask, scope, currentMilestone, releaseOrder, nextParentMilestone, state, revision, owner, owns, resources, dependsOn, nextAction, acceptanceIdentity, latestAmendment, criteria: task.criteria.map(({ id: criterionId, status, required, proof }) => ({ id: criterionId, status, required, ...(proof ? { proof } : {}) })) },
     fullContext: `Read resume ${task.id} --full before implementation to load every criterion outcome and its evidence.`
   };
 }
@@ -165,7 +186,44 @@ function checkFrom(root, value, config, criterionIds) {
     assert(criterionIds.has(item), `Unknown check criterion: ${item}`); return item;
   });
   const inputFiles = unique(value.inputFiles ?? [], 'check input files', relative => reference(root, relative, config));
-  return { command, cwd, exitCode: value.exitCode, status, outcome: text(value.outcome, 'check outcome', 12000), criteria, inputFiles, evidenceRef: value.evidenceRef == null ? null : reference(root, value.evidenceRef, config) };
+  return { command, cwd, exitCode: value.exitCode, status, outcome: text(value.outcome, 'check outcome', 12000), criteria, inputFiles, evidenceRef: value.evidenceRef == null ? null : reference(root, value.evidenceRef, config), ...(value.receipt === undefined ? {} : { receipt: reference(root, value.receipt, config) }) };
+}
+
+function executedProofs(root, task, checks) {
+  const results = [], requiredInputs = new Map(), receipts = new Map();
+  for (const criterion of task.criteria) for (const commandId of criterion.proof?.commands ?? []) {
+    const inputs = requiredInputs.get(commandId) ?? new Set();
+    criterion.proof.inputs.forEach(input => inputs.add(input)); requiredInputs.set(commandId, inputs);
+  }
+  if (task.criteria.some(criterion => criterion.proof)) for (const criterion of task.criteria) {
+    if (criterion.required && !criterion.proof) results.push({ criterion: criterion.id, commandId: null, status: 'unmet', reason: 'Required criterion lacks an executed-proof binding.' });
+  }
+  for (const criterion of task.criteria) for (const commandId of criterion.proof?.commands ?? []) {
+    const candidates = checks.filter(check => check.status === 'passed' && check.criteria.includes(criterion.id) && check.receipt);
+    let verified, reason = 'No matching executed receipt was supplied.';
+    for (const check of candidates) {
+      const key = commandId + ':' + check.receipt;
+      if (!receipts.has(key)) {
+        try { receipts.set(key, { value: verifyCommandReceipt(root, check.receipt, { commandId, inputs: [...requiredInputs.get(commandId)] }) }); }
+        catch (error) { receipts.set(key, { error: error.message }); }
+      }
+      const result = receipts.get(key);
+      if (result.value) { verified = result.value; break; }
+      reason = result.error;
+    }
+    results.push({ criterion: criterion.id, commandId, status: verified ? 'passed' : 'unmet', ...(verified ? { receipt: verified.receipt, inputs: verified.inputs } : { reason }) });
+  }
+  return results;
+}
+
+export function taskProofStatus(root, taskId) {
+  const task = getTask(root, taskId);
+  const proofs = executedProofs(root, task, task.submission?.checks ?? []);
+  const unbound = task.criteria.filter(item => item.required && !item.proof).map(item => item.id);
+  return { schemaVersion: 1, kind: 'task-proof-status', task: task.id, revision: task.revision,
+    passed: unbound.length === 0 && proofs.filter(proof => task.criteria.find(item => item.id === proof.criterion).required).every(proof => proof.status === 'passed'),
+    unboundRequired: unbound, requirements: task.criteria.map(({ id, outcome, required, proof, status }) => ({ id, instruction: outcome, required, ...(proof ? { proof } : {}), claimedStatus: status })), proofs,
+    limitations: ['This inspects current registered execution evidence; it does not execute saved commands.', 'Receipts and local reviewer labels are cooperative evidence, not authenticated assertions or a guarantee that tests cover intent.', 'Unbound legacy tasks remain compatible, but this report does not certify their execution.'] };
 }
 
 function makeSubmission(root, task, payload, actor, config) {
@@ -185,13 +243,20 @@ function makeSubmission(root, task, payload, actor, config) {
       if (report.status === 'passed') { report.reportedStatus = 'passed'; report.status = 'unmet'; }
     }
   }
+  const proofs = executedProofs(root, task, checks);
+  for (const proof of proofs.filter(proof => proof.status !== 'passed')) {
+    const report = reports.find(item => item.id === proof.criterion);
+    if (report.status === 'passed') { report.reportedStatus = 'passed'; report.status = 'unmet'; }
+    const explanation = ` Executed proof ${proof.commandId ?? 'binding'} is unmet: ${proof.reason}`;
+    if (report.evidence.length + explanation.length <= 12000) report.evidence += explanation;
+  }
   assert(payload.review && typeof payload.review === 'object', 'Submission needs a review');
   const review = { actor: text(payload.review.actor, 'review actor', 120), method: text(payload.review.method, 'review method', 120), evidence: text(payload.review.evidence, 'review evidence', 12000) };
   assert(payload.evidenceInputs === undefined || Array.isArray(payload.evidenceInputs), 'Invalid evidence inputs');
-  const evidenceInputs = unique([...new Set(['.scopeway/config.json', ...(payload.evidenceInputs ?? []), ...checks.flatMap(item => item.inputFiles)])], 'evidence inputs', relative => reference(root, relative, config));
+  const evidenceInputs = unique([...new Set(['.scopeway/config.json', ...(payload.evidenceInputs ?? []), ...checks.flatMap(item => item.inputFiles), ...task.criteria.flatMap(item => item.proof?.inputs ?? []), ...proofs.filter(item => item.status === 'passed').flatMap(item => [...item.inputs, item.receipt])])], 'evidence inputs', relative => reference(root, relative, config));
   return {
     actor, at: timestamp(), summary: text(payload.summary, 'submission summary', 12000), changedFiles, criteria: reports,
-    checks, review, limitations: unique(payload.limitations ?? [], 'limitations', value => text(value, 'limitation', 4000)),
+    checks, ...(proofs.length ? { proofs } : {}), review, limitations: unique(payload.limitations ?? [], 'limitations', value => text(value, 'limitation', 4000)),
     nextAction: text(payload.nextAction, 'next action', 12000), integrationEvidence: optionalText(payload.integrationEvidence, 'integration evidence', 12000),
     acceptanceIdentity: task.acceptanceIdentity, snapshots: snapshot(root, changedFiles), evidenceInputs, inputSnapshots: snapshot(root, evidenceInputs)
   };
@@ -228,6 +293,7 @@ function startTask(root, taskId, payload, actor, config) {
     acceptanceIdentity: null, latestAmendment: null, amendments: [], observations: [], submission: null, history: [], createdAt: timestamp(), updatedAt: timestamp()
   };
   assert(!task.dependsOn.includes(taskId) && task.parentTask !== taskId, 'A task cannot depend on or parent itself');
+  for (const criterion of task.criteria) for (const input of criterion.proof?.inputs ?? []) reference(root, input, config);
   task.acceptanceIdentity = digest(json(contract(task)));
   return { task, summary: 'Created task contract', details: { contract: contract(task) } };
 }
@@ -245,7 +311,13 @@ function amendTask(root, task, payload, config) {
   if (payload.owns !== undefined) task.owns = unique(payload.owns, 'ownership claims', value => reference(root, value, config, { claim: true }));
   if (payload.resources !== undefined) task.resources = unique(payload.resources, 'resource claims', value => text(value, 'resource claim', 240));
   if (payload.dependsOn !== undefined) task.dependsOn = unique(payload.dependsOn, 'dependencies', id);
-  if (payload.criteria !== undefined) task.criteria = criteriaFrom(payload.criteria, task.criteria);
+  if (payload.criteria !== undefined) {
+    const next = criteriaFrom(payload.criteria, task.criteria);
+    const removesProof = task.criteria.some(previous => previous.proof && next.some(item => item.id === previous.id && !item.proof));
+    assert(!removesProof || payload.allowProofRemoval === true, 'Proof removal requires explicit allowProofRemoval and the authorizing amendment reason');
+    task.criteria = next;
+  }
+  for (const criterion of task.criteria) for (const input of criterion.proof?.inputs ?? []) reference(root, input, config);
   assert(!task.dependsOn.includes(task.id) && task.parentTask !== task.id, 'A task cannot depend on or parent itself');
   task.authorization = authorization;
   task.submission = null;
@@ -265,6 +337,11 @@ function finishChecks(root, task, config) {
   submission.evidenceInputs.forEach(value => reference(root, value, config));
   assert(submission.acceptanceIdentity === task.acceptanceIdentity, 'Acceptance changed after submission');
   assert(task.criteria.filter(item => item.required).every(item => item.status === 'passed'), 'Required acceptance remains unfinished');
+  const proofs = executedProofs(root, task, submission.checks).filter(proof => {
+    const criterion = task.criteria.find(item => item.id === proof.criterion);
+    return criterion.required || criterion.status === 'passed';
+  });
+  assert(proofs.every(proof => proof.status === 'passed'), 'Required executed proof is missing, failed or stale; verify and submit again');
   assert(submission.checks.every(item => item.status === 'passed' && item.exitCode === 0), 'Required checks are failed, pending or unexecuted');
   assert(same(snapshot(root, submission.changedFiles), submission.snapshots), 'Changed files drifted after submission; verify and submit again');
   assert(same(snapshot(root, submission.evidenceInputs), submission.inputSnapshots), 'Evidence inputs drifted after submission; verify and submit again');

@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "id": "instruction-conformance-20261204",
+  "title": "Make explicit instructions enforceable through observed proof",
+  "objective": "Improve Scopeway so agents preserve exact user requirements, translate Apple-informed style and data requirements into project checks, and cannot complete proof-bound work with missing, failed or stale execution evidence.",
+  "authorization": "The user requests a better Scopeway that solves instruction-following failures in programming and design, prioritizes Apple guidance, carries the continuous-corner style, and checks that agents actually implement the stated requirements.",
+  "parentObjective": "Make coding agents deliver the requested outcome with verifiable fidelity rather than generic plans or green but irrelevant tests.",
+  "parentTask": null,
+  "scope": "Primary-source Apple review; model-neutral proof bindings in the existing task engine; reusable receipt validation; richer scoped design contracts; unfamiliar rendered geometry/data demonstration with negative controls; preserve the original comparison and prepare a fair reference-informed next trial.",
+  "currentMilestone": "Translate explicit requirements into executable proof bindings",
+  "releaseOrder": [
+    "Apple source review and scoped requirements",
+    "Task completion proof gate",
+    "Design and data contract guidance",
+    "Unfamiliar positive and negative controls",
+    "Verified demonstration and next matched comparison"
+  ],
+  "nextParentMilestone": "Review measured conformance improvements and repeat the model comparison only with a predeclared shared contract and adequate equal allowance.",
+  "mode": "solo",
+  "state": "active",
+  "revision": 3,
+  "owner": "integrator",
+  "owns": [
+    "src/tasks.mjs",
+    "src/commands.mjs",
+    "src/quality.mjs",
+    "src/design.mjs",
+    "src/cli.mjs",
+    "src/context.mjs",
+    "schemas/task.schema.json",
+    "schemas/quality.schema.json",
+    "tests/tasks.test.mjs",
+    "tests/commands.test.mjs",
+    "tests/quality.test.mjs",
+    "tests/design.test.mjs",
+    "tests/context.test.mjs",
+    "tests/conformance.test.mjs",
+    "tests/verify.test.mjs",
+    "skills/design-preferences/SKILL.md",
+    "skills/verification/SKILL.md",
+    "skills/implementation/SKILL.md",
+    "skills/catalog.json",
+    "AGENTS.md",
+    "src/install.mjs",
+    "tests/install.test.mjs",
+    "docs/workflows/tasks.md",
+    "docs/workflows/design.md",
+    "docs/workflows/verification.md",
+    "docs/workflows/improvements.md",
+    "docs/architecture/tasks.md",
+    "docs/architecture/context.md",
+    "docs/research/apple-conformance.md",
+    "docs/benchmarks/conformance.md",
+    "docs/benchmarks/evidence/conformance-20261204/",
+    "examples/instruction-conformance/",
+    "bench/conformance-review.mjs",
+    "tests/conformance-review.test.mjs",
+    "docs/completion.md",
+    "README.md"
+  ],
+  "resources": [],
+  "dependsOn": [],
+  "criteria": [
+    {
+      "id": "R1",
+      "outcome": "A concise primary-source Apple review distinguishes native guidance, portable principles, scoped project tokens and observable checks without making one brand or layout universal.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "R2",
+      "outcome": "The canonical task contract preserves proof bindings across resume and amendment. Required proof-bound criteria cannot complete from text claims, unrelated commands, failed or missing receipts, changed registry or stale source/test/data inputs. Existing unbound tasks remain compatible.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "R3",
+      "outcome": "Design packets retain explicit source instructions, system geometry, relevant references and data-representation choices, and expose unimplemented requirements without certifying unobserved rendering or forcing a common composition.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "R4",
+      "outcome": "An unfamiliar runnable example and its real browser/data checks accept the correct implementation and reject omitted continuous corners, data/units mismatch and misleading unknown states; demonstrate the task gate refuses missing proof then accepts current observed receipts.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "R5",
+      "outcome": "Verify the integrated workflow, preserve unfavorable historical results, retain concise evidence and a clear next matched-trial protocol, and commit scoped changes.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "nextAction": "Run the integrated toolkit suite and metadata verification, inspect final retained renders, then commit and complete the conformance milestone without claiming a new model-comparison win.",
+  "acceptanceIdentity": "4cde041d562ce38ac8909fc8d90c60ade08f63add78171b0a5b5cd68755fe359",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": null,
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T20:22:40.738Z",
+      "actor": "integrator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Read the relevant Apple guidance, implement reusable current-input receipt validation and proof-bound task completion, then exercise it on the rendered data/geometry example.",
+      "details": {
+        "contract": {
+          "title": "Make explicit instructions enforceable through observed proof",
+          "objective": "Improve Scopeway so agents preserve exact user requirements, translate Apple-informed style and data requirements into project checks, and cannot complete proof-bound work with missing, failed or stale execution evidence.",
+          "authorization": "The user requests a better Scopeway that solves instruction-following failures in programming and design, prioritizes Apple guidance, carries the continuous-corner style, and checks that agents actually implement the stated requirements.",
+          "parentObjective": "Make coding agents deliver the requested outcome with verifiable fidelity rather than generic plans or green but irrelevant tests.",
+          "parentTask": null,
+          "scope": "Primary-source Apple review; model-neutral proof bindings in the existing task engine; reusable receipt validation; richer scoped design contracts; unfamiliar rendered geometry/data demonstration with negative controls; preserve the original comparison and prepare a fair reference-informed next trial.",
+          "currentMilestone": "Translate explicit requirements into executable proof bindings",
+          "releaseOrder": [
+            "Apple source review and scoped requirements",
+            "Task completion proof gate",
+            "Design and data contract guidance",
+            "Unfamiliar positive and negative controls",
+            "Verified demonstration and next matched comparison"
+          ],
+          "nextParentMilestone": "Review measured conformance improvements and repeat the model comparison only with a predeclared shared contract and adequate equal allowance.",
+          "mode": "solo",
+          "owns": [
+            "src/tasks.mjs",
+            "src/commands.mjs",
+            "src/quality.mjs",
+            "src/design.mjs",
+            "src/cli.mjs",
+            "src/context.mjs",
+            "schemas/task.schema.json",
+            "schemas/quality.schema.json",
+            "tests/tasks.test.mjs",
+            "tests/commands.test.mjs",
+            "tests/quality.test.mjs",
+            "tests/design.test.mjs",
+            "tests/context.test.mjs",
+            "tests/conformance.test.mjs",
+            "tests/verify.test.mjs",
+            "skills/design-preferences/SKILL.md",
+            "skills/verification/SKILL.md",
+            "skills/implementation/SKILL.md",
+            "skills/catalog.json",
+            "AGENTS.md",
+            "src/install.mjs",
+            "tests/install.test.mjs",
+            "docs/workflows/tasks.md",
+            "docs/workflows/design.md",
+            "docs/workflows/verification.md",
+            "docs/workflows/improvements.md",
+            "docs/architecture/tasks.md",
+            "docs/architecture/context.md",
+            "docs/research/apple-conformance.md",
+            "docs/benchmarks/conformance.md",
+            "docs/benchmarks/evidence/conformance-20261204/",
+            "examples/instruction-conformance/",
+            "bench/conformance-review.mjs",
+            "tests/conformance-review.test.mjs",
+            "docs/completion.md",
+            "README.md"
+          ],
+          "resources": [],
+          "dependsOn": [],
+          "criteria": [
+            {
+              "id": "R1",
+              "outcome": "A concise primary-source Apple review distinguishes native guidance, portable principles, scoped project tokens and observable checks without making one brand or layout universal.",
+              "required": true
+            },
+            {
+              "id": "R2",
+              "outcome": "The canonical task contract preserves proof bindings across resume and amendment. Required proof-bound criteria cannot complete from text claims, unrelated commands, failed or missing receipts, changed registry or stale source/test/data inputs. Existing unbound tasks remain compatible.",
+              "required": true
+            },
+            {
+              "id": "R3",
+              "outcome": "Design packets retain explicit source instructions, system geometry, relevant references and data-representation choices, and expose unimplemented requirements without certifying unobserved rendering or forcing a common composition.",
+              "required": true
+            },
+            {
+              "id": "R4",
+              "outcome": "An unfamiliar runnable example and its real browser/data checks accept the correct implementation and reject omitted continuous corners, data/units mismatch and misleading unknown states; demonstrate the task gate refuses missing proof then accepts current observed receipts.",
+              "required": true
+            },
+            {
+              "id": "R5",
+              "outcome": "Verify the integrated workflow, preserve unfavorable historical results, retain concise evidence and a clear next matched-trial protocol, and commit scoped changes.",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T20:22:40.768Z",
+      "actor": "integrator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Read the relevant Apple guidance, implement reusable current-input receipt validation and proof-bound task completion, then exercise it on the rendered data/geometry example.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T20:52:17.693Z",
+      "actor": "integrator",
+      "action": "note",
+      "summary": "Implemented shared receipt validation, proof-bound canonical completion, read-only proof inspection and governed design/data packets. Six design tests and sixteen proof tests pass, including the installed pinned runtime. The unfamiliar rendered example passes fifteen checks and detects five faults; prose-only completion is rejected.",
+      "nextAction": "Run the integrated toolkit suite and metadata verification, inspect final retained renders, then commit and complete the conformance milestone without claiming a new model-comparison win.",
+      "details": {
+        "checkpoint": {
+          "decisions": "Apple guidance is primary. Role pixel values remain scoped project decisions. Explicit instructions become proof-bound criteria. Every required criterion in a bound task needs current execution; legacy tasks are compatible but not certified. A linked follow-up preserves the example visual-repair history.",
+          "references": [
+            "docs/research/apple-conformance.md",
+            "docs/benchmarks/conformance.md"
+          ],
+          "revision": 3,
+          "acceptanceIdentity": "4cde041d562ce38ac8909fc8d90c60ade08f63add78171b0a5b5cd68755fe359",
+          "nextAction": "Run the integrated toolkit suite and metadata verification, inspect final retained renders, then commit and complete the conformance milestone without claiming a new model-comparison win."
+        }
+      }
+    }
+  ],
+  "createdAt": "2026-12-03T20:22:40.736Z",
+  "updatedAt": "2026-12-03T20:52:17.693Z"
+}

@@ -15,6 +15,7 @@ resume ID [--full]                   every acceptance id, decisions and next ste
 context ID                          complete task contract
 task start SPEC_JSON --actor A --expect 0
 task claim|complete ID --actor A --expect N
+task verify ID                       inspect required executed proof, read-only
 task note|submit|amend|handoff|block|pause|cancel|recover ID INPUT_JSON --actor A --expect N
 route [--file FILE|--module ID|--query TEXT|--task ID] [--phase implement|verify|review]
 search --path PATH --text LITERAL    bounded authorized source search
@@ -74,6 +75,9 @@ export async function run(args, io = {}) {
     else if (action === 'resume' || action === 'context') {
       assert(taskArgs[0],'Task id required'); result = tasks.resumeTask(root,taskArgs[0],{full:action==='context'||Boolean(flags.full)});
       write(bounded(result,budget)); return result;
+    } else if (command === 'task' && action === 'verify') {
+      assert(taskArgs[0],'Task id required'); result = tasks.taskProofStatus(root,taskArgs[0]);
+      if (!result.passed) process.exitCode = 1;
     } else {
       let taskId = taskArgs[0], payload = {};
       if (action === 'start') { payload=input(taskArgs[0]);taskId=payload.id; }

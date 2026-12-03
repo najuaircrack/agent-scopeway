@@ -2,6 +2,8 @@
 
 Verify through the project's normal entry point and choose checks that match the changed behavior. For a small documentation edit, a focused link or format check may be enough. Use the contract-case commands when a public boundary has several meaningful inputs, independent options, or recurring regression risk.
 
+For new explicit implementation requirements, bind canonical task criteria to registered commands and exact source/test/data inputs, then attach actual run receipts. [Executed task proof](tasks.md#executed-proof-for-explicit-requirements) prevents a passing paragraph, unrelated green command or stale dataset from satisfying a required instruction. `task verify` reads current evidence without replaying it. The boundary-case planner below remains useful for deciding what those project tests must exercise; it does not replace the task gate or a real browser.
+
 Before editing tests, route the changed file for verification guidance:
 
 ```powershell

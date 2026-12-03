@@ -30,37 +30,174 @@
     "latestAmendment": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/amendmentSummary"}]},
     "amendments": {"type": "array", "items": {"$ref": "#/$defs/amendment"}},
     "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
-    "submission": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/submission"}]},
-    "history": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}},
-    "createdAt": {"type": "string", "format": "date-time"},
-    "updatedAt": {"type": "string", "format": "date-time"}
-  },
-  "allOf": [
-    {"if": {"properties": {"state": {"enum": ["active", "review"]}}}, "then": {"properties": {"owner": {"$ref": "#/$defs/actor"}}}, "else": {"properties": {"owner": {"type": "null"}}}},
-    {"if": {"properties": {"state": {"enum": ["review", "done"]}}}, "then": {"properties": {"submission": {"$ref": "#/$defs/submission"}}}}
-  ],
-  "$defs": {
-    "taskId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
-    "criterionId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
-    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
-    "longText": {"type": "string", "minLength": 1, "maxLength": 12000},
-    "nullableLongText": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/longText"}]},
-    "actor": {"type": "string", "minLength": 1, "maxLength": 120},
-    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "file": {"type": "string", "minLength": 1, "maxLength": 1000},
-    "files": {"type": "array", "maxItems": 1000, "uniqueItems": true, "items": {"$ref": "#/$defs/file"}},
-    "claims": {"type": "array", "maxItems": 1000, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 1000}},
-    "resources": {"type": "array", "maxItems": 1000, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
-    "dependencies": {"type": "array", "maxItems": 1000, "uniqueItems": true, "items": {"$ref": "#/$defs/taskId"}},
-    "criterionStatus": {"enum": ["pending", "passed", "unmet", "failed", "untested", "abandoned"]},
+    "submission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "at",
+        "summary",
+        "changedFiles",
+        "criteria",
+        "checks",
+        "review",
+        "limitations",
+        "nextAction",
+        "integrationEvidence",
+        "acceptanceIdentity",
+        "snapshots",
+        "evidenceInputs",
+        "inputSnapshots"
+      ],
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "summary": {
+          "$ref": "#/$defs/longText"
+        },
+        "changedFiles": {
+          "$ref": "#/$defs/files"
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/criterionReport"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "review": {
+          "$ref": "#/$defs/review"
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "nextAction": {
+          "$ref": "#/$defs/longText"
+        },
+        "integrationEvidence": {
+          "$ref": "#/$defs/nullableLongText"
+        },
+        "acceptanceIdentity": {
+          "$ref": "#/$defs/hash"
+        },
+        "snapshots": {
+          "$ref": "#/$defs/snapshots"
+        },
+        "evidenceInputs": {
+          "$ref": "#/$defs/files"
+        },
+        "inputSnapshots": {
+          "$ref": "#/$defs/snapshots"
+        },
+        "proofs": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion",
+              "commandId",
+              "status"
+            ],
+            "properties": {
+              "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commands",
+        "inputs"
+      ],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9:._-]{0,100}$"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "minItems": 1
+        }
+      }
+    },
     "criterion": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "outcome", "required", "status", "evidence"],
-      "properties": {"id": {"$ref": "#/$defs/criterionId"}, "outcome": {"$ref": "#/$defs/longText"}, "required": {"type": "boolean"}, "status": {"$ref": "#/$defs/criterionStatus"}, "evidence": {"$ref": "#/$defs/nullableLongText"}}
+                "$ref": "#/$defs/criterionId"
+              },
+              "commandId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "unmet"
+                ]
+              },
+              "receipt": {
+                "$ref": "#/$defs/file"
+              },
+              "inputs": {
+                "$ref": "#/$defs/files"
+              },
+              "reason": {
+                "$ref": "#/$defs/longText"
+              }
+            }
+          }
+        }
+      }
     },
     "criterionContract": {
-      "type": "object", "additionalProperties": false, "required": ["id", "outcome", "required"],
-      "properties": {"id": {"$ref": "#/$defs/criterionId"}, "outcome": {"$ref": "#/$defs/longText"}, "required": {"type": "boolean"}}
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "outcome",
+        "required"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/criterionId"
+        },
+        "outcome": {
+          "$ref": "#/$defs/longText"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        }
+      }
     },
     "contract": {
       "type": "object", "additionalProperties": false,
@@ -92,16 +229,103 @@
       "properties": {"id": {"$ref": "#/$defs/criterionId"}, "status": {"$ref": "#/$defs/criterionStatus"}, "evidence": {"$ref": "#/$defs/longText"}, "reportedStatus": {"const": "passed"}}
     },
     "check": {
-      "type": "object", "additionalProperties": false, "required": ["command", "cwd", "exitCode", "status", "outcome", "criteria", "inputFiles", "evidenceRef"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "cwd",
+        "exitCode",
+        "status",
+        "outcome",
+        "criteria",
+        "inputFiles",
+        "evidenceRef"
+      ],
       "properties": {
-        "command": {"type": "string", "minLength": 1, "maxLength": 8000}, "cwd": {"$ref": "#/$defs/file"}, "exitCode": {"type": ["integer", "null"]},
-        "status": {"enum": ["passed", "failed", "interrupted", "not-run", "pending"]}, "outcome": {"$ref": "#/$defs/longText"},
-        "criteria": {"type": "array", "maxItems": 1000, "uniqueItems": true, "items": {"$ref": "#/$defs/criterionId"}}, "inputFiles": {"$ref": "#/$defs/files"},
-        "evidenceRef": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/file"}]}
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "cwd": {
+          "$ref": "#/$defs/file"
+        },
+        "exitCode": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "interrupted",
+            "not-run",
+            "pending"
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/longText"
+        },
+        "criteria": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/criterionId"
+          }
+        },
+        "inputFiles": {
+          "$ref": "#/$defs/files"
+        },
+        "evidenceRef": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/file"
+            }
+          ]
+        },
+        "receipt": {
+          "$ref": "#/$defs/file"
+        }
       },
       "allOf": [
-        {"if": {"properties": {"status": {"const": "passed"}}}, "then": {"properties": {"exitCode": {"const": 0}}}},
-        {"if": {"properties": {"exitCode": {"const": 0}}}, "then": {"properties": {"status": {"const": "passed"}}}}
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exitCode": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "exitCode": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          }
+        }
       ]
     },
     "review": {

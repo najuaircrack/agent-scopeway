@@ -12,6 +12,71 @@ function list(value, label, maximum = 30) {
   return value.map(item => text(item, label));
 }
 
+function fields(value, allowed, label) {
+  assert(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(key => allowed.includes(key)), `Invalid design ${label}`);
+}
+
+function repositoryFile(value, label) {
+  const file = text(value, label);
+  assert(file !== '.' && file === path.posix.normalize(file) && !file.includes('\\') && !file.startsWith('/') && !file.startsWith('./') && !file.split('/').includes('..') && !file.includes(':') && !/[?*]/.test(file) && !file.endsWith('/'), `${label} needs an exact repository-relative file`);
+  return file;
+}
+
+function requirementList(value) {
+  assert(Array.isArray(value) && value.length > 0 && value.length <= 30, 'Design requirements need 1..30 entries');
+  const seen = new Set();
+  return value.map(item => {
+    fields(item, ['id', 'instruction', 'source', 'required', 'proof'], 'requirement');
+    assert(typeof item.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(item.id) && !seen.has(item.id), 'Invalid or duplicate requirement ID'); seen.add(item.id);
+    assert(item.required === undefined || typeof item.required === 'boolean', 'Invalid required design requirement flag');
+    fields(item.proof, ['commands', 'inputs'], 'requirement proof');
+    const commands = list(item.proof.commands, 'proof commands', 20), inputs = list(item.proof.inputs, 'proof inputs', 100);
+    assert(commands.every(id => /^[a-z0-9][a-z0-9:._-]{0,100}$/.test(id)) && new Set(commands).size === commands.length, 'Invalid proof command IDs');
+    inputs.forEach(file => repositoryFile(file, 'Proof input'));
+    assert(new Set(inputs).size === inputs.length, 'Duplicate proof inputs');
+    return { id: item.id, instruction: text(item.instruction, 'exact instruction'), source: text(item.source, 'instruction source'), required: item.required !== false, proof: { commands, inputs } };
+  });
+}
+
+function scopedSystem(value, requirements) {
+  fields(value, ['name', 'source', 'requirement', 'cornerStyle', 'radii', 'exceptions'], 'system');
+  assert(['continuous', 'rounded', 'square'].includes(value.cornerStyle), 'Declare the project corner style');
+  assert(requirements.some(item => item.id === value.requirement && item.required), 'The design system needs a required proof-bound requirement ID');
+  const source = repositoryFile(value.source, 'System source');
+  assert(requirements.find(item => item.id === value.requirement).proof.inputs.includes(source), 'System proof omits its approved profile source');
+  fields(value.radii, Object.keys(value.radii ?? {}), 'radii');
+  const radii = Object.entries(value.radii);
+  assert(radii.length > 0 && radii.length <= 20 && radii.every(([role, size]) => /^[a-z][a-z0-9-]{0,47}$/.test(role) && typeof size === 'number' && Number.isFinite(size) && size >= 0 && size <= 200), 'Declare finite role-based CSS-pixel radii');
+  if (value.cornerStyle === 'square') assert(radii.every(([, size]) => size === 0), 'Square geometry conflicts with nonzero radii');
+  return { name: text(value.name, 'system name'), source, requirement: value.requirement, cornerStyle: value.cornerStyle, radii: { ...value.radii }, ...(value.exceptions ? { exceptions: list(value.exceptions, 'geometry exceptions') } : {}) };
+}
+
+function referenceList(value) {
+  assert(Array.isArray(value) && value.length > 0 && value.length <= 6, 'Design references need 1..6 relevant sources');
+  return value.map(item => {
+    fields(item, ['url', 'principle', 'application'], 'reference');
+    const url = new URL(text(item.url, 'reference URL'));
+    assert(url.protocol === 'https:' && !url.username && !url.password, 'Design references need public HTTPS URLs without credentials');
+    return { url: item.url, principle: text(item.principle, 'reference principle'), application: text(item.application, 'specific reference application') };
+  });
+}
+
+function dataList(value, requirements) {
+  assert(Array.isArray(value) && value.length > 0 && value.length <= 12, 'Design data needs 1..12 declared relationships');
+  const seen = new Set();
+  return value.map(item => {
+    fields(item, ['id', 'source', 'question', 'relationship', 'representation', 'unit', 'missing', 'denominator', 'requirement'], 'data contract');
+    assert(typeof item.id === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(item.id) && !seen.has(item.id), 'Invalid or duplicate data relationship ID'); seen.add(item.id);
+    assert(['comparison', 'trend', 'composition', 'capacity', 'lookup', 'distribution', 'correlation'].includes(item.relationship), 'Declare the actual data relationship');
+    assert(['table', 'bar', 'line', 'ring', 'scatter', 'matrix', 'none'].includes(item.representation), 'Declare a supported representation');
+    assert(requirements.some(requirement => requirement.id === item.requirement && requirement.required), 'Each data relationship needs a required proof-bound requirement ID');
+    const source = repositoryFile(item.source, 'Data source');
+    assert(requirements.find(requirement => requirement.id === item.requirement).proof.inputs.includes(source), 'Data proof omits its actual source file');
+    if (item.representation === 'ring') assert(['composition', 'capacity'].includes(item.relationship) && item.denominator, 'A ring requires a real composition/capacity denominator, not a decorative score or trend');
+    return { id: item.id, source, question: text(item.question, 'data question'), relationship: item.relationship, representation: item.representation, unit: text(item.unit, 'data unit'), missing: text(item.missing, 'missing-data behavior'), requirement: item.requirement, ...(item.denominator ? { denominator: text(item.denominator, 'denominator') } : {}) };
+  });
+}
+
 export function designBrief(root, spec) {
   const prefix = fs.existsSync(path.join(root, '.scopeway/runtime/docs')) ? '.scopeway/runtime/' : '';
   const result = {
@@ -22,6 +87,8 @@ export function designBrief(root, spec) {
     codeFirst: 'Implement readable working code and actual controls. A screenshot, test count or comment does not establish completion.',
     workflow: [
       'Use design brief BRIEF_JSON for a compact task-specific packet. Keep product facts and scoped choices in that brief.',
+      'For a new composition, use authorized primary references to compare content hierarchies before choosing a layout. Record what applies and what does not; a reference is not a template.',
+      'Preserve exact instructions as proof-bound criteria. Use task verify before completion; a missing, failed or stale receipt leaves the requirement unfinished.',
       'Build the complete primary journey, then inspect its real desktop, short-height and narrow render.',
       'Exercise the primary action and its failure path, keyboard navigation and reduced motion. Static markup checks cannot establish these.',
       'Inspect and correct observed defects, then revisit the affected view. Record unresolved limits without inventing a defect or a passing check.'
@@ -29,9 +96,9 @@ export function designBrief(root, spec) {
   };
   if (spec === undefined) return result;
   assert(spec !== null && typeof spec === 'object' && !Array.isArray(spec), 'Design brief must be an object');
-  const fields = ['schemaVersion', 'audience', 'question', 'primaryAction', 'returnPath', 'direction', 'facts', 'constraints', 'interactions'];
-  assert(Object.keys(spec).every(key => fields.includes(key)), 'Design brief has unsupported fields');
-  assert(Buffer.byteLength(JSON.stringify(spec)) <= 16000, 'Design brief exceeds its byte budget');
+  const allowed = ['schemaVersion', 'audience', 'question', 'primaryAction', 'returnPath', 'direction', 'facts', 'constraints', 'interactions', 'requirements', 'system', 'references', 'data'];
+  assert(Object.keys(spec).every(key => allowed.includes(key)), 'Design brief has unsupported fields');
+  assert(Buffer.byteLength(JSON.stringify(spec)) <= 32768, 'Design brief exceeds its byte budget');
   assert(spec.schemaVersion === 1, 'Unsupported design brief version');
   const brief = { schemaVersion: 1 };
   for (const key of ['audience', 'question', 'primaryAction', 'returnPath', 'direction']) brief[key] = text(spec[key], key);
@@ -45,12 +112,18 @@ export function designBrief(root, spec) {
     ids.add(item.id);
     return { id: item.id, action: text(item.action, 'action'), expected: text(item.expected, 'expected outcome'), failure: text(item.failure, 'failure path') };
   });
+  if (spec.requirements !== undefined) brief.requirements = requirementList(spec.requirements);
+  if (spec.system !== undefined) brief.system = scopedSystem(spec.system, brief.requirements ?? []);
+  if (spec.references !== undefined) brief.references = referenceList(spec.references);
+  if (spec.data !== undefined) brief.data = dataList(spec.data, brief.requirements ?? []);
   return {
     ...result, brief,
+    ...(brief.requirements ? { taskCriteria: brief.requirements.map(({ id, instruction, required, proof }) => ({ id, outcome: instruction, required, proof })) } : {}),
     acceptance: [
       { id: 'decision', outcome: `A new visitor can answer: ${brief.question}` },
       { id: 'action', outcome: `The visible primary action performs: ${brief.primaryAction}` },
       { id: 'content', outcome: 'Claims follow the supplied facts and constraints; illustrative material remains identifiable.' },
+      ...(brief.requirements ? [{ id: 'exact-instructions', outcome: 'Every taskCriteria entry requires current executed proof. Exact instructions and their sources remain in brief.requirements.' }] : []),
       ...brief.interactions.map(item => ({ id: `interaction.${item.id}`, outcome: item.expected, negativeControl: item.failure })),
       { id: 'render', outcome: 'Review the first viewport and full journey at desktop, short-height and narrow sizes; inspect readable type, overflow, focus and the next action.' }
     ],

@@ -39,3 +39,44 @@ test('the public command emits a settled brief and refuses an output budget that
   assert.deepEqual(JSON.parse(output.join('')).brief,brief());
   await assert.rejects(run(['design','brief','brief.json','--root',root,'--budget','1000'],{write:()=>{throw new Error('Partial output must not be written');}}),/Context exceeds/);
 });
+
+function governedBrief() {
+  return {...brief(),requirements:[
+    {id:'Shape',instruction:'Use the approved continuous corners: 16px actions and 12px surfaces.',source:'Approved design-system.json',proof:{commands:['check:browser'],inputs:['site/index.html','site/style.css','check.mjs','design-system.json']}},
+    {id:'Data',instruction:'Show the measured occupied fraction; missing observations remain unknown.',source:'User requirement and fixtures/capacity.json',proof:{commands:['check:browser'],inputs:['site/main.js','check.mjs','fixtures/capacity.json']}}
+  ],system:{name:'Project continuous geometry',source:'design-system.json',requirement:'Shape',cornerStyle:'continuous',radii:{action:16,surface:12},exceptions:['Keep the real capacity ring circular.']},references:[{url:'https://developer.apple.com/design/human-interface-guidelines/layout',principle:'Group by task and importance.',application:'Keep availability and its next action together on a narrow viewport.'}],data:[{id:'capacity',source:'fixtures/capacity.json',question:'How many seats are available?',relationship:'capacity',representation:'ring',unit:'seats',missing:'Unknown remains unknown; a zero denominator has no ratio.',denominator:'capacity',requirement:'Data'}]};
+}
+
+test('explicit instructions, project geometry, references and data bindings survive as executable task criteria',t=>{
+  const root=fixture(t),spec=governedBrief(),packet=designBrief(root,spec);
+  assert.deepEqual(packet.brief.system,spec.system);assert.deepEqual(packet.brief.references,spec.references);assert.deepEqual(packet.brief.data,spec.data);
+  assert.deepEqual(packet.taskCriteria.map(item=>item.outcome),spec.requirements.map(item=>item.instruction));
+  assert.deepEqual(packet.taskCriteria[0].proof,spec.requirements[0].proof);
+  assert.equal(packet.brief.requirements[0].source,'Approved design-system.json');
+  assert.equal(packet.evidence.rendered,'not-observed');
+});
+
+test('a declared profile or data graphic cannot silently escape required proof coverage',t=>{
+  const root=fixture(t);
+  for(const mutate of [
+    spec=>delete spec.requirements,
+    spec=>{spec.system.requirement='Missing';},
+    spec=>{spec.data[0].requirement='Missing';},
+    spec=>{spec.requirements[0].required=false;},
+    spec=>{spec.system.radii.action=Infinity;},
+    spec=>{spec.requirements[0].proof.inputs=spec.requirements[0].proof.inputs.filter(file=>file!=='design-system.json');},
+    spec=>{spec.requirements[1].proof.inputs=spec.requirements[1].proof.inputs.filter(file=>file!=='fixtures/capacity.json');},
+    spec=>{spec.requirements[0].proof.inputs=['../outside'];},
+    spec=>{spec.requirements[0].proof.commands=['node; arbitrary'];},
+    spec=>{spec.references[0].url='javascript:alert(1)';},
+    spec=>{spec.data[0].relationship='trend';},
+    spec=>{delete spec.data[0].denominator;}
+  ]){const spec=governedBrief();mutate(spec);assert.throws(()=>designBrief(root,spec));}
+});
+
+test('the unfamiliar governed example retains every requirement inside the default output budget',()=>{
+  const spec=JSON.parse(fs.readFileSync(new URL('../examples/instruction-conformance/brief.json',import.meta.url),'utf8'));
+  const packet=designBrief('.',spec);
+  assert.deepEqual(packet.taskCriteria.map(item=>item.id),spec.requirements.map(item=>item.id));
+  assert(Buffer.byteLength(JSON.stringify(packet,null,2)+'\n')<=10000);
+});

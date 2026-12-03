@@ -4,6 +4,44 @@ import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { assert, safePath, readJson, writeAtomic, withLock, ensure, snapshot, id, digest } from './lib.mjs';
 import { loadConfig } from './config.mjs';
+import { readSource, sourcePolicy } from './discovery.mjs';
+
+export function verifyCommandReceipt(root, relative, { commandId, inputs = [] } = {}) {
+  const match = typeof relative === 'string' && /^\.work\/scopeway\/runs\/(run-[0-9]{10,16}-[a-f0-9]{8})\/receipt\.json$/.exec(relative);
+  assert(match, 'Evidence must cite an exact registered-run receipt');
+  const receipt = JSON.parse(readSource(root, relative, 1048576).toString('utf8'));
+  assert(receipt && receipt.schemaVersion === 1 && receipt.id === match[1], 'Malformed or mismatched run receipt');
+  const config = loadConfig(root), policy = sourcePolicy(root, config);
+  const command = config.commands[receipt.commandId];
+  assert(command && (!commandId || commandId === receipt.commandId), 'Receipt is not for the required registered command');
+  const expected = { executable: command.executable, args: command.args, cwd: command.cwd };
+  const actual = receipt.command;
+  assert(actual && Object.keys(actual).sort().join(',') === 'args,cwd,executable' && actual.executable === expected.executable && actual.cwd === expected.cwd && JSON.stringify(actual.args) === JSON.stringify(expected.args) && receipt.executable === command.executable && JSON.stringify(receipt.args) === JSON.stringify(command.args), 'Receipt command or cwd differs from the current registry');
+  const cwd = safePath(root, command.cwd, { allowRoot: true, allowMissing: false });
+  assert(fs.statSync(cwd).isDirectory() && (command.cwd === '.' || !policy.reason(command.cwd, true)), 'Registered cwd is not an allowed project directory');
+  assert(receipt.exitCode === 0 && receipt.signal === null && receipt.timedOut === false && !receipt.error, 'Receipt did not complete successfully');
+  assert(receipt.processTreeTermination === null || receipt.processTreeTermination?.confirmed === true, 'Receipt process cleanup is unconfirmed');
+  assert(typeof receipt.observedAt === 'string' && Number.isFinite(Date.parse(receipt.observedAt)) && Date.parse(receipt.observedAt) <= Date.now() + 300000, 'Receipt has an invalid observation time');
+  const identity = receipt.inputIdentity;
+  assert(identity && identity.changed === false && identity.before && identity.after && !Array.isArray(identity.before) && !Array.isArray(identity.after), 'Receipt has no stable before/after input identity');
+  assert(Array.isArray(command.inputs) && command.inputs.length > 0 && command.inputs.length <= 1000 && new Set(command.inputs).size === command.inputs.length, 'Registered command needs a bounded explicit input set');
+  assert([...inputs, '.scopeway/config.json'].every(file => command.inputs.includes(file)), 'Registered command inputs omit relevant source, tests or config (including declared data inputs)');
+  assert(Object.keys(identity.before).length === command.inputs.length && Object.keys(identity.after).length === command.inputs.length, 'Receipt input set differs from the registered command');
+  let bytes = 0;
+  for (const relative of command.inputs) {
+    assert(typeof relative === 'string' && relative && path.posix.normalize(relative) === relative && !relative.includes('\\') && !relative.startsWith('./') && !relative.includes('*') && !relative.includes('?'), 'Receipt input must be an exact canonical path');
+    const reason = policy.reason(relative);
+    const declaredData = reason === 'unsupported-extension' && ['.json', '.csv', '.tsv'].includes(path.extname(relative).toLowerCase());
+    assert(relative === '.scopeway/config.json' || !reason || declaredData, 'Registered evidence input is protected, generated or historical');
+    safePath(root, relative, { allowMissing: false });
+    const source = readSource(root, relative, 1048576); bytes += source.length;
+    assert(bytes <= 8388608, 'Receipt inputs exceed their byte budget');
+    const observed = identity.before[relative];
+    assert(typeof observed === 'string' && /^[a-f0-9]{64}$/.test(observed) && observed === identity.after[relative], 'Receipt inputs changed or contain invalid hashes');
+    assert(observed === digest(source), 'Receipt is stale for a current source, test, data, config or registered input');
+  }
+  return { id: receipt.id, commandId: receipt.commandId, observedAt: receipt.observedAt, inputs: [...command.inputs], receipt: relative };
+}
 
 export function resolveExecutable(executable, args = []) {
   assert(typeof executable === 'string' && executable && !/[\r\n\x00]/.test(executable), 'Invalid executable');

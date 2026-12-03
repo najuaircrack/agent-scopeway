@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {assert,digest,safePath} from './lib.mjs';
 import {loadConfig} from './config.mjs';
+import {verifyCommandReceipt} from './commands.mjs';
 import {readSource,sourcePolicy} from './discovery.mjs';
 
 const own = (object,key) => Object.hasOwn(object,key);
@@ -161,37 +162,9 @@ export function qualityPlan(root,spec) {
   return {schemaVersion:1,kind:'quality-plan',planSha256,entrypoint:contract.entrypoint,sources:contract.sources,tests:contract.tests,inputIdentity,cases,exclusions,limits,limitations};
 }
 
-function receiptEvidence(root,relative,plan,config,policy,current) {
-  text(relative,'receipt reference');
-  const match=/^\.work\/scopeway\/runs\/(run-[0-9]{10,16}-[a-f0-9]{8})\/receipt\.json$/.exec(relative);
-  assert(match,'Evidence must cite an exact registered-run receipt');
-  const receipt=JSON.parse(reference(root,relative,policy,'Receipt',{metadata:true}).bytes.toString('utf8'));
-  assert(plain(receipt) && receipt.schemaVersion === 1 && receipt.id === match[1],'Malformed or mismatched run receipt');
-  const command=config.commands[receipt.commandId];
-  assert(command && plain(receipt.command),'Receipt command is not currently registered');
-  const expected={executable:command.executable,args:command.args,cwd:command.cwd};
-  assert(JSON.stringify(canonical(receipt.command)) === JSON.stringify(canonical(expected)) && receipt.executable === command.executable && JSON.stringify(receipt.args) === JSON.stringify(command.args),'Receipt command or cwd differs from the current registry');
-  const directory=safePath(root,command.cwd,{allowRoot:true,allowMissing:false});
-  assert(fs.statSync(directory).isDirectory() && (command.cwd === '.' || !policy.reason(command.cwd,true)),'Registered cwd is not an allowed project directory');
-  assert(receipt.exitCode === 0 && receipt.signal === null && receipt.timedOut === false && !receipt.error,'Receipt did not complete successfully');
-  assert(receipt.processTreeTermination === null || plain(receipt.processTreeTermination) && receipt.processTreeTermination.confirmed === true,'Receipt process cleanup is unconfirmed');
-  assert(typeof receipt.observedAt === 'string' && Number.isFinite(Date.parse(receipt.observedAt)) && Date.parse(receipt.observedAt) <= Date.now()+300000,'Receipt has an invalid observation time');
-  assert(plain(receipt.inputIdentity) && receipt.inputIdentity.changed === false && plain(receipt.inputIdentity.before) && plain(receipt.inputIdentity.after),'Receipt has no stable before/after input identity');
-  assert(Array.isArray(command.inputs) && command.inputs.length <= 1000 && new Set(command.inputs).size === command.inputs.length,'Registered command needs a bounded explicit input set');
-  const required=[...plan.sources,...plan.tests,'.scopeway/config.json'];
-  assert(required.every(file=>command.inputs.includes(file)),'Registered command inputs omit relevant source, tests or config');
-  assert(Object.keys(receipt.inputIdentity.before).length === command.inputs.length && Object.keys(receipt.inputIdentity.after).length === command.inputs.length,'Receipt input set differs from the registered command');
-  for(const file of command.inputs) {
-    const observed=receipt.inputIdentity.before[file];
-    assert(typeof observed === 'string' && hashPattern.test(observed) && observed === receipt.inputIdentity.after[file],'Receipt inputs changed or contain invalid hashes');
-    let sha=current.get(file);
-    if(!sha) {
-      sha=reference(root,file,policy,'Registered evidence input',{metadata:file === '.scopeway/config.json'}).sha256;
-      current.set(file,sha);
-    }
-    assert(observed === sha,'Receipt is stale for a current source, test, config or registered input');
-  }
-  return {id:receipt.id,commandId:receipt.commandId,observedAt:receipt.observedAt};
+function receiptEvidence(root,relative,plan) {
+  const result=verifyCommandReceipt(root,relative,{inputs:[...plan.sources,...plan.tests,'.scopeway/config.json']});
+  return {id:result.id,commandId:result.commandId,observedAt:result.observedAt};
 }
 
 export function checkQuality(root,spec,evidence) {
@@ -215,7 +188,7 @@ export function checkQuality(root,spec,evidence) {
     if(entry.outcome !== undefined)text(entry.outcome,'observed case outcome',2000);
     mappings.set(entry.id,entry);
   }
-  const receipts=new Map(),current=new Map(Object.entries(plan.inputIdentity));
+  const receipts=new Map();
   const cases=plan.cases.map(planned=>{
     const mapping=mappings.get(planned.id),reasons=[];
     let receipt=null;
@@ -232,7 +205,7 @@ export function checkQuality(root,spec,evidence) {
       if(!mapping.receipt)reasons.push('No registered execution receipt was cited.');
       else {
         if(!receipts.has(mapping.receipt)) {
-          try { receipts.set(mapping.receipt,{value:receiptEvidence(root,mapping.receipt,plan,config,policy,current)}); }
+          try { receipts.set(mapping.receipt,{value:receiptEvidence(root,mapping.receipt,plan)}); }
           catch(error) { receipts.set(mapping.receipt,{error:error.message}); }
         }
         const checked=receipts.get(mapping.receipt);

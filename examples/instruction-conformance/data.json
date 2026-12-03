@@ -1,0 +1,11 @@
+{
+  "kind": "documented demonstration fixture",
+  "asOf": "2026-12-04T08:30:00Z",
+  "unit": "seats",
+  "rooms": [
+    {"id":"north","name":"North reading room","capacity":37,"occupied":23},
+    {"id":"quiet","name":"Quiet study room","capacity":12,"occupied":0},
+    {"id":"annex","name":"Annex room","capacity":18,"occupied":null},
+    {"id":"closed","name":"Meeting room","capacity":0,"occupied":0}
+  ]
+}

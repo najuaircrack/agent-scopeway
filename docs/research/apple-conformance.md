@@ -1,0 +1,26 @@
+# From Apple guidance to observable conformance
+
+Reviewed 4 December 2026. These primary sources guide the implementation method. They do not make this toolkit, its web examples, or arbitrary customer sites native Apple interfaces.
+
+| Source | Portable principle | Check the outcome |
+| --- | --- | --- |
+| [Apple: Layout](https://developer.apple.com/design/human-interface-guidelines/layout) | Order by importance, align related facts, group related controls and adapt to available space and larger text. | Review the actual primary question and action at wide, short and narrow sizes. Check clipping, reading order and enlarged text. |
+| [Apple: Get to know the new design system](https://developer.apple.com/videos/play/wwdc2025/356/) | Shapes have roles. Fixed, capsule and concentric shapes serve different contexts; nested painted edges should fit together. Hierarchy comes from layout and grouping. | Measure the approved role tokens and real inset geometry. Inspect the result and focus treatment rather than accepting a matching class name. |
+| [Apple: Continuous rounded corners](https://developer.apple.com/documentation/swiftui/roundedcornerstyle/continuous) | Continuous curvature is a native shape characteristic. | On the web, separately verify the chosen CSS approximation and its rounded fallback. Do not claim that a CSS squircle is the SwiftUI implementation. |
+| [Apple: Charts](https://developer.apple.com/design/human-interface-guidelines/charts) | Marks, scales and descriptions must communicate the data's meaning. A chart type follows the question, not a decoration quota. | Compare actual plotted values, scales, labels, units and accessible text with the selected source data. |
+| [Apple: Charting data](https://developer.apple.com/design/human-interface-guidelines/charting-data) | Use a chart to reveal information; sometimes a list or table answers the task better. Keep graphics focused and accessible. | State the question and relationship first. A ring needs a real whole or capacity; exact lookup still needs readable values. |
+| [Apple: Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Familiar interactions, more than one way to perceive information, adaptable text and usable contrast are part of the task. | Exercise keyboard and focus, enlarged content, motion preferences and meaningful non-color labels in the rendered interface. |
+| [MDN: corner-shape](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape) | CSS corner shape works within the border-radius geometry and is not universally available. | Use `border-radius` for the baseline and `@supports (corner-shape: squircle)` for an enhancement. Test both paths; do not hide a missing fallback behind a supported browser. |
+
+The 16px action, 12px surface, 8px compact control, 16px dialog and 20px popup values used in the example are scoped project decisions. Apple does not prescribe those web pixel values. Other projects keep their approved tokens, brand, platform conventions and geometry. Circles, capsules, straight seams and approved SVG geometry remain intentional exceptions.
+
+## The method
+
+1. Preserve each explicit instruction in its own stable criterion, including where it came from. Keep source data, units, missing-value meaning, scope and exceptions with it. Clarify a material ambiguity; never silently replace the request with a convenient interpretation.
+2. Bind each required criterion to the project's named verification commands and exact source, test and data inputs. Once a task opts into proof bindings, every required criterion needs a binding. Resume, routing and amendment preserve that contract.
+3. Implement through the existing component or module owner. Produce the actual control, chart, API or data transform. A reference, plan, screenshot-shaped mock or class name is not implementation.
+4. Run the commands through the registered runner and attach its receipts. The completion gate verifies the named command, its result, registry and current source/test/data/config identity. Missing or stale evidence keeps the criterion unfinished even when the summary says it passed.
+5. Prove that checks reject the relevant fault. The unfamiliar example deliberately removes the radius, changes a plotted fraction, swaps count labels and turns unknown into zero in a temporary browser DOM. Correct states must also pass. Never mutate an unrelated working tree to manufacture a negative control.
+6. Keep visual judgment separate. Rendered fidelity can verify an agreed radius and truthful graphic; it cannot establish that every audience will find a composition distinctive. Record the visual review, reference decisions and remaining uncertainty rather than issuing a universal style score.
+
+This method is model-neutral JSON plus repository commands. Scopeway can refuse its own completion transition; it cannot force an external host to use the workflow, authenticate a malicious local writer, or turn an arbitrary weak test into proof of intent. Source review and meaningful negative controls remain necessary. Legacy tasks without bindings remain readable and completable, but `task verify` reports their lack of executed coverage instead of certifying them.
