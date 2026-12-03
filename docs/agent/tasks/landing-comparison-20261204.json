@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 1,
+  "id": "landing-comparison-20261204",
+  "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+  "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+  "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+  "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+  "parentTask": null,
+  "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+  "currentMilestone": "Improve design brief and verification routing",
+  "releaseOrder": [
+    "Architecture improvement",
+    "Matched brief",
+    "Two page runs",
+    "Browser review",
+    "Review handoff"
+  ],
+  "nextParentMilestone": "Generate both designs using the improved architecture",
+  "mode": "solo",
+  "state": "active",
+  "revision": 5,
+  "owner": "integrator",
+  "owns": [
+    "src/design.mjs",
+    "src/cli.mjs",
+    "src/context.mjs",
+    "skills/design-preferences/SKILL.md",
+    "skills/verification/SKILL.md",
+    "skills/catalog.json",
+    "tests/design.test.mjs",
+    "tests/context.test.mjs",
+    "tests/benchmark-fixtures.test.mjs",
+    "bench/scenarios.json",
+    "bench/evaluators.mjs",
+    "bench/fixtures/landing-page/",
+    "docs/workflows/design.md",
+    "docs/workflows/verification.md",
+    "docs/workflows/improvements.md",
+    "docs/benchmarks/landing-review.md",
+    "docs/benchmarks/evidence/landing-review-20261204/",
+    "docs/completion.md",
+    "docs/architecture/context.md",
+    "docs/design/landing-review.md",
+    "examples/page-review/",
+    "README.md",
+    "src/bench.mjs",
+    "bench/landing-review.mjs",
+    "tests/landing-review.test.mjs"
+  ],
+  "resources": [],
+  "dependsOn": [],
+  "criteria": [
+    {
+      "id": "A1",
+      "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "A2",
+      "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "A3",
+      "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "A4",
+      "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages.",
+  "acceptanceIdentity": "9163e3021640f53a14246849f5393e447c9d4ee99cfdbfb3037d5e2c607e61b3",
+  "latestAmendment": {
+    "revision": 4,
+    "reason": "The independent page runs reuse the owning comparison runner and require a focused landing driver and tests.",
+    "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+    "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages."
+  },
+  "amendments": [
+    {
+      "revision": 4,
+      "at": "2026-12-03T19:17:48.435Z",
+      "reason": "The independent page runs reuse the owning comparison runner and require a focused landing driver and tests.",
+      "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+      "priorContract": {
+        "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+        "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+        "authorization": "Current user requests architecture improvement followed by a small review page, both baseline and architecture designs, and selected editorial engineering.",
+        "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+        "parentTask": null,
+        "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+        "currentMilestone": "Improve design brief and verification routing",
+        "releaseOrder": [
+          "Architecture improvement",
+          "Matched brief",
+          "Two page runs",
+          "Browser review",
+          "Review handoff"
+        ],
+        "nextParentMilestone": "Generate both designs using the improved architecture",
+        "mode": "solo",
+        "owns": [
+          "src/design.mjs",
+          "src/cli.mjs",
+          "src/context.mjs",
+          "skills/design-preferences/SKILL.md",
+          "skills/verification/SKILL.md",
+          "skills/catalog.json",
+          "tests/design.test.mjs",
+          "tests/context.test.mjs",
+          "tests/benchmark-fixtures.test.mjs",
+          "bench/scenarios.json",
+          "bench/evaluators.mjs",
+          "bench/fixtures/landing-page/",
+          "docs/workflows/design.md",
+          "docs/workflows/verification.md",
+          "docs/workflows/improvements.md",
+          "docs/benchmarks/landing-review.md",
+          "docs/benchmarks/evidence/landing-review-20261204/",
+          "docs/completion.md",
+          "docs/architecture/context.md",
+          "docs/design/landing-review.md",
+          "examples/page-review/",
+          "README.md"
+        ],
+        "resources": [],
+        "dependsOn": [],
+        "criteria": [
+          {
+            "id": "A1",
+            "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+            "required": true
+          },
+          {
+            "id": "A2",
+            "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+            "required": true
+          },
+          {
+            "id": "A3",
+            "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+            "required": true
+          },
+          {
+            "id": "A4",
+            "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+            "required": true
+          }
+        ]
+      },
+      "priorCriteria": [
+        {
+          "id": "A1",
+          "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+          "required": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "A2",
+          "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+          "required": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "A3",
+          "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+          "required": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "A4",
+          "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+          "required": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "contract": {
+        "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+        "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+        "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+        "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+        "parentTask": null,
+        "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+        "currentMilestone": "Improve design brief and verification routing",
+        "releaseOrder": [
+          "Architecture improvement",
+          "Matched brief",
+          "Two page runs",
+          "Browser review",
+          "Review handoff"
+        ],
+        "nextParentMilestone": "Generate both designs using the improved architecture",
+        "mode": "solo",
+        "owns": [
+          "src/design.mjs",
+          "src/cli.mjs",
+          "src/context.mjs",
+          "skills/design-preferences/SKILL.md",
+          "skills/verification/SKILL.md",
+          "skills/catalog.json",
+          "tests/design.test.mjs",
+          "tests/context.test.mjs",
+          "tests/benchmark-fixtures.test.mjs",
+          "bench/scenarios.json",
+          "bench/evaluators.mjs",
+          "bench/fixtures/landing-page/",
+          "docs/workflows/design.md",
+          "docs/workflows/verification.md",
+          "docs/workflows/improvements.md",
+          "docs/benchmarks/landing-review.md",
+          "docs/benchmarks/evidence/landing-review-20261204/",
+          "docs/completion.md",
+          "docs/architecture/context.md",
+          "docs/design/landing-review.md",
+          "examples/page-review/",
+          "README.md",
+          "src/bench.mjs",
+          "bench/landing-review.mjs",
+          "tests/landing-review.test.mjs"
+        ],
+        "resources": [],
+        "dependsOn": [],
+        "criteria": [
+          {
+            "id": "A1",
+            "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+            "required": true
+          },
+          {
+            "id": "A2",
+            "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+            "required": true
+          },
+          {
+            "id": "A3",
+            "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+            "required": true
+          },
+          {
+            "id": "A4",
+            "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+            "required": true
+          }
+        ]
+      },
+      "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages."
+    }
+  ],
+  "observations": [],
+  "submission": null,
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T19:11:27.774Z",
+      "actor": "integrator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Implement the compact design brief, UI-specific routing and the fixed landing-page fixture before launching the matched pair.",
+      "details": {
+        "contract": {
+          "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+          "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+          "authorization": "Current user requests architecture improvement followed by a small review page, both baseline and architecture designs, and selected editorial engineering.",
+          "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+          "parentTask": null,
+          "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+          "currentMilestone": "Improve design brief and verification routing",
+          "releaseOrder": [
+            "Architecture improvement",
+            "Matched brief",
+            "Two page runs",
+            "Browser review",
+            "Review handoff"
+          ],
+          "nextParentMilestone": "Generate both designs using the improved architecture",
+          "mode": "solo",
+          "owns": [
+            "src/design.mjs",
+            "src/cli.mjs",
+            "src/context.mjs",
+            "skills/design-preferences/SKILL.md",
+            "skills/verification/SKILL.md",
+            "skills/catalog.json",
+            "tests/design.test.mjs",
+            "tests/context.test.mjs",
+            "tests/benchmark-fixtures.test.mjs",
+            "bench/scenarios.json",
+            "bench/evaluators.mjs",
+            "bench/fixtures/landing-page/",
+            "docs/workflows/design.md",
+            "docs/workflows/verification.md",
+            "docs/workflows/improvements.md",
+            "docs/benchmarks/landing-review.md",
+            "docs/benchmarks/evidence/landing-review-20261204/",
+            "docs/completion.md",
+            "docs/architecture/context.md",
+            "docs/design/landing-review.md",
+            "examples/page-review/",
+            "README.md"
+          ],
+          "resources": [],
+          "dependsOn": [],
+          "criteria": [
+            {
+              "id": "A1",
+              "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+              "required": true
+            },
+            {
+              "id": "A2",
+              "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+              "required": true
+            },
+            {
+              "id": "A3",
+              "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+              "required": true
+            },
+            {
+              "id": "A4",
+              "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T19:11:27.821Z",
+      "actor": "integrator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Implement the compact design brief, UI-specific routing and the fixed landing-page fixture before launching the matched pair.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-03T19:17:48.408Z",
+      "actor": "integrator",
+      "action": "handoff",
+      "summary": "Design brief and UI routing improvements pass 27 focused tests and full metadata verification.",
+      "nextAction": "Extend the comparison runner with reusable workspace/model entry points and add the fixed landing trial.",
+      "details": {
+        "reason": "Add explicit ownership of the existing shared comparison runner and the landing-specific driver before editing them.",
+        "blockerType": null,
+        "priorState": "active"
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-03T19:17:48.435Z",
+      "actor": "integrator",
+      "action": "amend",
+      "summary": "The independent page runs reuse the owning comparison runner and require a focused landing driver and tests.",
+      "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages.",
+      "details": {
+        "amendment": {
+          "revision": 4,
+          "at": "2026-12-03T19:17:48.435Z",
+          "reason": "The independent page runs reuse the owning comparison runner and require a focused landing driver and tests.",
+          "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+          "priorContract": {
+            "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+            "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+            "authorization": "Current user requests architecture improvement followed by a small review page, both baseline and architecture designs, and selected editorial engineering.",
+            "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+            "parentTask": null,
+            "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+            "currentMilestone": "Improve design brief and verification routing",
+            "releaseOrder": [
+              "Architecture improvement",
+              "Matched brief",
+              "Two page runs",
+              "Browser review",
+              "Review handoff"
+            ],
+            "nextParentMilestone": "Generate both designs using the improved architecture",
+            "mode": "solo",
+            "owns": [
+              "src/design.mjs",
+              "src/cli.mjs",
+              "src/context.mjs",
+              "skills/design-preferences/SKILL.md",
+              "skills/verification/SKILL.md",
+              "skills/catalog.json",
+              "tests/design.test.mjs",
+              "tests/context.test.mjs",
+              "tests/benchmark-fixtures.test.mjs",
+              "bench/scenarios.json",
+              "bench/evaluators.mjs",
+              "bench/fixtures/landing-page/",
+              "docs/workflows/design.md",
+              "docs/workflows/verification.md",
+              "docs/workflows/improvements.md",
+              "docs/benchmarks/landing-review.md",
+              "docs/benchmarks/evidence/landing-review-20261204/",
+              "docs/completion.md",
+              "docs/architecture/context.md",
+              "docs/design/landing-review.md",
+              "examples/page-review/",
+              "README.md"
+            ],
+            "resources": [],
+            "dependsOn": [],
+            "criteria": [
+              {
+                "id": "A1",
+                "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+                "required": true
+              },
+              {
+                "id": "A2",
+                "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+                "required": true
+              },
+              {
+                "id": "A3",
+                "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+                "required": true
+              },
+              {
+                "id": "A4",
+                "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+                "required": true
+              }
+            ]
+          },
+          "priorCriteria": [
+            {
+              "id": "A1",
+              "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+              "required": true,
+              "status": "pending",
+              "evidence": null
+            },
+            {
+              "id": "A2",
+              "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+              "required": true,
+              "status": "pending",
+              "evidence": null
+            },
+            {
+              "id": "A3",
+              "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+              "required": true,
+              "status": "pending",
+              "evidence": null
+            },
+            {
+              "id": "A4",
+              "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+              "required": true,
+              "status": "pending",
+              "evidence": null
+            }
+          ],
+          "contract": {
+            "title": "Improve architecture and deliver baseline and Scopeway landing pages",
+            "objective": "Improve the architecture from measured gaps, then generate and render-review a matched pair of small Agent Scopeway landing pages for the founder.",
+            "authorization": "Current user explicitly requests both the baseline and architecture-guided designs.",
+            "parentObjective": "Make coding agents produce better outcomes than the unassisted baseline",
+            "parentTask": null,
+            "scope": "Focused design routing and design brief improvements, a fixed local landing-page trial, two independent model outputs and review evidence.",
+            "currentMilestone": "Improve design brief and verification routing",
+            "releaseOrder": [
+              "Architecture improvement",
+              "Matched brief",
+              "Two page runs",
+              "Browser review",
+              "Review handoff"
+            ],
+            "nextParentMilestone": "Generate both designs using the improved architecture",
+            "mode": "solo",
+            "owns": [
+              "src/design.mjs",
+              "src/cli.mjs",
+              "src/context.mjs",
+              "skills/design-preferences/SKILL.md",
+              "skills/verification/SKILL.md",
+              "skills/catalog.json",
+              "tests/design.test.mjs",
+              "tests/context.test.mjs",
+              "tests/benchmark-fixtures.test.mjs",
+              "bench/scenarios.json",
+              "bench/evaluators.mjs",
+              "bench/fixtures/landing-page/",
+              "docs/workflows/design.md",
+              "docs/workflows/verification.md",
+              "docs/workflows/improvements.md",
+              "docs/benchmarks/landing-review.md",
+              "docs/benchmarks/evidence/landing-review-20261204/",
+              "docs/completion.md",
+              "docs/architecture/context.md",
+              "docs/design/landing-review.md",
+              "examples/page-review/",
+              "README.md",
+              "src/bench.mjs",
+              "bench/landing-review.mjs",
+              "tests/landing-review.test.mjs"
+            ],
+            "resources": [],
+            "dependsOn": [],
+            "criteria": [
+              {
+                "id": "A1",
+                "outcome": "The reusable architecture supplies a bounded task-specific design brief and routes UI implementation and visual review to relevant rules without adding general task overhead.",
+                "required": true
+              },
+              {
+                "id": "A2",
+                "outcome": "Both designs use identical product facts, editorial engineering direction, model, effort, prompt and local acceptance; workspaces and treatment setup are ready before either model starts.",
+                "required": true
+              },
+              {
+                "id": "A3",
+                "outcome": "Deliver both runnable page designs with working primary interactions, honest product content and local document destinations; inspect desktop and mobile rendering and record independent failures or limits.",
+                "required": true
+              },
+              {
+                "id": "A4",
+                "outcome": "Provide a local comparison entry point and concise retained evidence without claiming a win from preference alone; verify and commit scoped changes.",
+                "required": true
+              }
+            ]
+          },
+          "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages."
+        }
+      }
+    },
+    {
+      "revision": 5,
+      "at": "2026-12-03T19:17:48.464Z",
+      "actor": "integrator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages.",
+      "details": {
+        "priorState": "handoff",
+        "priorOwner": null
+      }
+    }
+  ],
+  "createdAt": "2026-12-03T19:11:27.772Z",
+  "updatedAt": "2026-12-03T19:17:48.464Z"
+}

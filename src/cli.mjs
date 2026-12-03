@@ -27,7 +27,7 @@ resources [recover ID --owner-stopped]
 evaluate ID [--baseline JSON]        recorded observations, unknowns preserved
 quality plan CONTRACT_JSON          contract-derived boundary cases, no execution
 quality check CONTRACT_JSON EVIDENCE_JSON
-design brief                        reusable design and preference guide
+design brief [BRIEF_JSON]           compact design, interaction and review plan
 bench plan|run|report                controlled local agent comparisons
 
 JSON input paths are repository-relative; '-' reads stdin. No saved command executes on resume.
@@ -119,8 +119,8 @@ export async function run(args, io = {}) {
     }
     write(bounded(result,flags.budget?budget:Math.max(budget,64000)));return result;
   } else if(command === 'design' && subcommand==='brief') {
-    const prefix=fs.existsSync(path.join(root,'.scopeway/runtime/docs'))?'.scopeway/runtime/':'';
-    result={schemaVersion:1,firstTask:'Name the audience, primary decision, evidence and next action before choosing layout.',preferences:'Reuse applicable recorded decisions. Ask only about consequential unresolved preferences, or select the strict four-option profile.',read:[`${prefix}docs/design/interaction-principles.md`,`${prefix}docs/research/design-and-skills.md`],codeFirst:'Implement and verify readable working code. Comments explain necessary non-obvious constraints; they are not evidence of completion.'};
+    result=(await import('./design.mjs')).designBrief(root,rest[0] ? input(rest[0]) : undefined);
+    write(bounded(result,budget));return result;
   }
   else if(command === 'bench') {const benchmark=await import('./bench.mjs');result=subcommand==='run'?await benchmark.runBenchmark(root,options):subcommand==='report'?benchmark.benchmarkReport(root,options):benchmark.benchmarkPlan(options);}
   else throw new Error(`Unknown command: ${command}; run scopeway help`);

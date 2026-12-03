@@ -14,6 +14,8 @@ At a changed public input boundary, compare the contract with tests field by fie
 
 For a boundary with several inputs or repeated verification, use the [contract-case workflow](../../docs/workflows/verification.md) and `quality plan`/`quality check`. They expose missing or stale case evidence without creating another task store. Receipt mappings do not prove an assertion tests the right behavior; inspect the test and show the relevant old defect or isolated faulty guard is rejected while a correct case passes.
 
+For an interface, a case mapping or passing markup test cannot stand in for the rendered journey. Route the page with `--phase review`, exercise its actual primary action and one relevant failure, and inspect desktop and narrow frames. Preserve an unavailable browser result as untested. Distinguish observed visual quality from a measured comparison; do not declare the architecture better because its own checklist is complete.
+
 Reuse unchanged evidence only when the relevant inputs and integration boundary still match. Run heavyweight checks serially by default and reuse active previews and installed dependencies. Keep failed or pending evidence and owned recovery material.
 
 Record actual command receipts, input identity, observed result, and limits in the same task source. Distinguish syntax, build, unit, fixture, rendered, device, live-service, deployment, and acceptance evidence. Missing usage is unknown, not zero. No check is claimed because another agent says it ran. Comments, line count, and confident prose cannot substitute for working behavior or test evidence.

@@ -98,7 +98,7 @@ function applicableTags(modules, file, query, phase) {
   if (phase === 'verify' || phase === 'review') for (const tag of ['testing', 'verification']) tags.add(tag);
   if (phase === 'review') tags.add('review');
   for (const term of terms) tags.add(term);
-  if (terms.some(term => /frontend|(^|[-_.])ui($|[-_.])|react|vue|svelte|design|tsx|html|css/.test(term))) for (const tag of ['frontend', 'design', 'accessibility']) tags.add(tag);
+  if (terms.some(term => /frontend|(^|[-_.])ui($|[-_.])|react|vue|svelte|design|tsx|html|css/.test(term))) for (const tag of ['frontend', 'ui', 'design', 'accessibility']) tags.add(tag);
   if (terms.some(term => /backend|api|server|database|php/.test(term))) for (const tag of ['backend', 'api', 'security']) tags.add(tag);
   if (terms.some(term => /auth|permission|tenant|payment|billing|migration|recovery/.test(term))) tags.add('security');
   return [...tags].slice(0, 80);
@@ -112,6 +112,7 @@ async function ruleSuggestions(root, tags, limit, inline = false, phase = 'imple
   const wanted = new Set(tags.filter(tag => !generic.has(tag)));
   const score = rule => Number(rule.id === 'ENG-001' && tags.includes('code-change')) * 1000 + rule.appliesTo.filter(tag => wanted.has(tag)).length * 100 + Number(rule.pack === 'engineering') * 30 + Number(rule.level === 'required');
   let priority = phase === 'verify' ? ['ENG-001', 'ENG-041', 'ENG-037'] : phase === 'review' ? ['ENG-001', 'ENG-047', 'ENG-041'] : [];
+  if (tags.includes('frontend')) priority = phase === 'review' ? ['ENG-001', 'DES-059', 'DES-060'] : phase === 'verify' ? ['ENG-001', 'DES-038', 'DES-035'] : ['ENG-001', 'DES-002', 'DES-045'];
   const queryTags = new Set(words(query));
   if (phase === 'review' && [...queryTags].some(tag => /security|auth|permission|tenant|payment|billing|secret|privacy|crypto/.test(tag))) {
     const securityScore = rule => rule.appliesTo.filter(tag => queryTags.has(tag) && !generic.has(tag) && tag !== 'security').length;

@@ -37,7 +37,7 @@ async function git(root,args) {
   return result.output.trim();
 }
 
-async function prepareWorkspace(source,target) {
+export async function prepareWorkspace(source,target) {
   assert(!fs.existsSync(target),'Benchmark workspace already exists; choose a new run id');
   ensure(target);
   for(const file of copiedFiles(source)){
@@ -63,7 +63,7 @@ function eventSummary(event) {
   return null;
 }
 
-async function modelRun(workspace,prompt,options,executeRun=execute) {
+export async function modelRun(workspace,prompt,options,executeRun=execute) {
   const events=[];let invalidEvents=0;
   const args=['exec','--json','--color','never','--cd',workspace,'--sandbox','workspace-write','--ephemeral'];
   if(options.model)args.push('--model',options.model);
