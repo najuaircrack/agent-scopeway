@@ -1,8 +1,10 @@
 # Agent Scopeway
 
-Agent Scopeway installs a durable development workflow into an existing repository. Coding agents get scoped rules, focused skills, resumable tasks, explicit ownership, source navigation and verifiable outcomes. Everything runs locally using Node.js built-ins. The toolkit does not replace your application runtime, account configuration, or agent permissions.
+Agent Scopeway is a general-purpose development workflow for coding agents working in existing repositories. Its core helps agents retain requirements, find the right code, coordinate changes, resume unfinished work and verify outcomes. Language, framework and design guidance applies only when relevant to the project. Everything runs locally using Node.js built-ins. The toolkit does not replace your application runtime, account configuration, or agent permissions.
 
 **Status:** local release candidate, version 0.1.0. The package has not been published to npm. Use a local checkout or the generated package tarball. Efficiency findings belong in the [benchmark report](docs/benchmarks/pilot.md); proposed targets are not measured gains.
+
+The [general-purpose evaluation](docs/benchmarks/general-purpose.md) keeps that product scope separate from individual examples and freezes the next baseline-versus-Scopeway comparison. General usefulness remains a hypothesis to test across different tasks and projects. Apple guidance, continuous corners and particular chart types are optional design context, not requirements for every repository.
 
 Two exploratory Codex comparisons passed the same required correctness checks in both arms. On the latest small fix, Scopeway used 68% more reported tokens and 76% more task time with preparation and installation excluded. These observations do not establish an efficiency or quality advantage; the report includes the patches, regression review and measurement limits.
 

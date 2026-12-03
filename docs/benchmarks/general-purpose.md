@@ -1,0 +1,45 @@
+# General-purpose Scopeway evaluation
+
+Protocol frozen: 4 December 2026. Status: the two-session cross-module comparison is pending; no result is claimed below.
+
+## Product question
+
+Does adding Scopeway help a coding agent finish real repository work more correctly, preserve the user's scope and recover unfinished work at an acceptable cost? The core is a portable programming workflow. A particular website, brand, chart, geometry system or provider is not the product definition. Apple guidance is optional context for an applicable design task.
+
+The preceding human-authored conformance demonstration proves properties of a completion gate and its selected checks. It does not show that a fresh agent works better with Scopeway. The two earlier small-fix comparisons and the timed-out landing-page pair remain published, including unfavorable results. No additional toolkit feature will be introduced as part of this comparison.
+
+## Frozen exploratory pair
+
+Run ID: `general-contract-20261204`.
+
+- Task: the existing `contract-change` scenario, an integer-minor-unit migration across a quotation producer, money helper and actual basket consumer.
+- Both arms receive identical product facts, README, starting application files and task prompt. Scopeway is installed only in treatment. Both folders and installation finish before either agent starts.
+- Model: `gpt-6.1-sol`. Effort: `ultra`. Maximum: two fresh ephemeral sessions, one per arm, run serially with the same 600,000 ms deadline each. No automatic repair session is added.
+- Order: baseline then treatment. This is one exploratory pair; it cannot separate an order effect from a treatment effect.
+- Existing client configuration, tools and host policy are retained equally. Global instructions and client integrations may remain confounds. No external research is needed or authorized by the task.
+- Freeze the scenario, independent evaluator and toolkit identities before running. Retain failed attempts, timeouts, final answers, patches, setup boundaries and unknown usage. Do not tune acceptance after observing an output.
+- Grade with the existing independent `bench/evaluators.mjs` contract checks outside both agent workspaces. Also run each arm's ordinary `npm test` entry point and inspect the actual producer, helper, consumer and added tests.
+
+Required behavior is (C1) the exact integer quotation contract without the retired field; (C2) correct consumer totals, labels, empty output and input immutability; and (C3) rejection of unknown products, invalid quantities, mixed currencies and unsafe arithmetic. Every required criterion must pass for acceptance. A claimed pass or a green public smoke test alone is insufficient.
+
+Report acceptance separately from execution, usage and elapsed time. Provider-reported input plus output is the token metric; cached input is a subset, not an additional charge. Report agent time, independent grading and their sum separately. Preparation and installation are excluded from task timing and disclosed separately. An efficiency claim requires equal acceptance and complete comparable telemetry. This pair does not establish price savings, general quality, or superiority across projects.
+
+Reproduce the authorized pair once from the full checkout:
+
+```powershell
+node bin/scopeway.mjs bench run --scenario contract-change --id general-contract-20261204 --model gpt-6.1-sol --effort ultra --timeout-ms 600000 --live --max-sessions 2
+```
+
+The runner refuses reuse of an existing run ID. Reading `bench report --id general-contract-20261204` does not replay model calls.
+
+## Evidence needed before a broader usefulness claim
+
+A later study should include ordinary fixes, unfamiliar feature work, changes across module boundaries, asynchronous authorization and real fresh-session handoffs. Include more than one language and repository shape; the current synthetic JavaScript corpus cannot establish cross-language performance. A frontend case must preserve that project's own design system and assess usable behavior separately from aesthetic preference.
+
+Freeze unseen variants and independent evaluators before each study. Use the same model, effort, facts, tools and allowances within each matched pair; counterbalance order over independent repetitions. Give both arms equally useful documented contracts and normal checks. Count setup as a separate adoption cost, and count any agent review or repair against its arm. Preserve losses and inconclusive trials. Any larger live study needs its own explicit session allowance.
+
+Use results to remove overhead or improve a demonstrated failure in the general workflow. Do not add domain-specific features merely because a single example looks more polished. The useful outcome may be that Scopeway helps long or interrupted tasks while its overhead is unjustified for small fixes; report the boundary that the evidence supports.
+
+## Results
+
+Pending execution. No new advantage is claimed.
