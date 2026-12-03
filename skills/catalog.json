@@ -17,7 +17,7 @@
         "installation",
         "discovery"
       ],
-      "sha256": "91af94e438e43dbde30a8b2130465ae8062e7de5bc5a886e0d0568c657c907d8",
+      "sha256": "91f5a3beca66abefb5a250df17c8d41fa30cb29dd84dc045d90a865815cf3ea0",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -39,7 +39,7 @@
         "scope",
         "acceptance"
       ],
-      "sha256": "c46286a5704b06f9300fb808ae6021e3f1ada99a3295bc527151cd876abe749b",
+      "sha256": "72eed18fa5e56b763c6b515a467e019acd5289d298735675a6055d56a3780d84",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -61,7 +61,7 @@
         "regression",
         "failure"
       ],
-      "sha256": "df250a0fb9d7ce902bcfde08db5f69e53428afa25da6e7c7545e96274151fa50",
+      "sha256": "8186c4fc427454ef790a1befe109fcb4cf273c6af56ee218d132aa6cac7b4514",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -83,7 +83,7 @@
         "testing",
         "evidence"
       ],
-      "sha256": "51a041fcd8effb0740d4d53b9b48ae088a42ce5f8366ae103db601ec2375b812",
+      "sha256": "a3c660fd10731f74d53df34b461fe2f1cc1ba0b106a24bce632cb48e8bba2f1c",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -105,7 +105,7 @@
         "handoff",
         "continuity"
       ],
-      "sha256": "77c80f13e4fe6278b5e2cc47820469e9978d7180733e27fd00816aedb8c3fa88",
+      "sha256": "4817a71945d8ef62b6de7796b2b862d3be7bedc06c99ad3e2da77707cfff8468",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -127,7 +127,7 @@
         "diff",
         "quality"
       ],
-      "sha256": "6aff97e3f0a47bfcbd5a6e116566f183d2d7aee224f87be81884a951db780672",
+      "sha256": "fbe6dc9c3bccadcf82c61bfd66894440a31ef3f0e5c3f6682024724486786eac",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -150,7 +150,7 @@
         "preferences",
         "accessibility"
       ],
-      "sha256": "fbdee526059942b9b58eb0e7ab6d241786bcab4a226dfc4a31f579b65100c600",
+      "sha256": "8e6bf03a2ff9a2d4407b90a3e3bd40a30ce7fc82637b8e202142e3ec27526b80",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -172,7 +172,7 @@
         "workflow",
         "measurement"
       ],
-      "sha256": "6c793cf21c2a900c1a535ab2e9961e30d30001e2462a760173232e8e987c2af9",
+      "sha256": "c99ec8c947d50921b01f268577f39f7ca65260ff8a37affa7c04b2320dbd4fe5",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -194,7 +194,7 @@
         "provenance",
         "maintenance"
       ],
-      "sha256": "f4735db1c47efc7d495750220d13ee3d3a2d83754119545d03edc1caf4d3a6f5",
+      "sha256": "b4c4fce2c6a35298a4ebe23bff2c84225e017d7033b24f3d3a19bdf002468809",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -217,7 +217,7 @@
         "accessibility",
         "browser"
       ],
-      "sha256": "51f94129d3ebfd08929ebf9ba3ab8227ddd56d5d4b6fea1827ee88814b213adb",
+      "sha256": "3fe4e409d921c608c3335fe2cfcbd8a1d5a515445cfab5dde92f5f9dcbcff9b3",
       "license": "MIT",
       "origin": "original",
       "optional": true,
@@ -241,7 +241,7 @@
         "authorization",
         "payments"
       ],
-      "sha256": "6f5b8824a3c0d39aeda5526a82818f7e70c67674819c9dd07d481a2c322a04bc",
+      "sha256": "4f1370edc71910e5a180b955c65578b90370c4a22871029de4a9ce5bfce5d313",
       "license": "MIT",
       "origin": "original",
       "optional": true,
@@ -266,7 +266,7 @@
         "protocol",
         "ffi"
       ],
-      "sha256": "a82a8fe1c475cee9e05f448e6edacea932e701a089ba7ba449c339bb27daff10",
+      "sha256": "a3129af86e217bd469102d4fb84711bde3476677d51c586a92bb041b8b0bc96f",
       "license": "MIT",
       "origin": "original",
       "optional": true,
@@ -288,7 +288,7 @@
         "coordination",
         "ownership"
       ],
-      "sha256": "ad0bc8267cbd417c2ea057dc40476529cb9608487f4ba16b716dafbc96ebe3fa",
+      "sha256": "19f6fe300d0bf58a5ffa63bad5f3bee119801f5a19a710c68d59b6fee0cd0e52",
       "license": "MIT",
       "origin": "original",
       "optional": true,
