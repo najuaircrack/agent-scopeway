@@ -49,3 +49,13 @@ The runner's `completed` field means it finished orchestrating the attempts. Eac
 Provider token usage is unknown. Request-refusal latency does not measure coding speed. Treatment installation took 1,708 ms outside task timing; this is setup metadata only. The [sanitized retained evidence](evidence/general-contract-20261204/results.json) records the frozen identities, unchanged-file review, execution failures and acceptance results without account messages, thread identifiers or personal paths. Raw attempts remain in local scratch.
 
 The scope correction and protocol are delivered. Required live-comparison acceptance remains unfinished in task `general-purpose-review-20261204`. When model execution is available, resume that task, review the unchanged protocol and use a new run ID for any separately authorized attempt. Preserve these refused attempts and do not overwrite the original run. No general-purpose advantage is established.
+
+## Second authorized attempt: current 24-skill toolkit
+
+On 4 December 2026 the user requested immediate execution after the toolkit foundation was delivered. This is a new explicitly authorized pair, `general-contract-20261204-r2`. The original refused run remains unchanged.
+
+Freeze the current toolkit implementation at `8af14b1`, including the 24 bundled skills and compact native discovery. This protocol is recorded before either new session. Retain the same `contract-change` scenario, product facts, prompt construction, independent evaluator, `gpt-6.1-sol` model, `ultra` effort, 600,000 ms per-session deadline and two-session maximum. Both folders and treatment installation must finish before timing; baseline runs first. No provider switch, additional retry, evaluator tuning or toolkit change belongs to this pair.
+
+Success requires actual completed coding sessions and independent acceptance; refusal before coding supplies no model-quality comparison. If execution is available, retain both outputs, all failures, ordinary project-check results, independent grading, patches, complete or unknown usage and separately labeled setup time. One pair remains exploratory even if treatment wins. The earlier unfavorable results still stand.
+
+Execution status: the new pair has not run when this protocol is frozen. Its observed result will be appended separately.
