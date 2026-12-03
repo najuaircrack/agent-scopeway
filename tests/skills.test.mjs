@@ -32,12 +32,16 @@ function fixture(t) {
   return { root, directory, catalog, config, writeCatalog };
 }
 
-test('original package has nine selected and thirteen verifiable original skills', () => {
+test('default toolkit exposes twenty-four verified skills with one pinned adaptation', () => {
   const selected = listSkills(packageRoot());
   const all = listSkills(packageRoot(), { all: true });
-  assert.equal(selected.skills.length, 9);
-  assert.equal(all.skills.length, 13);
-  assert.ok(all.skills.every(entry => entry.origin === 'original' && entry.license === 'MIT'));
+  assert.equal(selected.skills.length, 24);
+  assert.equal(all.skills.length, 24);
+  assert.ok(all.skills.filter(entry=>entry.id!=='skill-inspector').every(entry => entry.origin === 'original' && entry.license === 'MIT'));
+  const inspector=all.skills.find(entry=>entry.id==='skill-inspector');
+  assert.equal(inspector.origin,'adapted');
+  assert.equal(inspector.license,'Apache-2.0');
+  assert.equal(inspector.provenance.revision,'d695bf06922eabf07ba2c4bc0c91d4af932c512a');
   assert.ok(!Object.hasOwn(selected.skills[0], 'body'));
   const result = verifySkills(packageRoot(), { all: true });
   assert.equal(result.ok, true, JSON.stringify(result.errors));

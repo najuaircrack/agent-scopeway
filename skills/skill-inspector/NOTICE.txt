@@ -1,0 +1,5 @@
+Skill Inspector adaptation
+Copyright 2026 NVIDIA CORPORATION & AFFILIATES
+Upstream: https://github.com/NVIDIA/SkillSpector/blob/d695bf06922eabf07ba2c4bc0c91d4af932c512a/skills/skill-inspector/SKILL.md
+Upstream license: Apache-2.0; full text retained in LICENSE.txt.
+Scopeway adaptation: concise repository workflow integration, explicit missing-runtime and network boundaries, and scoped evidence. No scanner engine, dependencies or upstream scripts are bundled.

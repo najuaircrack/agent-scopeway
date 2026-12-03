@@ -1,6 +1,6 @@
 # Agent Scopeway
 
-Agent Scopeway is a general-purpose development workflow for coding agents working in existing repositories. Its core helps agents retain requirements, find the right code, coordinate changes, resume unfinished work and verify outcomes. Language, framework and design guidance applies only when relevant to the project. Everything runs locally using Node.js built-ins. The toolkit does not replace your application runtime, account configuration, or agent permissions.
+Agent Scopeway is a general-purpose development toolkit for coding agents working in existing repositories. Its core helps agents retain requirements, find the right code, coordinate changes, resume unfinished work and verify outcomes. It bundles 24 focused skills, loaded only when relevant to the project. Core tools run locally using Node.js built-ins; optional specialist tools retain their own runtime requirements. The toolkit does not replace your application runtime, account configuration, or agent permissions.
 
 **Status:** local release candidate, version 0.1.0. The package has not been published to npm. Use a local checkout or the generated package tarball. Efficiency findings belong in the [benchmark report](docs/benchmarks/pilot.md); proposed targets are not measured gains.
 
@@ -46,6 +46,19 @@ Working, readable code comes first. Comments must not substitute for implementat
 
 The [task workflow](docs/workflows/tasks.md), [verification workflow](docs/workflows/verification.md), [context architecture](docs/architecture/context.md), [design principles](docs/design/interaction-principles.md), and [skills guide](docs/workflows/skills.md) explain the workflow and its limits. Host and current user authority prevail.
 
+## Preinstalled skills
+
+New installations receive the [24-skill toolkit](docs/skills/toolkit.md): repository setup, planning, debugging, feature delivery, test design, verification, review, refactoring, performance profiling, dependencies, CI, documentation, data, migrations, backend, browser, native boundaries, design, continuation, coordination and skill maintenance. A pinned adaptation of NVIDIA's Skill Inspector adds source and scanner review guidance with its Apache-2.0 license and notices retained. The separate SkillSpector Python scanner is not installed or executed automatically.
+
+Codex discovery uses one compact toolkit entry. Relevant bodies load on demand:
+
+```powershell
+node tools/scopeway.mjs skills match --query "make it faster"
+node tools/scopeway.mjs skills show performance-profiling
+```
+
+Existing explicit selections and legacy individual discovery remain intact on upgrade. Known small changes can use the ordinary diff, nearby instructions and affected checks directly. The installed footprint check measured 202 bytes of native discovery frontmatter versus 1,928 for a nine-entry individual control; these are metadata bytes, not measured agent tokens or a baseline-performance win.
+
 ## Included capabilities
 
 | Capability | What it supplies |
@@ -56,11 +69,12 @@ The [task workflow](docs/workflows/tasks.md), [verification workflow](docs/workf
 | Project discovery | Manifest-based modules and registered commands, including first-party `packages/` code and independent runtimes. |
 | Context and graphs | Bounded source search, instruction routing and an optional static relative-import graph with freshness and fallback. |
 | Quality guidance | Four researched packs, focused original skills, and contract-derived boundary plans that expose missing test-evidence mappings. |
+| Bundled skills | 24 locally installed entries, bounded matching, integrity-checked loading, compact discovery and a pinned Skill Inspector adaptation. |
 | Design workflow | A compact task-specific brief, all 21 portable interaction principles, scoped preferences and rendered review cases. |
 | Safe adoption | Managed integration, pinned local runtime, idempotent setup, drift detection, updates and recoverable removal. |
 | Evidence and resources | Structured command execution, local receipts, bounded output, heavyweight-job limits and retained failed evidence. |
 | Measurement | Eight synthetic scenario families and a controlled Codex comparison runner; acceptance and telemetry are separate. |
-| Optional adapters | Namespaced native Codex skills, repository-local host guidance and pinned public specialist roles. |
+| Optional adapters | Compact or individual native Codex discovery, repository-local host guidance and pinned public specialist roles. |
 
 Local records and claims are cooperative coordination, not a sandbox, authenticated telemetry, or a distributed lock. The graph approximates supported relative imports; missing and stale indexes fall back to current source. Browser, device and production checks require their own observed evidence.
 
@@ -74,4 +88,4 @@ npm.cmd pack --dry-run
 
 Tests cover state races, interrupted installation, recovery, conflicting ownership, stale evidence, source exclusions, skill integrity, literal command arguments and benchmark evaluation. Heavy jobs run serially by default. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [implementation plan](docs/implementation-plan.md).
 
-Original code and guidance are MIT-licensed. Optional imported material retains its pinned source license and notices. There is no toolkit telemetry or required hosted service. Public distribution and model execution remain explicit actions.
+Original code and guidance are MIT-licensed. The bundled Skill Inspector adaptation retains its Apache-2.0 license and attribution; other imported material retains its own pinned source license and notices. There is no toolkit telemetry or required hosted service. Public distribution and model execution remain explicit actions.

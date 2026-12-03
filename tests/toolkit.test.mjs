@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { defaults, createConfig, loadConfig, saveConfig } from '../src/config.mjs';
+import { applyInstall, applyRemove, applyUpgrade, planUpgrade, verifyInstall } from '../src/install.mjs';
+import { digest, packageRoot, within } from '../src/lib.mjs';
+import { listSkills, matchSkills, readSkill, skillIndex, toolkitDiscovery, verifySkills } from '../src/skills.mjs';
+import { route } from '../src/context.mjs';
+
+const scratch=path.join(packageRoot(),'.work/toolkit-tests');
+const legacy=['repository-setup','task-planning','systematic-debugging','verification','resume-handoff','change-review','design-preferences','workflow-improvement','skill-maintenance'];
+function fixture(t) {
+  fs.mkdirSync(scratch,{recursive:true});
+  const root=fs.mkdtempSync(path.join(scratch,'case-'));
+  fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({name:'unfamiliar-tool',type:'module'}));
+  fs.writeFileSync(path.join(root,'AGENTS.md'),'# Project agreement\nKeep this project rule.\n');
+  fs.writeFileSync(path.join(root,'app.mjs'),'export const unchanged = true;\n');
+  t.after(()=>{within(scratch,root);assert.notEqual(root,scratch);fs.rmSync(root,{recursive:true,force:true});});
+  return root;
+}
+function cli(root,...args) {
+  return spawnSync(process.execPath,['tools/scopeway.mjs',...args],{cwd:root,encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:1048576});
+}
+function nativeMetadata(root) {
+  const directory=path.join(root,'.agents/skills');
+  return fs.readdirSync(directory).filter(name=>name.startsWith('scopeway-')).sort().map(name=>{
+    const text=fs.readFileSync(path.join(directory,name,'SKILL.md'),'utf8');
+    return text.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1];
+  });
+}
+
+test('new installation ships the complete licensed library with one verified discovery entry', t=>{
+  const root=fixture(t), original=fs.readFileSync(path.join(root,'app.mjs'));
+  applyInstall(root);
+  const selected=listSkills(root).skills;
+  assert.equal(selected.length,24);
+  assert.deepEqual(selected.map(skill=>skill.id).sort(),[...defaults.skills.selected].sort());
+  for(const entry of selected) assert(fs.existsSync(entry.path),entry.id);
+  const inspector=selected.find(skill=>skill.id==='skill-inspector');
+  for(const file of inspector.files) assert.equal(digest(fs.readFileSync(path.join(root,'.scopeway/runtime/skills',file.path))),file.sha256);
+  assert.equal(nativeMetadata(root).length,1);
+  assert.equal(verifySkills(root).ok,true);
+  assert.equal(verifySkills(root).native.mode,'codex-toolkit-index');
+  assert.equal(verifyInstall(root).passed,true);
+  assert.deepEqual(fs.readFileSync(path.join(root,'app.mjs')),original);
+  const full=cli(root,'verify','--full','--budget','64000');
+  assert.equal(full.status,0,full.stdout+full.stderr);
+});
+
+test('focused loading verifies the selected bytes without reading unrelated broken bodies', t=>{
+  const root=fixture(t);applyInstall(root);
+  const file=path.join(root,'.scopeway/runtime/skills/feature-delivery/SKILL.md');
+  fs.appendFileSync(file,'\nChanged after installation.\n');
+  assert.equal(readSkill(root,'verification').id,'verification');
+  assert.throws(()=>readSkill(root,'feature-delivery'),/integrity/);
+  fs.unlinkSync(file);
+  assert.throws(()=>readSkill(root,'feature-delivery'),/integrity/);
+  assert.throws(()=>readSkill(root,'../outside'),/Invalid/);
+  assert.throws(()=>readSkill(root,'not-a-skill'),/integrity/);
+  assert.equal(verifySkills(root).ok,false);
+});
+
+test('bounded skill routing distinguishes programming, skill inspection and small local work', ()=>{
+  const cases=[
+    ['Please implement a feature for exporting selected rows','feature-delivery'],
+    ['Can you make it faster without changing the results?','performance-profiling'],
+    ['Design regression tests for invalid neighboring inputs','test-design'],
+    ['Review a downloaded skill: is it safe to install?','skill-inspector'],
+    ['Perform a security review of the tenant boundary','security-review'],
+    ['This fails in CI but passes on Windows','ci-troubleshooting'],
+    ['Resume the task after interruption','resume-handoff'],
+    ['Prepare a schema migration and bounded backfill','database-migrations']
+  ];
+  for(const [query,id] of cases) assert.equal(matchSkills(packageRoot(),{query}).matches[0]?.id,id,query);
+  assert.equal(matchSkills(packageRoot(),{query:'Fix one spelling mistake'}).matches.length,0);
+  assert(!matchSkills(packageRoot(),{query:'Perform a security review of the tenant boundary'}).matches.some(skill=>skill.id==='skill-inspector'));
+  const result=matchSkills(packageRoot(),{query:'review verification regression testing',limit:1});
+  assert.equal(result.matches.length,1);assert(result.omitted>0);
+  for(const query of ['',null,'x'.repeat(1001)]) assert.throws(()=>matchSkills(packageRoot(),{query}));
+  assert.throws(()=>matchSkills(packageRoot(),{query:'testing',limit:0}));
+});
+
+test('normal routing reuses phrase matches without reading the complete library', async t=>{
+  const root=fixture(t);applyInstall(root);
+  const result=await route(root,{file:'app.mjs',query:'please make it faster',compact:true,budget:14000});
+  assert(result.skills.some(skill=>skill.id==='performance-profiling'));
+  assert(result.skills.length<=4);
+  assert(result.skills.every(skill=>skill.instructions===undefined));
+});
+
+test('legacy selections and individual discovery survive an upgrade without silent expansion', t=>{
+  const root=fixture(t),config=createConfig(root);
+  config.skills.selected=legacy;
+  delete config.adapters.codex.skillDiscovery;
+  saveConfig(root,config);applyInstall(root);applyUpgrade(root);
+  assert.deepEqual(loadConfig(root).skills.selected,legacy);
+  assert.equal(listSkills(root).skills.length,9);
+  assert.equal(nativeMetadata(root).length,9);
+  assert.equal(fs.existsSync(path.join(root,toolkitDiscovery.path)),false);
+  assert.equal(fs.existsSync(path.join(root,'.scopeway/runtime/skills/skill-inspector')),false);
+  assert.equal(verifySkills(root).ok,true);
+});
+
+test('compact discovery materially reduces actual frontmatter bytes against the prior nine-entry surface', t=>{
+  const modern=fixture(t);applyInstall(modern);
+  const previous=fixture(t),config=createConfig(previous);
+  config.skills.selected=legacy;config.adapters.codex.skillDiscovery='individual';
+  saveConfig(previous,config);applyInstall(previous);
+  const before=nativeMetadata(previous),after=nativeMetadata(modern);
+  const bytes=values=>values.reduce((sum,value)=>sum+Buffer.byteLength(value),0);
+  assert.equal(before.length,9);assert.equal(after.length,1);
+  assert(bytes(after)<bytes(before)/2);
+  const index=skillIndex(modern),expanded=listSkills(modern);
+  assert.equal(index.skills.length,expanded.skills.length);
+  assert(Buffer.byteLength(JSON.stringify(index))<10000);
+  assert(Buffer.byteLength(JSON.stringify(index))<Buffer.byteLength(JSON.stringify(expanded))/2);
+  assert(index.skills.every(skill=>!Object.hasOwn(skill,'instructions')&&!Object.hasOwn(skill,'cases')));
+});
+
+test('discovery mode switches safely and edited native entries remain explicit conflicts', t=>{
+  const root=fixture(t);applyInstall(root);
+  const config=loadConfig(root);config.adapters.codex.skillDiscovery='individual';saveConfig(root,config);
+  applyUpgrade(root);
+  assert.equal(nativeMetadata(root).length,24);
+  assert.equal(fs.existsSync(path.join(root,toolkitDiscovery.path)),false);
+  config.adapters.codex.skillDiscovery='index';saveConfig(root,config);applyUpgrade(root);
+  assert.equal(nativeMetadata(root).length,1);
+  fs.appendFileSync(path.join(root,toolkitDiscovery.path),'\nA local alteration.\n');
+  assert.equal(verifySkills(root).ok,false);
+  assert(planUpgrade(root).conflicts.some(conflict=>conflict.path===toolkitDiscovery.path));
+  assert.throws(()=>applyUpgrade(root),/conflict/i);
+});
+
+test('installed CLI lists compact metadata, matches and loads only an explicit verified entry', t=>{
+  const root=fixture(t);applyInstall(root);
+  const listed=cli(root,'skills','list');assert.equal(listed.status,0,listed.stderr);
+  const index=JSON.parse(listed.stdout);assert.equal(index.count,24);assert(Buffer.byteLength(listed.stdout)<=10000);
+  const expanded=cli(root,'skills','list','--full');assert.equal(expanded.status,0,expanded.stderr);
+  assert(JSON.parse(expanded.stdout).skills.find(skill=>skill.id==='skill-inspector').provenance);
+  const matched=cli(root,'skills','match','--query','make it faster');assert.equal(matched.status,0,matched.stderr);
+  assert.equal(JSON.parse(matched.stdout).matches[0].id,'performance-profiling');
+  const loaded=cli(root,'skills','show','skill-inspector');assert.equal(loaded.status,0,loaded.stderr);
+  assert.equal(JSON.parse(loaded.stdout).license,'Apache-2.0');
+  assert.equal(cli(root,'skills','show','not-a-skill').status,1);
+});
+
+test('removing the toolkit preserves application source and unrelated native skills', t=>{
+  const root=fixture(t),unrelated=path.join(root,'.agents/skills/project-helper');
+  fs.mkdirSync(unrelated,{recursive:true});fs.writeFileSync(path.join(unrelated,'SKILL.md'),'# Project helper\n');
+  applyInstall(root);applyRemove(root);
+  assert.equal(fs.existsSync(path.join(root,toolkitDiscovery.path)),false);
+  assert.equal(fs.existsSync(path.join(root,'.scopeway/runtime/skills')),false);
+  assert.equal(fs.readFileSync(path.join(root,'AGENTS.md'),'utf8'),'# Project agreement\nKeep this project rule.\n');
+  assert.equal(fs.readFileSync(path.join(unrelated,'SKILL.md'),'utf8'),'# Project helper\n');
+  assert(fs.existsSync(path.join(root,'app.mjs')));
+});

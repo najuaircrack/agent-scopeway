@@ -4,7 +4,7 @@ The portable contract is readable repository instructions, skills and a local CL
 
 | Adapter | Implemented surface | Evidence level |
 | --- | --- | --- |
-| Codex | Root/scoped `AGENTS.md`, namespaced `.agents/skills` entry points, explicit CLI model and effort selection | Metadata integrity and live CLI coding pilot; menu selection is not inferred from generated files. |
+| Codex | Root/scoped `AGENTS.md`, compact toolkit or individual `.agents/skills` entry points, explicit CLI model and effort selection | Metadata integrity and live CLI coding pilot; invocation of the new compact entry remains unobserved. |
 | Other filesystem agents | Existing `AGENTS.md`, `docs/agent/README.md`, canonical local skills, same CLI | Portable file contract; each client's instruction loading must be checked separately. |
 | Claude Code | Optional managed block in `CLAUDE.md` | Preservation, idempotency, conflicts, removal and interruption recovery tested; live client verification pending. |
 | Cursor | Optional `.cursor/rules/scopeway.mdc` with `alwaysApply: true` | File lifecycle tested; live client verification pending. |
@@ -12,6 +12,8 @@ The portable contract is readable repository instructions, skills and a local CL
 | Specialist roles | Optional pinned public Markdown import and repository-local Codex TOML | Source/hash/license validation; import never starts workers or grants memory/tools. |
 
 Enable only the adapters used by the project through `.scopeway/config.json` and review the resulting upgrade plan. Existing unowned adapter files are never replaced silently. The [setup guides](../setup/README.md) explain conflict handling.
+
+New Codex configurations set `adapters.codex.skillDiscovery` to `"index"`: one verified native entry dispatches to the installed skill library. `"individual"` exposes every selected skill separately. An existing Codex configuration without this setting retains individual discovery, and explicit skill selections remain unchanged. Switching modes uses the same managed upgrade, conflict and removal lifecycle. Metadata-size measurements are not actual model-context or performance measurements.
 
 For example, set `adapters.claude.enabled`, `adapters.cursor.enabled` or `adapters.copilot.enabled` to `true`, then inspect `upgrade --dry-run` before applying the already-authorized change. All three default to disabled. Each adapter points to the same `AGENTS.md`, workflow guide, CLI and task store. Disabling one removes its unchanged owned file or block while preserving project instructions outside that block and unrelated sibling files. Modified managed content remains an explicit conflict.
 

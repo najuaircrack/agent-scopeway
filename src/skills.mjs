@@ -1,10 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assert, digest, exists, packageRoot, readJson, readText, rootOf, safePath } from './lib.mjs';
+import { assert, digest, exists, finiteInteger, packageRoot, readJson, readText, rootOf, safePath } from './lib.mjs';
 import { loadConfig } from './config.mjs';
 
 const skillId = /^[a-z][a-z0-9-]{0,62}$/;
 const hash = /^[a-f0-9]{64}$/;
+
+export const toolkitDiscovery = {
+  path: '.agents/skills/scopeway-toolkit/SKILL.md',
+  name: 'scopeway-toolkit',
+  description: 'Use this repository\'s Scopeway toolkit for scoped implementation, debugging, testing, review or task continuation; load only skills relevant to the current request.'
+};
+
+export function toolkitEntrypoint() {
+  return `---\nname: ${toolkitDiscovery.name}\ndescription: ${JSON.stringify(toolkitDiscovery.description)}\n---\n\nFollow the repository instructions and current user authority. If routing already supplies relevant skill references, load only those. Otherwise use \`node tools/scopeway.mjs skills match --query "current task"\`, then \`node tools/scopeway.mjs skills show <id>\` for a needed entry. Do not list or load the entire library for ordinary work.\n\nFor a known small local change, inspect the current diff, nearest instructions, affected source, callers and tests, then use the normal check. Use scoped routing for substantial work or uncertain ownership. Preserve existing acceptance and resume the canonical task for unfinished work. Skill availability grants no tools, external actions or delegation.\n`;
+}
 
 function sourceAt(root) {
   const installed = safePath(root, '.scopeway/runtime/skills');
@@ -32,6 +42,10 @@ function loadCatalog(source) {
     assert(typeof entry.description === 'string' && entry.description.length > 0 && entry.description.length <= 2000, `Invalid skill description: ${entry.id}`);
     stringList(entry.tags, `Invalid skill tags: ${entry.id}`);
     assert(entry.tags.every(tag => skillId.test(tag)), `Invalid skill tags: ${entry.id}`);
+    if (entry.triggers !== undefined) {
+      stringList(entry.triggers, `Invalid skill triggers: ${entry.id}`);
+      assert(entry.triggers.every(trigger => trigger.length <= 120), `Skill trigger exceeds its bound: ${entry.id}`);
+    }
     assert(hash.test(entry.sha256), `Invalid skill hash: ${entry.id}`);
     assert(typeof entry.license === 'string' && entry.license.length > 0, `Missing skill license: ${entry.id}`);
     assert(['original', 'imported', 'adapted'].includes(entry.origin), `Invalid skill origin: ${entry.id}`);
@@ -98,6 +112,48 @@ export function listSkills(root, options = {}) {
   };
 }
 
+function reference(root, file) {
+  const relative = path.relative(rootOf(root), file).replaceAll('\\', '/');
+  return relative === '..' || relative.startsWith('../') || path.isAbsolute(relative) ? file : relative;
+}
+
+export function skillIndex(root, options = {}) {
+  const result = listSkills(root, options);
+  return { schemaVersion: 1, kind: 'skill-index', source: result.source, count: result.skills.length,
+    skills: result.skills.map(({ id, description }) => ({ id, description })),
+    load: 'skills show <id>', expand: 'skills list --full', note: 'Metadata only; no skill bodies were loaded or certified.' };
+}
+
+export function readSkill(root, id) {
+  assert(typeof id === 'string' && skillId.test(id), 'Invalid skill id');
+  const checked = verifySkills(root, { ids: [id] });
+  assert(checked.ok, `Skill integrity failed: ${checked.errors.map(error => error.message).join('; ')}`);
+  const { skills } = listSkills(root, { ids: [id] });
+  const entry = skills[0];
+  const instructions = readText(rootOf(path.dirname(entry.path)), path.basename(entry.path));
+  assert(digest(Buffer.from(instructions)) === entry.sha256, 'Skill changed while loading');
+  return { schemaVersion: 1, kind: 'loaded-skill', id, reference: reference(root, entry.path), license: entry.license,
+    sha256: entry.sha256, instructions, note: 'Verified bytes and metadata; this is not a security verdict or proof of live agent behavior.' };
+}
+
+const normalize = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const terms = value => new Set(normalize(value).split(' ').filter(Boolean).map(term => term.length > 4 && term.endsWith('s') && !term.endsWith('ss') ? term.slice(0,-1) : term));
+
+export function matchSkills(root, options = {}) {
+  assert(typeof options.query === 'string' && options.query.trim() && options.query.length <= 1000, 'Skill query must be 1..1000 characters');
+  const limit = finiteInteger(Number(options.limit ?? 3), 'skill match limit', 1, 10);
+  const query = normalize(options.query), queryTerms = terms(options.query);
+  const result = listSkills(root);
+  const matches = result.skills.map(entry => {
+    const matchedTags = entry.tags.filter(tag => [...terms(tag)].every(term => queryTerms.has(term)));
+    const matchedPhrases = (entry.triggers ?? []).filter(trigger => ` ${query} `.includes(` ${normalize(trigger)} `));
+    return { id: entry.id, description: entry.description, reference: reference(root, entry.path), matchedTags, matchedPhrases,
+      score: matchedTags.length + matchedPhrases.length * 10 };
+  }).filter(entry => entry.score > 0).sort((a,b) => b.score - a.score || a.id.localeCompare(b.id));
+  return { schemaVersion: 1, kind: 'skill-matches', query: options.query, matches: matches.slice(0,limit), omitted: Math.max(0,matches.length-limit),
+    load: 'skills show <id>', note: 'Bounded keyword and phrase routing, not semantic judgment. Bodies load only when requested; no match does not require a new skill.' };
+}
+
 function inspectNative(state, errors) {
   const native = { mode: 'filesystem', checked: 0, liveDiscovery: 'not-tested' };
   const receiptPath = safePath(state.project, '.scopeway/install.json');
@@ -107,6 +163,15 @@ function inspectNative(state, errors) {
     const entries = receipt.entries ?? receipt.files ?? [];
     assert(Array.isArray(entries), 'Invalid installation receipt entries');
     for (const entry of entries) {
+      if (entry.path === toolkitDiscovery.path) {
+        native.mode = 'codex-toolkit-index'; native.checked++;
+        try {
+          const text = readText(state.project, entry.path);
+          assert(hash.test(entry.new?.hash) && digest(Buffer.from(text)) === entry.new.hash, 'Native toolkit entry differs from installation receipt');
+          assert(text === toolkitEntrypoint(), 'Native toolkit entry differs from the canonical dispatcher');
+        } catch (error) { errors.push({ path: entry.path, message: error.message }); }
+        continue;
+      }
       const match = entry.path?.match(/^\.agents\/skills\/scopeway-([a-z][a-z0-9-]{0,62})\/SKILL\.md$/);
       if (!match || !state.entries.some(skill => skill.id === match[1])) continue;
       native.mode = 'codex-generated-entry';
@@ -171,11 +236,12 @@ export function verifySkills(root, options = {}) {
   return { ok: errors.length === 0, source: state.source.source, checked: state.entries.length, errors, warnings: [], native };
 }
 
-export function skillSuggestions(root, tags = []) {
+export function skillSuggestions(root, tags = [], options = {}) {
   stringList(tags, 'Invalid suggestion tags');
   if (tags.length === 0) return [];
+  const query = ` ${normalize(options.query ?? '')} `;
   return listSkills(root).skills
-    .map(({ id, description, tags: skillTags, selected, path: entryPath }) => ({ id, description, tags: skillTags, matchedTags: skillTags.filter(tag => tags.includes(tag)), selected, path: entryPath }))
-    .filter(entry => entry.matchedTags.length > 0)
-    .sort((a, b) => b.matchedTags.length - a.matchedTags.length || a.id.localeCompare(b.id));
+    .map(({ id, description, tags: skillTags, triggers = [], selected, path: entryPath }) => ({ id, description, tags: skillTags, matchedTags: skillTags.filter(tag => tags.includes(tag)), matchedPhrases: triggers.filter(trigger => query.includes(` ${normalize(trigger)} `)), selected, path: entryPath }))
+    .filter(entry => entry.matchedTags.length > 0 || entry.matchedPhrases.length > 0)
+    .sort((a, b) => (b.matchedTags.length + b.matchedPhrases.length * 10) - (a.matchedTags.length + a.matchedPhrases.length * 10) || a.id.localeCompare(b.id));
 }

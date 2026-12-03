@@ -10,7 +10,7 @@
     "source": { "type": "object", "properties": { "protectedPaths": { "type": "array", "items": { "type": "string" } }, "generatedPaths": { "type": "array", "items": { "type": "string" } }, "firstPartyManifests": { "type": "array", "items": { "type": "string" } } } },
     "resources": { "type": "object", "properties": { "maxHeavyJobs": { "type": "integer", "minimum": 1 }, "maxOutputBytes": { "type": "integer", "minimum": 1024 }, "maxTaskBytes": { "type": "integer", "minimum": 1024 } } },
     "skills": { "type": "object", "required": ["selected"], "properties": { "selected": { "type": "array", "items": { "type": "string" } } } },
-    "adapters": { "type": "object" },
+    "adapters": { "type": "object", "properties": { "codex": { "type": "object", "properties": { "skillDiscovery": { "enum": ["index", "individual"] } } } } },
     "policies": { "type": "object" }
   }
 }

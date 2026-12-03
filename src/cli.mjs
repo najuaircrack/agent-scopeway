@@ -20,7 +20,9 @@ task note|submit|amend|handoff|block|pause|cancel|recover ID INPUT_JSON --actor 
 route [--file FILE|--module ID|--query TEXT|--task ID] [--phase implement|verify|review]
 search --path PATH --text LITERAL    bounded authorized source search
 rules list|verify|show ID|route --tag TAGS
-skills list|verify [--all]           focused skills and integrity
+skills list [--all|--full]           compact installed skill metadata
+skills match --query TEXT           bounded relevant skill suggestions
+skills show ID|verify [--all]        verified skill loading and integrity
 roles list|discover|import --path PATH [--native]
 graph status|index|query|path|explain|affected
 run COMMAND_ID [-- EXTRA_ARGS]       registered command and receipt
@@ -100,8 +102,14 @@ export async function run(args, io = {}) {
     else if(subcommand === 'route') result=rules.selectRules(root,String(flags.tag??flags.tags??'code-change').split(','));
     else result={schemaVersion:1,packs:rules.listRulePacks().map(pack=>({id:pack.id,title:pack.title,rules:pack.rules.length,sources:pack.sources.length}))};
   } else if(command === 'skills') {
-    const skills=await import('./skills.mjs'); result=await (subcommand==='verify'?skills.verifySkills:skills.listSkills)(root,options);
+    const skills=await import('./skills.mjs');
+    assert(['list','match','show','verify'].includes(subcommand), 'Use skills list, match, show or verify');
+    if(subcommand==='verify') result=skills.verifySkills(root,options);
+    else if(subcommand==='show') result=skills.readSkill(root,rest[0]);
+    else if(subcommand==='match') result=skills.matchSkills(root,options);
+    else result=(options.full ? skills.listSkills : skills.skillIndex)(root,options);
     if(result.ok===false)process.exitCode=1;
+    write(bounded(result,flags.budget?budget:options.full?Math.max(budget,64000):budget));return result;
   } else if(command === 'roles') {
     const roles=await import('./roles.mjs'); result=subcommand==='discover'?await roles.discoverRoleCatalog():subcommand==='import'?await roles.importRole(root,options):roles.listRoles(root);
   } else if(command === 'run') { assert(subcommand,'Command id required');result=await(await import('./commands.mjs')).runCommand(root,subcommand,{...options,args:extra});if(result.exitCode!==0)process.exitCode=result.exitCode??1; }

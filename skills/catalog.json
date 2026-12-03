@@ -28,7 +28,12 @@
         "negative": [
           "Change the wording of one existing error message."
         ]
-      }
+      },
+      "triggers": [
+        "set up scopeway",
+        "install scopeway",
+        "configure repository"
+      ]
     },
     {
       "id": "task-planning",
@@ -50,7 +55,12 @@
         "negative": [
           "Correct one misspelled label with no behavior change."
         ]
-      }
+      },
+      "triggers": [
+        "plan this feature",
+        "break down the task",
+        "acceptance criteria"
+      ]
     },
     {
       "id": "systematic-debugging",
@@ -72,7 +82,13 @@
         "negative": [
           "Choose a new visual style for a working landing page."
         ]
-      }
+      },
+      "triggers": [
+        "debug this",
+        "fix this bug",
+        "reproduce the failure",
+        "track down"
+      ]
     },
     {
       "id": "verification",
@@ -94,7 +110,12 @@
         "negative": [
           "Summarize supplied prose without changing a repository."
         ]
-      }
+      },
+      "triggers": [
+        "verify the change",
+        "run the checks",
+        "prove completion"
+      ]
     },
     {
       "id": "resume-handoff",
@@ -116,7 +137,12 @@
         "negative": [
           "Answer a standalone question using only supplied text."
         ]
-      }
+      },
+      "triggers": [
+        "resume the task",
+        "continue previous work",
+        "after interruption"
+      ]
     },
     {
       "id": "change-review",
@@ -138,7 +164,12 @@
         "negative": [
           "Invent requirements for an unrelated untouched module."
         ]
-      }
+      },
+      "triggers": [
+        "review this diff",
+        "review my code",
+        "code review"
+      ]
     },
     {
       "id": "design-preferences",
@@ -161,7 +192,11 @@
         "negative": [
           "Repair a backend parser without changing any interface."
         ]
-      }
+      },
+      "triggers": [
+        "design the interface",
+        "review the layout"
+      ]
     },
     {
       "id": "workflow-improvement",
@@ -183,7 +218,11 @@
         "negative": [
           "Add a new planning framework because more process might help someday."
         ]
-      }
+      },
+      "triggers": [
+        "reduce agent overhead",
+        "improve the workflow"
+      ]
     },
     {
       "id": "skill-maintenance",
@@ -205,7 +244,12 @@
         "negative": [
           "Implement a feature that does not need reusable agent guidance."
         ]
-      }
+      },
+      "triggers": [
+        "create a skill",
+        "update a skill",
+        "add a skill"
+      ]
     },
     {
       "id": "web-accessibility",
@@ -228,7 +272,12 @@
         "negative": [
           "Optimize a native renderer and claim a browser metric proves device FPS."
         ]
-      }
+      },
+      "triggers": [
+        "keyboard navigation",
+        "browser accessibility",
+        "responsive layout"
+      ]
     },
     {
       "id": "backend-contracts",
@@ -252,7 +301,12 @@
         "negative": [
           "Change only a decorative icon without touching a service contract."
         ]
-      }
+      },
+      "triggers": [
+        "API contract",
+        "authorization boundary",
+        "background job"
+      ]
     },
     {
       "id": "native-boundaries",
@@ -277,7 +331,12 @@
         "negative": [
           "Install reverse-engineering tools or upload a private binary without task authority."
         ]
-      }
+      },
+      "triggers": [
+        "FFI boundary",
+        "native memory",
+        "ABI"
+      ]
     },
     {
       "id": "parallel-coordination",
@@ -299,7 +358,340 @@
         "negative": [
           "Start subagents for a simple lookup without permission."
         ]
+      },
+      "triggers": [
+        "parallel work",
+        "delegate tasks",
+        "coordinate workers"
+      ]
+    },
+    {
+      "id": "feature-delivery",
+      "path": "feature-delivery/SKILL.md",
+      "description": "Implement a requested feature through its real entry point, state, producer and consumers, including failure states; preserve the project's existing architecture.",
+      "tags": [
+        "feature",
+        "enhancement"
+      ],
+      "triggers": [
+        "implement a feature",
+        "add support for",
+        "deliver a feature"
+      ],
+      "sha256": "50c3b51096b515ea7802bf8499d539cfbaed3b87f98c2a306d86a1fa14db8a7c",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Implement a CSV export through the real consumer and empty state."
+        ],
+        "negative": [
+          "Correct a spelling error without adding a feature."
+        ]
       }
+    },
+    {
+      "id": "test-design",
+      "path": "test-design/SKILL.md",
+      "description": "Design regression and boundary tests from the affected public contract, then check that a relevant faulty implementation would fail; avoid test-count targets.",
+      "tags": [
+        "test-design",
+        "regression",
+        "boundary",
+        "mutation"
+      ],
+      "triggers": [
+        "design regression tests",
+        "improve test coverage",
+        "boundary tests",
+        "mutation testing"
+      ],
+      "sha256": "e0ad52fe1cd216056f98a8ecdc738de2f50cb52f0ce3b89d40f26e3b1876aa46",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Add tests that distinguish unknown capacity from zero capacity."
+        ],
+        "negative": [
+          "Change an internal variable name with existing coverage."
+        ]
+      }
+    },
+    {
+      "id": "safe-refactoring",
+      "path": "safe-refactoring/SKILL.md",
+      "description": "Refactor existing code while preserving public behavior, callers and project conventions; use compatibility evidence rather than bundling unrelated cleanup.",
+      "tags": [
+        "refactoring",
+        "compatibility"
+      ],
+      "triggers": [
+        "refactor",
+        "rename a public API",
+        "remove duplication"
+      ],
+      "sha256": "a63b5529a97241c98bee3cf7ddbe29c32523a6553a50c3693092eb070244532a",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Move a parser behind the existing API without changing its callers."
+        ],
+        "negative": [
+          "Introduce a new product capability."
+        ]
+      }
+    },
+    {
+      "id": "performance-profiling",
+      "path": "performance-profiling/SKILL.md",
+      "description": "Investigate measured latency, memory, throughput or agent-context overhead using a reproducible workload and an equivalent-quality before/after comparison.",
+      "tags": [
+        "performance",
+        "profiling",
+        "latency",
+        "memory",
+        "benchmark"
+      ],
+      "triggers": [
+        "make it faster",
+        "profile performance",
+        "reduce latency",
+        "memory leak",
+        "slow query"
+      ],
+      "sha256": "3ef72a40875d89dd09d4a6c7ede4f9f3e4a8747db11dd8f142500f28b253111f",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Find and measure repeated parsing in a slow import."
+        ],
+        "negative": [
+          "Claim a speedup from fewer lines of code."
+        ]
+      }
+    },
+    {
+      "id": "dependency-maintenance",
+      "path": "dependency-maintenance/SKILL.md",
+      "description": "Upgrade or replace a requested dependency within its owning runtime, preserve lockfile boundaries, and verify the application's affected integration and compatibility.",
+      "tags": [
+        "dependency",
+        "lockfile",
+        "upgrade"
+      ],
+      "triggers": [
+        "upgrade dependencies",
+        "update a dependency",
+        "dependency vulnerability"
+      ],
+      "sha256": "96ad097535568235d51893daf00c8893a037728f540550385e314dba45b3e1ed",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Upgrade one package and check its actual consumer."
+        ],
+        "negative": [
+          "Install unrelated global development tools."
+        ]
+      }
+    },
+    {
+      "id": "ci-troubleshooting",
+      "path": "ci-troubleshooting/SKILL.md",
+      "description": "Diagnose failing or flaky CI by reproducing the exact job command and environment boundary; preserve the required checks instead of weakening them to turn the build green.",
+      "tags": [
+        "ci",
+        "pipeline",
+        "flaky"
+      ],
+      "triggers": [
+        "CI failure",
+        "pipeline failure",
+        "fails in CI",
+        "flaky CI"
+      ],
+      "sha256": "6648438e369013453606c06bcf19ac4e5c7f4c2fdb4a52a937429d0dbca18b5b",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Reproduce a Linux CI-only path-case failure."
+        ],
+        "negative": [
+          "Treat an unavailable runner as an application assertion failure."
+        ]
+      }
+    },
+    {
+      "id": "documentation-maintenance",
+      "path": "documentation-maintenance/SKILL.md",
+      "description": "Update repository documentation against actual code, commands and supported behavior, preserving the existing structure and distinguishing examples from observed results.",
+      "tags": [
+        "documentation",
+        "docs"
+      ],
+      "triggers": [
+        "update documentation",
+        "fix documentation",
+        "document the API",
+        "fix a broken link"
+      ],
+      "sha256": "e33fc5eef0bb1d0a25f7d87eea83b93fc2e74897d1593b879f0d9bc351997ae5",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Correct a CLI example against the actual help command."
+        ],
+        "negative": [
+          "Add an undocumented application feature."
+        ]
+      }
+    },
+    {
+      "id": "data-workflows",
+      "path": "data-workflows/SKILL.md",
+      "description": "Implement parsers, imports and transformations with explicit source meaning, units, missing values, precision and duplicate policy; verify output against independent examples.",
+      "tags": [
+        "data",
+        "parser",
+        "import",
+        "transformation"
+      ],
+      "triggers": [
+        "data transformation",
+        "import CSV",
+        "unknown values",
+        "parse a dataset"
+      ],
+      "sha256": "61bb89a8bf1e7c9581d072434bf0c2a2021e95b5d1906544b4ecc0b54c45366b",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Preserve duplicate and physical-line diagnostics in a CRLF import."
+        ],
+        "negative": [
+          "Choose a decorative chart without a data question."
+        ]
+      }
+    },
+    {
+      "id": "database-migrations",
+      "path": "database-migrations/SKILL.md",
+      "description": "Plan and implement requested schema migrations and backfills across supported application versions, with bounded operations, recovery and data-integrity verification.",
+      "tags": [
+        "migration",
+        "backfill",
+        "schema"
+      ],
+      "triggers": [
+        "database migration",
+        "schema migration",
+        "backfill"
+      ],
+      "sha256": "ec31b1afbe10bd6cdc0badd4dec65fd388a65a5b859163d59ea1f4248e3dc936",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Add a bounded resumable backfill while old readers remain supported."
+        ],
+        "negative": [
+          "Apply a production migration without authorization."
+        ]
+      }
+    },
+    {
+      "id": "security-review",
+      "path": "security-review/SKILL.md",
+      "description": "Review a requested application security boundary using concrete attacker paths, authorization, data flow and reproducible findings; distinguish application audits from skill inspection.",
+      "tags": [
+        "security-review",
+        "authorization",
+        "threat-model"
+      ],
+      "triggers": [
+        "security review",
+        "audit authorization",
+        "threat model",
+        "cross tenant access"
+      ],
+      "sha256": "e046ab03cf44b2aa174f06778fa0229efe67299a344130b40e9fc18eae2fcb13",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Review authority after an awaited hook and legitimate-owner behavior."
+        ],
+        "negative": [
+          "Review a downloaded agent skill as though it were an application endpoint."
+        ]
+      }
+    },
+    {
+      "id": "skill-inspector",
+      "path": "skill-inspector/SKILL.md",
+      "description": "Review an agent skill before installation with NVIDIA SkillSpector and source review, checking permissions, hidden behavior and incomplete coverage; not an application security audit.",
+      "tags": [
+        "skill-inspection",
+        "skillspector",
+        "skill-security"
+      ],
+      "triggers": [
+        "scan a skill",
+        "inspect a skill",
+        "safe to install",
+        "review a downloaded skill",
+        "skillspector"
+      ],
+      "sha256": "182f672203c9bf17dbd3216278f211aa1c3afa3749194d1ee3d928fad2e9270a",
+      "license": "Apache-2.0",
+      "origin": "adapted",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Review the exact downloaded skill and retain missing scanner evidence."
+        ],
+        "negative": [
+          "Run a generic application security audit or execute a target installer."
+        ]
+      },
+      "provenance": {
+        "url": "https://github.com/NVIDIA/SkillSpector",
+        "revision": "d695bf06922eabf07ba2c4bc0c91d4af932c512a",
+        "path": "skills/skill-inspector/SKILL.md",
+        "sha256": "c6101d8ea3303be32ec7efcb59de7821e6aec838cb34d117b931d93c37f34f38"
+      },
+      "adaptation": "Adapted the reviewed Skill Inspector into concise Scopeway guidance, preserving scanner/source-review separation, exact artifact identity, permission boundaries and incomplete-evidence reporting. No upstream executable is copied.",
+      "files": [
+        {
+          "path": "skill-inspector/LICENSE.txt",
+          "sha256": "9f8785b47596b2993a17a3fa8d747ae63126a2c5e80a9e77195a907273d71839"
+        },
+        {
+          "path": "skill-inspector/NOTICE.txt",
+          "sha256": "4d29f3ff4ce49f851cd4448cbb79e7f7638f2294735e0d1dbd3489065870e43f"
+        }
+      ],
+      "notices": [
+        "skill-inspector/LICENSE.txt",
+        "skill-inspector/NOTICE.txt"
+      ]
     }
   ]
 }
