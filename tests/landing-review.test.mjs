@@ -26,3 +26,28 @@ test('landing review prepares both sides first and preserves static evidence lim
   assert.equal(inspectLanding(path.join(root,result.preparations.baseline.workspace)).passed,false);
   await assert.rejects(runLandingReview(root,{live:true,id:'matched',model:'synthetic'},{modelRun}),/already exists/);
 });
+
+test('a confirmed stopped baseline resumes only the untouched arm and retains its failure',async t=>{
+  const base=path.join(packageRoot(),'.work/landing-runner-tests');fs.mkdirSync(base,{recursive:true});
+  const root=fs.mkdtempSync(path.join(base,'resume-'));
+  t.after(()=>{assert.equal(path.dirname(fs.realpathSync(root)),fs.realpathSync(base));fs.rmSync(root,{recursive:true,force:true});});
+  const options={live:true,id:'interrupted',model:'synthetic',effort:'ultra'};
+  const first=await runLandingReview(root,options,{modelRun:async()=>({execution:{status:'failed',exitCode:1,timedOut:true},elapsedMs:600000,usage:{complete:false},processTreeTermination:{required:true,confirmed:true}})});
+  assert.equal(first.status,'stopped-failed-run');assert.equal(first.runs.length,1);
+  const manifest=path.join(root,'.work/scopeway/benchmarks/interrupted/manifest.json');
+  const original=fs.readFileSync(manifest);const baseline=fs.readFileSync(path.join(path.dirname(manifest),'baseline.json'));
+  await assert.rejects(runLandingReview(root,{...options,resume:true,model:'different'},{modelRun:()=>assert.fail('must not run')}),/model and effort/);
+  assert.deepEqual(fs.readFileSync(manifest),original);
+  const unsafe=JSON.parse(original);unsafe.runs[0].processTreeTermination.confirmed=false;fs.writeFileSync(manifest,JSON.stringify(unsafe));
+  await assert.rejects(runLandingReview(root,{...options,resume:true},{modelRun:()=>assert.fail('must not run')}),/unconfirmed/);
+  fs.writeFileSync(manifest,original);
+  let calls=0;
+  const resumed=await runLandingReview(root,{...options,resume:true},{modelRun:async(workspace,prompt,settings)=>{
+    calls++;assert.equal(path.basename(workspace),'treatment');assert.equal(settings.effort,'ultra');
+    return {execution:{status:'completed',exitCode:0},elapsedMs:1,usage:{complete:true},processTreeTermination:null};
+  }});
+  assert.equal(calls,1);assert.equal(resumed.status,'completed-with-failed-runs');assert.equal(resumed.runs.length,2);
+  assert.deepEqual(fs.readFileSync(path.join(path.dirname(manifest),'baseline.json')),baseline);
+  assert.equal(resumed.runs[0].execution.timedOut,true);assert.equal(resumed.runs[0].usage.complete,false);
+  await assert.rejects(runLandingReview(root,{...options,resume:true},{modelRun:()=>assert.fail('must not replay')}),/unattempted treatment/);
+});

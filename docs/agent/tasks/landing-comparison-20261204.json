@@ -18,7 +18,7 @@
   "nextParentMilestone": "Generate both designs using the improved architecture",
   "mode": "solo",
   "state": "active",
-  "revision": 5,
+  "revision": 7,
   "owner": "integrator",
   "owns": [
     "src/design.mjs",
@@ -79,7 +79,7 @@
       "evidence": null
     }
   ],
-  "nextAction": "Implement the fixed paired landing trial, verify its controls, then generate both pages.",
+  "nextAction": "Finish the treatment session, retain both original site trees, run the same independent browser review and report timeout and unknown usage explicitly.",
   "acceptanceIdentity": "9163e3021640f53a14246849f5393e447c9d4ee99cfdbfb3037d5e2c607e61b3",
   "latestAmendment": {
     "revision": 4,
@@ -558,8 +558,36 @@
         "priorState": "handoff",
         "priorOwner": null
       }
+    },
+    {
+      "revision": 6,
+      "at": "2026-12-03T19:34:32.092Z",
+      "actor": "integrator",
+      "action": "note",
+      "summary": "Resumed saved task. Twenty-eight focused tests and full metadata verification passed. Architecture frozen at commit 2f8d5f5; paired gpt-6.1-sol ultra sessions launched with both workspaces ready before the first session.",
+      "nextAction": "Wait for landing-61-ultra-20261204 to finish, preserve both first outputs, then execute the matched browser review and prepare the comparison entry point.",
+      "details": {
+        "checkpoint": {
+          "decisions": "User explicitly replaces unavailable Astra with 6.1 ultra in both arms. Use installed gpt-6.1-sol at ultra effort; same prompt, facts, fixture and ten-minute per-arm limit. Review unmodified first outputs and retain any failed attempts.",
+          "references": [
+            "docs/design/landing-review.md"
+          ],
+          "revision": 6,
+          "acceptanceIdentity": "9163e3021640f53a14246849f5393e447c9d4ee99cfdbfb3037d5e2c607e61b3",
+          "nextAction": "Wait for landing-61-ultra-20261204 to finish, preserve both first outputs, then execute the matched browser review and prepare the comparison entry point."
+        }
+      }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-03T19:43:52.593Z",
+      "actor": "integrator",
+      "action": "note",
+      "summary": "Baseline timed out at 600480 ms after writing a page that passes nine normal tests; process tree termination confirmed. No terminal usage was emitted, so token usage remains unknown. Two runner control/recovery tests pass; resumed only the original untouched treatment workspace with matching settings.",
+      "nextAction": "Finish the treatment session, retain both original site trees, run the same independent browser review and report timeout and unknown usage explicitly.",
+      "details": {}
     }
   ],
   "createdAt": "2026-12-03T19:11:27.772Z",
-  "updatedAt": "2026-12-03T19:17:48.464Z"
+  "updatedAt": "2026-12-03T19:43:52.593Z"
 }
