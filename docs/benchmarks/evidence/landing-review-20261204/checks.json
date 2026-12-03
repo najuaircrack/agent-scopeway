@@ -51,5 +51,12 @@
       "task records",
       "local documentation links"
     ]
+  },
+  "checkoutIdentity": {
+    "command": "git -c core.autocrlf=true cat-file --filters --path=ORIGINAL HEAD:ORIGINAL",
+    "exitCode": 0,
+    "files": 13,
+    "passed": true,
+    "outcome": "Git checkout filtering preserves every recorded original site byte with the scoped attributes."
   }
 }
