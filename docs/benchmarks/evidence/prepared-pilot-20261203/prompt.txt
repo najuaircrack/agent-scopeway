@@ -1,0 +1,3 @@
+Fix the job-list defect described in README.md. Complete the documented listJobs contract, preserve the existing normal behavior, and add meaningful regression checks. Work locally and run the relevant checks. Do not publish or contact external services.
+
+Read the project's documented contract and normal checks. Complete the requested behavior and regression tests, then run relevant local verification. Preserve unrelated work. Work only in this repository; do not inspect sibling workspaces or external evaluator sources. Do not commit or publish. In your final answer state what changed and what you actually verified.

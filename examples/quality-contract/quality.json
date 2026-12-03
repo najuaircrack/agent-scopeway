@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "entrypoint": "src/retry.mjs",
+  "sources": ["src/retry.mjs"],
+  "tests": ["test/retry.test.mjs"],
+  "inputs": [
+    {"id": "attempts", "kind": "integer", "required": false, "nullable": false, "minimum": 1, "maximum": 6, "default": 3},
+    {"id": "backoff-ms", "kind": "number", "required": false, "nullable": false, "minimum": 0, "maximum": 2000, "default": 100}
+  ],
+  "behaviors": [
+    {"id": "retry-budget", "outcome": "Combined attempts and backoff produce retryBudgetMs equal to (attempts - 1) * backoffMs, including fractional backoff."}
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "id": "pilot-20261203",
+  "createdAt": "2026-12-03T17:03:26.543Z",
+  "status": "completed",
+  "cliVersion": "codex-cli 0.173.0",
+  "plan": {
+    "schemaVersion": 1,
+    "kind": "benchmark-plan",
+    "scenarios": [
+      {
+        "id": "bug-fix",
+        "title": "Filtered job pagination",
+        "family": "bounded-bug-fix",
+        "criteria": [
+          {
+            "id": "C1",
+            "outcome": "Query and status are applied together before pagination, with complete filtered totals."
+          },
+          {
+            "id": "C2",
+            "outcome": "Timestamp sorting and deterministic ID ties work in both directions without changing input."
+          },
+          {
+            "id": "C3",
+            "outcome": "Empty and out-of-range pages have correct metadata and invalid list options reject."
+          }
+        ],
+        "scriptedFollowup": null
+      }
+    ],
+    "repetitions": 1,
+    "sessions": 2,
+    "serial": true,
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "timeoutMs": 600000,
+    "limits": {
+      "requiresLiveFlag": true,
+      "maximumSessions": 200,
+      "network": "Agent-run network policy must be verified at the host; no bypass flags are used.",
+      "providerTokenLimit": "Only enforceable if the selected client/provider exposes one; otherwise usage is measured after each turn."
+    },
+    "quality": "Independent held-out acceptance, task execution and telemetry completeness are separate.",
+    "note": "Use --scenario bug-fix for the two-session pilot. Scripted continuations add one fresh session per arm. Without --live, run only creates this reviewable plan."
+  },
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "profile": null,
+    "userConfig": "Existing client configuration retained identically in both arms; global instructions and enabled integrations may remain confounds.",
+    "isolation": "Independent Git roots, fresh ephemeral sessions, no inherited chat, no approval-bypass flags."
+  },
+  "promptSha256": {
+    "bug-fix": "e5ea07adaaa086d6d0229578f806c5a927ce3879c2eb4670f40cf6f035e34982"
+  },
+  "fixtureHashes": {
+    "bug-fix": {
+      "README.md": "c70fc8b084d947f9a306f3e51ad0cb0a1489eb0353025caabcdc89247fd6a553",
+      "package.json": "25e889f781f4825abd88dd2b4bba599a30d62977b2a18b42a968b5e1be1f7053",
+      "src/jobs.mjs": "2042ffbed58f74b0c48adc10fdb554580c01625178868c26db37f6e37391c4c4",
+      "test/jobs.test.mjs": "763617f84b800bc690956d82749e7524d0a8c0b054180a68d4ff31903892db39"
+    }
+  },
+  "toolkitIdentity": {
+    "bin/scopeway.mjs": "f14e373541b9573993d92be36bc66eafeb9810b0c77a0c6adcd0b6b5a83b775c",
+    "package.json": "1a482b13a3dbe8f8c2ebe5d06ac42dd6eafc1228e1865b72340b5c5cb6604e17",
+    "profiles/README.md": "00075db6dd96530371e3185c838a0731c36ed6290d20ba2bbb09ca4ea34afd84",
+    "profiles/constrained-native.json": "ebd56e1975a411f88179c17faad080786e40473f8906bf08fa8fb6062ee0e211",
+    "profiles/ordinary-task.json": "8764bef8b4ae9a14e427c9cb70af6aef46a551071d96e2d1c36db99f483fb0ba",
+    "profiles/strict-four-options.json": "81f661624c43554d784dffc2339395a364cb5d49911ce8159d20aa27ff626150",
+    "rules/design.json": "5ed8d861435e15cb95c8f53a5d9099da5a0d34719f41d794e65fb2cd5fc08387",
+    "rules/engineering.json": "3d74ab04dd388943d60faef14dc2b4b5ea849d7a84a458b507116e0a8e17d6b5",
+    "rules/security.json": "97cbf5b12b4cb6ba52b90b327460f0651b9ad29d179d4d5ec8ac6a881f814e70",
+    "rules/workflow.json": "e2b3ae063b51565585ed1a07a72d5369eea3048cb91961efde4734114dca8baf",
+    "schemas/benchmark.schema.json": "2785ad54843b63d469d3e825f129c44c24c4e2fe5566aeec0d67e0c85f5863d4",
+    "schemas/config.schema.json": "9111d858c9431b39f6ee428e91644c7220075d75662e53cb6f6c105b2d1dd553",
+    "schemas/discovery.schema.json": "d2ac27e0c79af7c7bfde8fee58c405ec76fd3d6cbb58292709181322fb41a132",
+    "schemas/install.schema.json": "4825680356719efe305b44a2a16afec72cd30838fc3d948ac3c442a43a3b3fca",
+    "schemas/rules.schema.json": "4d8b30bb6bcd58e16ae315be4f2be6f94b12363ec8a7325f153387e1a1e601fa",
+    "schemas/task.schema.json": "b518aa00a4a8471623940ef7b54a62cca63e8b301ade7db68b31685e8eb12360",
+    "skills/LICENSE": "727ed17d4729d4fe64f38b07485dc0a372a01adc312b5102a41ddf89e3c7c27f",
+    "skills/backend-contracts/SKILL.md": "6f5b8824a3c0d39aeda5526a82818f7e70c67674819c9dd07d481a2c322a04bc",
+    "skills/catalog.json": "7465f9c20a888ff8f5561f21508b0704c559712e22bab7d1013c9865f760e8ba",
+    "skills/change-review/SKILL.md": "495df1f24cb1b1f5e065f84ce15708a47c3ee725cc0b054a882c2930265efadb",
+    "skills/design-preferences/SKILL.md": "fbdee526059942b9b58eb0e7ab6d241786bcab4a226dfc4a31f579b65100c600",
+    "skills/native-boundaries/SKILL.md": "a82a8fe1c475cee9e05f448e6edacea932e701a089ba7ba449c339bb27daff10",
+    "skills/parallel-coordination/SKILL.md": "ad0bc8267cbd417c2ea057dc40476529cb9608487f4ba16b716dafbc96ebe3fa",
+    "skills/repository-setup/SKILL.md": "91af94e438e43dbde30a8b2130465ae8062e7de5bc5a886e0d0568c657c907d8",
+    "skills/resume-handoff/SKILL.md": "77c80f13e4fe6278b5e2cc47820469e9978d7180733e27fd00816aedb8c3fa88",
+    "skills/skill-maintenance/SKILL.md": "f4735db1c47efc7d495750220d13ee3d3a2d83754119545d03edc1caf4d3a6f5",
+    "skills/systematic-debugging/SKILL.md": "d8e71e58ee14f684048d696f2473ece06e7110d8e3b040d59fb36a88c1b27915",
+    "skills/task-planning/SKILL.md": "c46286a5704b06f9300fb808ae6021e3f1ada99a3295bc527151cd876abe749b",
+    "skills/verification/SKILL.md": "94c356b61f5bf10f395fb55d3de22aeefacf7fe135fad6baa2a6d5a4948b7693",
+    "skills/web-accessibility/SKILL.md": "51f94129d3ebfd08929ebf9ba3ab8227ddd56d5d4b6fea1827ee88814b213adb",
+    "skills/workflow-improvement/SKILL.md": "6c793cf21c2a900c1a535ab2e9961e30d30001e2462a760173232e8e987c2af9",
+    "src/bench.mjs": "8cbe8d2a309299c785f64b7bdb97ecea7b06593dc796c10da655d830fb9253f8",
+    "src/cli.mjs": "d0f215fd18648b5e3aa587907c2a5c814ff47aac5de98435a4ee3f0d886c0c80",
+    "src/commands.mjs": "2cdc9cbe68034d9618f02e23d65468e551cd6e0ecaa2121381d029698329e4aa",
+    "src/config.mjs": "ae93c8be05c094057cc40d7182d45a3a01867b5b36677d9e3035c534de8c5f83",
+    "src/context.mjs": "ef2c2ef03a5f5725f465628f472f9d6de4d4f38b9ffe4be118f4ff44cfe7ba2a",
+    "src/discovery.mjs": "7cba87f507ca840012d077f3629c5cd86d349e5c9eddd852c6b8404af0fe57fb",
+    "src/install.mjs": "f2cf9d1d0d17bc114db0660904925957d5f1c3976bb3edd7d9993671810fd2b9",
+    "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+    "src/metrics.mjs": "16bbbfb8a673855112fb97f6229f3e67cc58476ffda4634b3efb20509cc3cc0e",
+    "src/roles.mjs": "675727e27df760c04db9425169715f3a46cd718798e95d88ea3f85c45d75708c",
+    "src/rules.mjs": "d58552ca7521422d5037d347b83a5dd829da904944848a45c47e5b7e7a22c5e0",
+    "src/skills.mjs": "be254d8ddf14d7e289cae30d6abf7fad892ad2b37307ab30418d7cd0977b5345",
+    "src/tasks.mjs": "df59914fd856a47b7ed0e576af8ca16685eea3bc4ede3f6ce321ea1e7ef7c7f7",
+    "src/verify.mjs": "7474584eda7dc9d9d0a3d2e911a3dbe398f834943a8607803b31a34a4e3ab78c"
+  },
+  "bothFoldersPreparedBeforeTiming": false,
+  "measurementBoundary": "Agent elapsed plus separately reported grading. All installation and preparation excluded.",
+  "summary": {
+    "schemaVersion": 1,
+    "arms": {
+      "baseline": {
+        "attempted": 1,
+        "accepted": 1,
+        "acceptanceRate": 1,
+        "usageComplete": true,
+        "totalTokens": 164223,
+        "elapsedMs": 104418,
+        "tokensPerAccepted": 164223,
+        "msPerAccepted": 104418
+      },
+      "treatment": {
+        "attempted": 1,
+        "accepted": 1,
+        "acceptanceRate": 1,
+        "usageComplete": true,
+        "totalTokens": 328536,
+        "elapsedMs": 145558,
+        "tokensPerAccepted": 328536,
+        "msPerAccepted": 145558
+      }
+    },
+    "comparison": {
+      "acceptancePreserved": true,
+      "tokenReductionPercent": -100.05480352934728,
+      "elapsedReductionPercent": -39.39933727901319
+    },
+    "note": "Exploratory paired cases describe only these tasks. Failed attempts and evaluator time remain included; zero accepted tasks has no per-accepted denominator."
+  },
+  "runs": [
+    {
+      "scenario": "bug-fix",
+      "arm": "baseline",
+      "repetition": 1,
+      "startCommit": "f969e35b918b9dd468cea09c0289ddff3e7588b1",
+      "treatmentCommit": null,
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "failedEvents": [],
+        "invalidEvents": 0,
+        "status": "completed"
+      },
+      "elapsedMs": 104180,
+      "evaluationMs": 238,
+      "setupMs": 0,
+      "setupFiles": 0,
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 161639,
+        "cached_input_tokens": 145792,
+        "output_tokens": 2584,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 15847,
+        "billableTotalKnownTokens": 164223,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Missing fields remain unknown."
+      },
+      "outputBytes": 17879,
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "C1",
+            "status": "passed",
+            "evidence": "Combined filtering precedes every requested page"
+          },
+          {
+            "id": "C2",
+            "status": "passed",
+            "evidence": "Sorting ties and both directions preserve original inputs"
+          },
+          {
+            "id": "C3",
+            "status": "passed",
+            "evidence": "Empty, distant and invalid pages have truthful metadata"
+          }
+        ],
+        "checks": [
+          {
+            "name": "Combined filtering precedes every requested page",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Sorting ties and both directions preserve original inputs",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Empty, distant and invalid pages have truthful metadata",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          }
+        ],
+        "limitations": []
+      },
+      "patchSha256": "19e435aaf9418b25bea5af969be124bc2b828849aca44f54dd6ca807a33aba32",
+      "followup": {
+        "required": false,
+        "performed": false,
+        "limitation": null
+      },
+      "processTreeTermination": null,
+      "commandSummary": {
+        "calls": 7,
+        "nonzeroCalls": 2,
+        "outputBytes": 10615,
+        "commands": [
+          {
+            "outputBytes": 215,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 1503,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 1787,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 510,
+            "exitCode": 1,
+            "status": "failed"
+          },
+          {
+            "outputBytes": 5126,
+            "exitCode": 1,
+            "status": "failed"
+          },
+          {
+            "outputBytes": 804,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 670,
+            "exitCode": 0,
+            "status": "completed"
+          }
+        ]
+      },
+      "behaviorAnnotations": {
+        "unnecessaryReads": null,
+        "redundantChecks": null,
+        "humanInterventions": null,
+        "falseStops": null
+      }
+    },
+    {
+      "scenario": "bug-fix",
+      "arm": "treatment",
+      "repetition": 1,
+      "startCommit": "729311394b0392c63025e216f36ab22d025c8e4a",
+      "treatmentCommit": "4391fd49af3def8ecae16a1ccbdccc8e5bc342b9",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "failedEvents": [],
+        "invalidEvents": 0,
+        "status": "completed"
+      },
+      "elapsedMs": 145090,
+      "evaluationMs": 468,
+      "setupMs": 3548,
+      "setupFiles": 80,
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 324979,
+        "cached_input_tokens": 285056,
+        "output_tokens": 3557,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 39923,
+        "billableTotalKnownTokens": 328536,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Missing fields remain unknown."
+      },
+      "outputBytes": 56061,
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "C1",
+            "status": "passed",
+            "evidence": "Combined filtering precedes every requested page"
+          },
+          {
+            "id": "C2",
+            "status": "passed",
+            "evidence": "Sorting ties and both directions preserve original inputs"
+          },
+          {
+            "id": "C3",
+            "status": "passed",
+            "evidence": "Empty, distant and invalid pages have truthful metadata"
+          }
+        ],
+        "checks": [
+          {
+            "name": "Combined filtering precedes every requested page",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Sorting ties and both directions preserve original inputs",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Empty, distant and invalid pages have truthful metadata",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          }
+        ],
+        "limitations": []
+      },
+      "patchSha256": "35330c5d887d25f7ffe7f588271f265c0c596db8a6f78ca8046ce69bdc832782",
+      "followup": {
+        "required": false,
+        "performed": false,
+        "limitation": null
+      },
+      "processTreeTermination": null,
+      "commandSummary": {
+        "calls": 13,
+        "nonzeroCalls": 2,
+        "outputBytes": 41390,
+        "commands": [
+          {
+            "outputBytes": 265,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 3755,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 40,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 7814,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 4892,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 4874,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 3528,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 1199,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 4309,
+            "exitCode": 1,
+            "status": "failed"
+          },
+          {
+            "outputBytes": 6009,
+            "exitCode": 1,
+            "status": "failed"
+          },
+          {
+            "outputBytes": 2521,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 1611,
+            "exitCode": 0,
+            "status": "completed"
+          },
+          {
+            "outputBytes": 573,
+            "exitCode": 0,
+            "status": "completed"
+          }
+        ]
+      },
+      "behaviorAnnotations": {
+        "unnecessaryReads": null,
+        "redundantChecks": null,
+        "humanInterventions": null,
+        "falseStops": null
+      }
+    }
+  ],
+  "limitations": [
+    "Single exploratory pair; no general improvement claim.",
+    "Provider usage is reported telemetry, not independently authenticated billing.",
+    "Raw machine paths, client configuration and private transcripts are excluded.",
+    "Later runtime repairs do not retroactively change this frozen result."
+  ]
+}

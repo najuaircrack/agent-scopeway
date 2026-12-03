@@ -1,0 +1,70 @@
+# Agent Scopeway
+
+Agent Scopeway installs a durable development workflow into an existing repository. Coding agents get scoped rules, focused skills, resumable tasks, explicit ownership, source navigation and verifiable outcomes. Everything runs locally using Node.js built-ins. The toolkit does not replace your application runtime, account configuration, or agent permissions.
+
+**Status:** local release candidate, version 0.1.0. The package has not been published to npm. Use a local checkout or the generated package tarball. Efficiency findings belong in the [benchmark report](docs/benchmarks/pilot.md); proposed targets are not measured gains.
+
+Two exploratory Codex comparisons passed the same required correctness checks in both arms. On the latest small fix, Scopeway used 68% more reported tokens and 76% more task time with preparation and installation excluded. These observations do not establish an efficiency or quality advantage; the report includes the patches, regression review and measurement limits.
+
+## Install into a repository
+
+Requires Node.js 22 or later. From this checkout, point the CLI at your project:
+
+```powershell
+node bin/scopeway.mjs init --root "path/to/project" --dry-run
+node bin/scopeway.mjs init --root "path/to/project"
+```
+
+From a release tarball, install the local package and use `scopeway init --root "path/to/project"`. After installation the project has a pinned local entry point:
+
+```powershell
+node tools/scopeway.mjs doctor
+node tools/scopeway.mjs status
+node tools/scopeway.mjs route --file src/example.js
+node tools/scopeway.mjs run test
+```
+
+Use paths and command IDs discovered in your project. `init --dry-run` shows the proposed changes. Applying nonconflicting setup is part of an authorized installation; actual conflicts remain visible. Existing instructions, application lockfiles and unrelated edits are preserved.
+
+Ask your coding agent: **"Use the repository setup skill to finish configuring this project with Agent Scopeway. Inspect the generated module map and commands, reconcile applicable existing rules, run an affected local check, and leave the next action."** File installation establishes the tools; the setup skill completes the project-specific verification.
+
+The [setup guide](docs/setup/README.md) covers reviewable plans, interruptions, upgrades and removal. A published release will support `npx agent-scopeway@<version> init`; that command is not presented as available before publication.
+
+## How agents work
+
+Before editing, an agent inspects the current diff, owning instructions, entry point, callers and tests. Routing finds applicable rules and skills without loading their entire library. Small changes use ordinary code and verification; substantial work records every acceptance criterion, amendments, owner, evidence and next action in one task record.
+
+Four independent research scopes produced **254 actionable rules** covering engineering, workflow, security and design. [Research and coverage](docs/research/coverage-map.md) explains how local assumptions were generalized, contradictions resolved and original guidance retained. Rules are conditional on their applicability, not a checklist imposed on every edit.
+
+Working, readable code comes first. Comments must not substitute for implementation, tests or evidence, narrate obvious statements, or describe unfinished work as progress. Retain directives, attribution and brief explanations of necessary non-obvious constraints. Substantial rationale belongs in the owning docs. Comment count is never a quality score.
+
+The [task workflow](docs/workflows/tasks.md), [verification workflow](docs/workflows/verification.md), [context architecture](docs/architecture/context.md), [design principles](docs/design/interaction-principles.md), and [skills guide](docs/workflows/skills.md) explain the workflow and its limits. Host and current user authority prevail.
+
+## Included capabilities
+
+| Capability | What it supplies |
+| --- | --- |
+| Durable tasks | Stable acceptance IDs, parent goals, milestones, scoped amendments, revision checks, evidence and precise resume. |
+| Cooperative ownership | Literal file/directory claims, shared resource identities, stopped-owner recovery and integration review. |
+| Project discovery | Manifest-based modules and registered commands, including first-party `packages/` code and independent runtimes. |
+| Context and graphs | Bounded source search, instruction routing and an optional static relative-import graph with freshness and fallback. |
+| Quality guidance | Four researched packs, focused original skills, and contract-derived boundary plans that expose missing test-evidence mappings. |
+| Design workflow | All 21 portable interaction principles, scoped preferences, meaningful charts and rendered review cases. |
+| Safe adoption | Managed integration, pinned local runtime, idempotent setup, drift detection, updates and recoverable removal. |
+| Evidence and resources | Structured command execution, local receipts, bounded output, heavyweight-job limits and retained failed evidence. |
+| Measurement | Eight synthetic scenario families and a controlled Codex comparison runner; acceptance and telemetry are separate. |
+| Optional adapters | Namespaced native Codex skills, repository-local host guidance and pinned public specialist roles. |
+
+Local records and claims are cooperative coordination, not a sandbox, authenticated telemetry, or a distributed lock. The graph approximates supported relative imports; missing and stale indexes fall back to current source. Browser, device and production checks require their own observed evidence.
+
+## Develop and verify
+
+```powershell
+npm.cmd test
+node bin/scopeway.mjs verify --full
+npm.cmd pack --dry-run
+```
+
+Tests cover state races, interrupted installation, recovery, conflicting ownership, stale evidence, source exclusions, skill integrity, literal command arguments and benchmark evaluation. Heavy jobs run serially by default. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and the [implementation plan](docs/implementation-plan.md).
+
+Original code and guidance are MIT-licensed. Optional imported material retains its pinned source license and notices. There is no toolkit telemetry or required hosted service. Public distribution and model execution remain explicit actions.

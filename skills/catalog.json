@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "title": "Agent Scopeway original skills",
+  "licenseFile": "LICENSE",
+  "licenseSha256": "727ed17d4729d4fe64f38b07485dc0a372a01adc312b5102a41ddf89e3c7c27f",
+  "integration": {
+    "filesystem": "Route to selected canonical SKILL.md files.",
+    "native": "Optional generated host entries; live discovery is separate evidence."
+  },
+  "skills": [
+    {
+      "id": "repository-setup",
+      "path": "repository-setup/SKILL.md",
+      "description": "Configure Agent Scopeway in an existing repository, preserving its instructions, edits, runtimes, and project policies; use for setup or adoption, not an ordinary code change.",
+      "tags": [
+        "setup",
+        "installation",
+        "discovery"
+      ],
+      "sha256": "91af94e438e43dbde30a8b2130465ae8062e7de5bc5a886e0d0568c657c907d8",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Install this workflow into an unfamiliar existing repository without losing its instructions."
+        ],
+        "negative": [
+          "Change the wording of one existing error message."
+        ]
+      }
+    },
+    {
+      "id": "task-planning",
+      "path": "task-planning/SKILL.md",
+      "description": "Turn substantial requested work into scoped acceptance, dependencies, unresolved decisions, and one executable next action; do not force a formal ledger onto a small reversible edit.",
+      "tags": [
+        "planning",
+        "scope",
+        "acceptance"
+      ],
+      "sha256": "c46286a5704b06f9300fb808ae6021e3f1ada99a3295bc527151cd876abe749b",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Plan a change across an API producer and two consumers, including failure behavior."
+        ],
+        "negative": [
+          "Correct one misspelled label with no behavior change."
+        ]
+      }
+    },
+    {
+      "id": "systematic-debugging",
+      "path": "systematic-debugging/SKILL.md",
+      "description": "Diagnose a reproducible defect, failed check, crash, hang, or repeated speculative fix; trace evidence to a cause before repairing it.",
+      "tags": [
+        "debugging",
+        "regression",
+        "failure"
+      ],
+      "sha256": "df250a0fb9d7ce902bcfde08db5f69e53428afa25da6e7c7545e96274151fa50",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "A stale search response replaces the newest result after rapid typing."
+        ],
+        "negative": [
+          "Choose a new visual style for a working landing page."
+        ]
+      }
+    },
+    {
+      "id": "verification",
+      "path": "verification/SKILL.md",
+      "description": "Select and run checks for changed behavior, meaningful failures, and recovery, then report evidence with its actual boundary; use when verification is requested or required by a change.",
+      "tags": [
+        "verification",
+        "testing",
+        "evidence"
+      ],
+      "sha256": "51a041fcd8effb0740d4d53b9b48ae088a42ce5f8366ae103db601ec2375b812",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Verify that a retry does not create two orders after a lost response."
+        ],
+        "negative": [
+          "Summarize supplied prose without changing a repository."
+        ]
+      }
+    },
+    {
+      "id": "resume-handoff",
+      "path": "resume-handoff/SKILL.md",
+      "description": "Resume interrupted or cross-session work, or prepare a durable handoff that retains the goal, amendments, every criterion, evidence, and next action.",
+      "tags": [
+        "resume",
+        "handoff",
+        "continuity"
+      ],
+      "sha256": "77c80f13e4fe6278b5e2cc47820469e9978d7180733e27fd00816aedb8c3fa88",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Continue a partly completed migration after an interrupted session and retain its newest scope amendment."
+        ],
+        "negative": [
+          "Answer a standalone question using only supplied text."
+        ]
+      }
+    },
+    {
+      "id": "change-review",
+      "path": "change-review/SKILL.md",
+      "description": "Review an actual patch for correctness, contract changes, lifecycle, authorization, regressions, and maintainability; use for requested review or consequential changes.",
+      "tags": [
+        "review",
+        "diff",
+        "quality"
+      ],
+      "sha256": "6aff97e3f0a47bfcbd5a6e116566f183d2d7aee224f87be81884a951db780672",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Review a patch that adds retryable resource deletion across an API and worker."
+        ],
+        "negative": [
+          "Invent requirements for an unrelated untouched module."
+        ]
+      }
+    },
+    {
+      "id": "design-preferences",
+      "path": "design-preferences/SKILL.md",
+      "description": "Plan or review a UI change from its user task, reuse scoped preferences, and inspect rendered behavior; do not impose a new brand or restyle an approved interface without scope.",
+      "tags": [
+        "ui",
+        "design",
+        "preferences",
+        "accessibility"
+      ],
+      "sha256": "fbdee526059942b9b58eb0e7ab6d241786bcab4a226dfc4a31f579b65100c600",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Improve a dense collection while preserving its approved tokens and keyboard return path."
+        ],
+        "negative": [
+          "Repair a backend parser without changing any interface."
+        ]
+      }
+    },
+    {
+      "id": "workflow-improvement",
+      "path": "workflow-improvement/SKILL.md",
+      "description": "Improve a workflow after a demonstrated recurring failure, repeated manual step, or measured regression; avoid speculative process growth and claims of unmeasured efficiency.",
+      "tags": [
+        "improvement",
+        "workflow",
+        "measurement"
+      ],
+      "sha256": "6c793cf21c2a900c1a535ab2e9961e30d30001e2462a760173232e8e987c2af9",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "A resumed task repeatedly loses its latest acceptance amendment; add a focused guard."
+        ],
+        "negative": [
+          "Add a new planning framework because more process might help someday."
+        ]
+      }
+    },
+    {
+      "id": "skill-maintenance",
+      "path": "skill-maintenance/SKILL.md",
+      "description": "Create or update a focused skill with truthful provenance, integrity, trigger boundaries, and behavior cases; use for skill maintenance, not generic feature work.",
+      "tags": [
+        "skills",
+        "provenance",
+        "maintenance"
+      ],
+      "sha256": "f4735db1c47efc7d495750220d13ee3d3a2d83754119545d03edc1caf4d3a6f5",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false,
+      "cases": {
+        "positive": [
+          "Add an original skill for a repeated release verification task and test a confusable negative request."
+        ],
+        "negative": [
+          "Implement a feature that does not need reusable agent guidance."
+        ]
+      }
+    },
+    {
+      "id": "web-accessibility",
+      "path": "web-accessibility/SKILL.md",
+      "description": "Change browser UI behavior, accessibility, responsive layout, or measured client performance; check the actual browser/WebView target, not native or backend performance claims.",
+      "tags": [
+        "web",
+        "ui",
+        "accessibility",
+        "browser"
+      ],
+      "sha256": "51f94129d3ebfd08929ebf9ba3ab8227ddd56d5d4b6fea1827ee88814b213adb",
+      "license": "MIT",
+      "origin": "original",
+      "optional": true,
+      "cases": {
+        "positive": [
+          "Make an asynchronously updated dialog usable by keyboard at a narrow viewport."
+        ],
+        "negative": [
+          "Optimize a native renderer and claim a browser metric proves device FPS."
+        ]
+      }
+    },
+    {
+      "id": "backend-contracts",
+      "path": "backend-contracts/SKILL.md",
+      "description": "Change an API, database, authorization, payment, or asynchronous job contract across its producer and consumers; verify state, retries, and failure boundaries.",
+      "tags": [
+        "backend",
+        "api",
+        "data",
+        "authorization",
+        "payments"
+      ],
+      "sha256": "6f5b8824a3c0d39aeda5526a82818f7e70c67674819c9dd07d481a2c322a04bc",
+      "license": "MIT",
+      "origin": "original",
+      "optional": true,
+      "cases": {
+        "positive": [
+          "Add an idempotent operation and verify tenant denial and a lost-response retry."
+        ],
+        "negative": [
+          "Change only a decorative icon without touching a service contract."
+        ]
+      }
+    },
+    {
+      "id": "native-boundaries",
+      "path": "native-boundaries/SKILL.md",
+      "description": "Investigate native C/C++/Rust/mobile, FFI, binary, or protocol behavior using evidence about ownership, ABI, runtime, and device boundaries; use only for authorized artifacts.",
+      "tags": [
+        "native",
+        "cpp",
+        "rust",
+        "mobile",
+        "protocol",
+        "ffi"
+      ],
+      "sha256": "a82a8fe1c475cee9e05f448e6edacea932e701a089ba7ba449c339bb27daff10",
+      "license": "MIT",
+      "origin": "original",
+      "optional": true,
+      "cases": {
+        "positive": [
+          "Diagnose a native callback lifetime defect across an FFI boundary and verify shutdown."
+        ],
+        "negative": [
+          "Install reverse-engineering tools or upload a private binary without task authority."
+        ]
+      }
+    },
+    {
+      "id": "parallel-coordination",
+      "path": "parallel-coordination/SKILL.md",
+      "description": "Coordinate explicitly authorized independent workers with exact ownership and shared resource claims; this skill does not authorize spawning or increase host limits.",
+      "tags": [
+        "parallel",
+        "coordination",
+        "ownership"
+      ],
+      "sha256": "ad0bc8267cbd417c2ea057dc40476529cb9608487f4ba16b716dafbc96ebe3fa",
+      "license": "MIT",
+      "origin": "original",
+      "optional": true,
+      "cases": {
+        "positive": [
+          "The user requests two workers with disjoint files and one integrator for shared contracts."
+        ],
+        "negative": [
+          "Start subagents for a simple lookup without permission."
+        ]
+      }
+    }
+  ]
+}

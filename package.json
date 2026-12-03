@@ -1,0 +1,20 @@
+{
+  "name": "agent-scopeway",
+  "version": "0.1.0",
+  "description": "A portable, evidence-first workflow for coding agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "scopeway": "bin/scopeway.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "check": "node bin/scopeway.mjs verify",
+    "bench:plan": "node bin/scopeway.mjs bench plan"
+  },
+  "files": [
+    "bin", "src", "schemas", "skills", "profiles", "rules", "bench", "examples", "tests",
+    "docs/setup", "docs/architecture", "docs/workflows", "docs/research", "docs/design",
+    "docs/skills", "docs/benchmarks", "docs/adapters", "docs/implementation-plan.md", "docs/completion.md",
+    "README.md", "LICENSE", "NOTICE", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"
+  ]
+}

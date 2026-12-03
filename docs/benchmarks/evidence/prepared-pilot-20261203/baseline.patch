@@ -1,0 +1,107 @@
+diff --git a/src/jobs.mjs b/src/jobs.mjs
+index b2d1515..ead0cfa 100644
+--- a/src/jobs.mjs
++++ b/src/jobs.mjs
+@@ -2,12 +2,21 @@ export function listJobs(jobs, { query = '', status = 'all', page = 1, pageSize
+   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50) throw new RangeError('Invalid pagination');
+   if (!['all', 'pending', 'running', 'done'].includes(status) || !['newest', 'oldest'].includes(sort)) throw new RangeError('Invalid list option');
+   const term = query.trim().toLowerCase();
+-  const ordered = [...jobs].sort((a, b) => {
++  const matching = jobs.filter(job =>
++    (status === 'all' || job.status === status) &&
++    (!term || job.id.toLowerCase().includes(term) || job.title.toLowerCase().includes(term))
++  );
++  matching.sort((a, b) => {
+     const time = Date.parse(a.createdAt) - Date.parse(b.createdAt);
+-    return (sort === 'newest' ? -time : time) || a.id.localeCompare(b.id);
++    if (time) return sort === 'newest' ? -time : time;
++
++    const idOrder = a.id.localeCompare(b.id);
++    if (idOrder || a.id === b.id) return idOrder;
++    // Distinct strings can compare equal under locale collation.
++    return a.id < b.id ? -1 : 1;
+   });
+-  const items = ordered.slice((page - 1) * pageSize, page * pageSize).filter(job =>
+-    (status === 'all' || job.status === status) && (!term || `${job.id} ${job.title}`.toLowerCase().includes(term))
+-  );
+-  return { items, total: ordered.length, page, pageSize, totalPages: Math.ceil(ordered.length / pageSize) };
++
++  const total = matching.length;
++  const items = matching.slice((page - 1) * pageSize, page * pageSize);
++  return { items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+ }
+diff --git a/test/jobs.test.mjs b/test/jobs.test.mjs
+index 20b83da..74a986c 100644
+--- a/test/jobs.test.mjs
++++ b/test/jobs.test.mjs
+@@ -12,3 +12,70 @@ test('normal listing returns the newest first page and overall count', () => {
+   assert.deepEqual(result.items.map(job => job.id), ['b', 'c']);
+   assert.equal(result.total, 3);
+ });
++
++test('filters by literal query and status before counting and paginating', () => {
++  const jobs = [
++    { id: 'other', title: 'Build', status: 'running', createdAt: '2026-01-06T00:00:00Z' },
++    { id: 'done', title: 'QA.1', status: 'done', createdAt: '2026-01-05T00:00:00Z' },
++    { id: 'wildcard', title: 'QAx1', status: 'running', createdAt: '2026-01-04T00:00:00Z' },
++    { id: 'title-match', title: 'Run QA.1 checks', status: 'running', createdAt: '2026-01-03T00:00:00Z' },
++    { id: 'qa.1-id-match', title: 'Export', status: 'running', createdAt: '2026-01-02T00:00:00Z' },
++    { id: 'QA.', title: '1', status: 'running', createdAt: '2026-01-01T00:00:00Z' }
++  ];
++  const options = { query: '  qA.1  ', status: 'running', pageSize: 1 };
++
++  assert.deepEqual(listJobs(jobs, options), {
++    items: [jobs[3]], total: 2, page: 1, pageSize: 1, totalPages: 2
++  });
++  assert.deepEqual(listJobs(jobs, { ...options, page: 2 }), {
++    items: [jobs[4]], total: 2, page: 2, pageSize: 1, totalPages: 2
++  });
++  assert.deepEqual(listJobs(jobs, { ...options, page: 3 }), {
++    items: [], total: 2, page: 3, pageSize: 1, totalPages: 2
++  });
++
++  // A query can match an explicit space, but it cannot span the ID and title.
++  assert.deepEqual(listJobs(jobs, { query: 'qa. 1' }), {
++    items: [], total: 0, page: 1, pageSize: 10, totalPages: 0
++  });
++});
++
++test('sorts by timestamp in either direction with ascending ID ties and leaves inputs untouched', () => {
++  const jobs = Object.freeze([
++    Object.freeze({ id: 'c', title: 'Export', status: 'pending', createdAt: '2026-01-02T00:00:00Z' }),
++    Object.freeze({ id: 'b', title: 'Backup', status: 'running', createdAt: '2026-01-01T00:00:00Z' }),
++    Object.freeze({ id: 'a', title: 'Build', status: 'done', createdAt: '2026-01-01T05:30:00+05:30' })
++  ]);
++
++  assert.deepEqual(listJobs(jobs), {
++    items: [jobs[0], jobs[2], jobs[1]], total: 3, page: 1, pageSize: 10, totalPages: 1
++  });
++  assert.deepEqual(listJobs(jobs, { query: '  ', sort: 'oldest', pageSize: 2 }), {
++    items: [jobs[2], jobs[1]], total: 3, page: 1, pageSize: 2, totalPages: 2
++  });
++});
++
++test('equal timestamps have a consistent order even when distinct IDs collate equally', () => {
++  const composed = { id: '\u00e9', title: 'Build', status: 'done', createdAt: '2026-01-01T00:00:00Z' };
++  const decomposed = { ...composed, id: 'e\u0301' };
++
++  assert.deepEqual(listJobs([composed, decomposed]).items, [decomposed, composed]);
++  assert.deepEqual(listJobs([decomposed, composed]).items, [decomposed, composed]);
++});
++
++test('accepts the maximum page size and rejects invalid list options', () => {
++  assert.deepEqual(listJobs([], { pageSize: 50 }), {
++    items: [], total: 0, page: 1, pageSize: 50, totalPages: 0
++  });
++
++  for (const [option, invalidValues] of Object.entries({
++    page: [0, -1, 1.5, '1', NaN, Infinity],
++    pageSize: [0, -1, 1.5, '10', 51, NaN, Infinity],
++    status: ['failed', null],
++    sort: ['ascending', null]
++  })) {
++    for (const value of invalidValues) {
++      assert.throws(() => listJobs([], { [option]: value }), RangeError, `${option} = ${value}`);
++    }
++  }
++});

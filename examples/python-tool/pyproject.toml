@@ -1,0 +1,6 @@
+[project]
+name = "scopeway-inventory-example"
+version = "1.0.0"
+description = "A standard-library inventory adjustment example"
+requires-python = ">=3.11"
+dependencies = []
