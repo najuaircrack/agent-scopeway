@@ -67,3 +67,13 @@ Both newly authorized attempts were made against the current toolkit after proto
 All application fixture hashes remain unchanged and both patches are empty. The runner's independent grader therefore still rejects the original defects. Normal smoke tests were not replayed: the application files are byte-identical to the previously observed starting fixture. There is no new agent-produced implementation to grade, no comparable token usage and no coding-speed result. The orchestration's completed state is not successful agent execution.
 
 The comparison task remains blocked and required live-comparison acceptance remains unmet. No third attempt, provider switch, account change, extra session or claim of a baseline win was made. Resume only when execution is available and another attempt is authorized; preserve both refused runs and use a new run ID.
+
+## Authorized AgentRouter trial
+
+On 4 December 2026 the user explicitly requested the existing `agentrouter` profile. This authorizes a new two-session pair, `general-contract-20261204-r3`, through that profile. Its configured model is `gpt-6.1-sol` and its reasoning effort is `max`; both arms use these exact settings. Provider endpoints, credentials and account details remain outside public evidence. The profile and account configuration are not modified.
+
+Freeze this protocol before either session. Keep the same current toolkit implementation (`8af14b1`), 24-skill default installation, `contract-change` fixture, application facts, prompt construction, independent evaluator, baseline-first order and 600,000 ms deadline for each session. Prepare both workspaces and install treatment before timing. The total allowance is two fresh sessions, with no additional provider fallback or automatic retry.
+
+This is a distinct provider/effort trial, not a continuation of a refused session. Do not pool its timing or usage with the earlier OpenAI-profile refusals. Retain actual outputs, patches, observed source/test changes, independent acceptance and complete or unknown telemetry. Run each produced implementation's normal project checks after coding. Any comparison claim requires equal accepted behavior and comparable measurements; a single pair remains exploratory.
+
+Status at protocol freeze: not executed. Observed results will be appended separately.
