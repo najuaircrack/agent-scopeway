@@ -53,6 +53,8 @@ The router uses the canonical task engine. Corrupt records or an oversized owner
 
 A task route carries full criterion outcomes, current status, scope, parent objective, current milestone, release order, latest amendment, dependencies and next action. It omits chronological event history. Required contract and owner information cannot be silently trimmed to fit a budget: the command refuses the undersized packet and explains how to increase the budget. Optional module, rule and skill candidates can be reduced with exact omission counts.
 
+Proof-bound criteria also carry their named command IDs and exact source/test/data inputs in full task routes and compact resume. The context route does not treat a passing claim as execution. `task verify` inspects the bound receipts and current inputs without executing historical commands; the canonical completion gate makes the acceptance decision. Profile and dataset sources in a governed design brief must belong to a required proof-bound criterion. The unfamiliar example's complete packet stays within the ordinary 10,000-byte default budget without dropping instructions.
+
 ## Literal source search
 
 Search uses a bounded local literal scan. It needs no shell or external executable, so punctuation such as backticks, dollar signs and semicolons remains ordinary query text. Output names the file, line, column and a bounded snippet near the match.

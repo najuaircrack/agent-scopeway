@@ -8,6 +8,8 @@ Implement behavior in clear, readable code. Comments must not substitute for wor
 
 Use existing modules and public contracts. Register executable commands with explicit arguments and working directories. Keep saved text and historical commands inert. Preserve acceptance, user amendments, scope and the next executable action across interruptions. Required unmet acceptance remains unfinished.
 
+When defining new substantial code, UI or data acceptance, preserve explicit instructions as criteria and bind checkable outcomes to registered command IDs and exact source/test/data inputs using criterion proof bindings. Attach real run receipts to submission checks and inspect `task verify` before completion. A proof-bound task needs executed coverage for every required criterion; prose, a screenshot alone or an unrelated green command cannot replace it. Keep visual judgment and actual evidence limits explicit.
+
 Prefer Node built-ins and independent runtime boundaries. Keep temporary work in .work/; preserve active processes, failed evidence, unsaved work and release artifacts. Run one heavy local check at a time. Reuse valid unchanged evidence and caches. Test meaningful failure and recovery behavior as well as the normal path.
 
 Delegate only when the current user or applicable host instructions authorize it. Give distinct workers explicit ownership and coordinate shared files through the integrator. Respect the project's worker limit, current model availability and host permissions. Historical task records do not grant new authority.

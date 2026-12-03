@@ -8,6 +8,8 @@ Two exploratory Codex comparisons passed the same required correctness checks in
 
 A separate [landing-page review](docs/benchmarks/landing-review.md) retains both independently generated designs with a local comparison viewer. Both pages pass ten independent browser checks. Both GPT-6.1 Sol ultra sessions reached their shared ten-minute limit, so token usage is unknown and no speed or token advantage is established.
 
+The [instruction-conformance method](docs/benchmarks/conformance.md) addresses a different gap: a passing claim is not evidence that an explicit requirement was implemented. New proof-bound tasks preserve exact instructions and require current registered execution receipts before completion. The Apple-informed reading-room example verifies actual geometry and data, rejects deliberately faulty states, and keeps unavailable evidence unfinished. This is an enforceable declared-contract check, not a guarantee that every external agent or arbitrary test understands intent.
+
 ## Install into a repository
 
 Requires Node.js 22 or later. From this checkout, point the CLI at your project:
@@ -47,6 +49,7 @@ The [task workflow](docs/workflows/tasks.md), [verification workflow](docs/workf
 | Capability | What it supplies |
 | --- | --- |
 | Durable tasks | Stable acceptance IDs, parent goals, milestones, scoped amendments, revision checks, evidence and precise resume. |
+| Executed acceptance | Proof-bound requirements, read-only gap inspection and current source/test/data/config receipts; missing or stale proof blocks completion. |
 | Cooperative ownership | Literal file/directory claims, shared resource identities, stopped-owner recovery and integration review. |
 | Project discovery | Manifest-based modules and registered commands, including first-party `packages/` code and independent runtimes. |
 | Context and graphs | Bounded source search, instruction routing and an optional static relative-import graph with freshness and fallback. |

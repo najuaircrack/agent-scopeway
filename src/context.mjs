@@ -89,7 +89,7 @@ function taskContract(task) {
     currentMilestone: task.currentMilestone ?? null, releaseOrder: task.releaseOrder ?? [], latestAmendment: task.latestAmendment ?? null,
     nextParentMilestone: task.nextParentMilestone ?? null, authorization: task.authorization, owner: task.owner, owns: task.owns ?? [], resources: task.resources ?? [], dependsOn: task.dependsOn ?? [],
     criteria, nextAction: task.nextAction ?? task.next, stop: task.stop ?? null,
-    note: 'Complete current acceptance contract; recorded evidence still needs review against current relevant inputs.' };
+    note: criteria.some(item => item.proof) ? 'Exact instructions and executed-proof bindings remain required. Use task verify; missing or stale receipts cannot complete proof-bound work.' : 'Complete current acceptance contract; recorded evidence still needs review against current relevant inputs.' };
 }
 
 function applicableTags(modules, file, query, phase) {

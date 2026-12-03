@@ -36,6 +36,31 @@ Submission enters `review` without releasing ownership. The owner can repair fai
 
 `recover` requires `ownerStopped: true`, a documented reason and next action after establishing that the prior task writer stopped. It moves interrupted active or review work to handoff and preserves history and criteria. Age or an actor label does not establish safety. A crashed command may also retain the coordinator lock: recover that lock only after the owning process is confirmed stopped, then recover the task separately. The lock helper refuses recovery while its recorded process may still be alive. Retain staged temporary output and diagnostics until their precise ownership and recovery purpose are resolved.
 
+## Executed proof for explicit requirements
+
+For new substantial behavior, UI or data work, preserve each exact requested outcome as a criterion. Bind its verification to registered command IDs and the actual source, test, profile and dataset files. For example:
+
+```json
+{
+  "id": "Seats",
+  "outcome": "The measured occupied share and exact seat counts match the selected source; unknown remains unknown.",
+  "proof": {
+    "commands": ["check:room"],
+    "inputs": ["site/main.js", "data/rooms.json", "checks/room.mjs"]
+  }
+}
+```
+
+Once a task has any proof binding, every required criterion needs one. An easy bound criterion cannot excuse an omitted required instruction. The named command must already be registered before execution, with its complete exact input set including `.scopeway/config.json`. The runner records input identities before and after; a command that changes those inputs does not supply stable proof.
+
+Run the actual verifier with `node tools/scopeway.mjs run check:room`. Attach the returned `receipt` path to a submission check whose `criteria` include `Seats`. The check's free-text `command`, `outcome` or `evidenceRef` cannot substitute for its real receipt. The engine verifies the named command, actual exit state, registry, complete declared inputs and current source/test/data/config identities. Failed, unrelated, malformed, missing or stale proof downgrades a passing claim to unmet. It rechecks proof at completion without executing saved commands.
+
+`node tools/scopeway.mjs task verify TASK_ID` is a read-only inspection of the exact instructions, bindings and gaps. Resume and routing preserve the bindings. An unrelated amendment retains them; changing a binding resets its previous acceptance. Explicit removal additionally requires `allowProofRemoval: true` and the authorizing amendment reason, leaving prior and current contracts in history. Completed task records remain immutable. After a later source change, a fresh proof inspection can report stale evidence; use a linked follow-up task for the new work.
+
+The [unfamiliar reading-room example](../../examples/instruction-conformance/README.md) exercises real continuous and fallback corners, a data-bound SVG ring, unknown states and keyboard behavior, then proves that a prose-only completion is refused. Its verifier rejects deliberately faulty temporary browser states as well as accepting correct states.
+
+Bindings make Scopeway's completion transition enforceable; they do not authenticate a local writer or prove an arbitrary weak test checks the user's intent. Include meaningful fault controls and source review. Legacy records without bindings remain compatible, and `task verify` explicitly reports that their required execution coverage is unbound. Small wording changes still use the ordinary diff and affected checks.
+
 ## Completion and limits
 
 `complete` requires the current owner's review submission, all required criteria passed, no nonpassing checks, current changed-file and evidence-input snapshots, completed dependencies and the applicable review. Optional unmet criteria remain visible. Missing required device, service or live evidence keeps its criterion unfinished; local compilation cannot replace it. The task store preserves acceptance rather than truncating it when a configured size limit is reached.

@@ -35,6 +35,7 @@ The [benchmark report](benchmarks/pilot.md) retains both unfavorable results and
 | Other languages | Manifest/source routing implemented. Only Node scripts become automatic executable command registrations; other checks need observed project configuration. |
 | Static graph | Supported relative JavaScript/TypeScript imports only; aliases and runtime dispatch are not inferred. |
 | Local static landing pages | Two original designs, matched desktop/short-laptop/phone observations and ten independent browser checks per page; both generation sessions timed out. See the [landing comparison](benchmarks/landing-review.md). |
+| Explicit instruction conformance | Proof-bound task completion, current registered receipts and an unfamiliar rendered data/geometry example with rejected fault controls. The installed runtime is exercised; this does not authenticate arbitrary agents or certify all intent. See the [conformance report](benchmarks/conformance.md). |
 | Physical devices and production services | Not established by the local toolkit or landing-page review. |
 
 Local files, role labels, ownership claims, hashes and command receipts support cooperative coordination. They do not authenticate an adversarial local writer, isolate a process, grant permission or supply a lock across independent machines.

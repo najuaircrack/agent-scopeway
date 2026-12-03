@@ -83,7 +83,7 @@
         "testing",
         "evidence"
       ],
-      "sha256": "9752192a31bd1232d9b24e8de8c2adf555c774757b6ecf1b3b8c2017346367cf",
+      "sha256": "ddc47319cb01027bb818901c1fb52f8c7856679add99dac7537e22a39a4a9f5f",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -150,7 +150,7 @@
         "preferences",
         "accessibility"
       ],
-      "sha256": "2cc573f596f3e2855bbe29d511450a981c5f5614c39a4448ac8877b22a67673c",
+      "sha256": "d9316ab9684a5694177457508eb050c217775ff26755a1916686d185dc9acf8a",
       "license": "MIT",
       "origin": "original",
       "optional": false,

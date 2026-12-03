@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-03T20:56:54.561Z",
+  "toolkit": {
+    "command": "npm.cmd test",
+    "exitCode": 0,
+    "tests": 168,
+    "pass": 167,
+    "fail": 0,
+    "skipped": 1,
+    "durationMs": 43533.4348,
+    "limits": "One filesystem-link test skipped because the host capability was unavailable."
+  },
+  "proofTests": {
+    "command": "node --test --test-concurrency=1 tests/conformance.test.mjs",
+    "passed": 16,
+    "exitCode": 0,
+    "includesInstalledRuntime": true
+  },
+  "designTests": {
+    "command": "node --test --test-concurrency=1 tests/design.test.mjs",
+    "passed": 6,
+    "exitCode": 0
+  },
+  "browser": {
+    "command": "node examples/instruction-conformance/demonstrate.mjs",
+    "exitCode": 0,
+    "passed": 15,
+    "negativeControls": 5,
+    "source": "report.json"
+  },
+  "metadata": {
+    "command": "node bin/scopeway.mjs verify --full",
+    "exitCode": 0,
+    "passed": true,
+    "checks": [
+      "configuration",
+      "rule packs",
+      "skills",
+      "task records",
+      "local documentation links"
+    ],
+    "rulePacks": 4,
+    "rules": 254,
+    "selectedSkills": 9,
+    "taskRecords": 3,
+    "documentationCount": 75
+  },
+  "diff": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "limitations": [
+    "These are local implementation and controlled-fault observations, not a fresh model comparison.",
+    "Receipts and task labels are cooperative evidence; source review and meaningful checks remain necessary."
+  ]
+}
