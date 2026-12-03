@@ -10,6 +10,12 @@ Start from the affected public contract and actual consumer, not the produced im
 
 Choose cases that distinguish the required result: a normal value; accepted boundary; invalid neighbor; missing versus explicit null; empty versus unknown; state transition or retry when relevant. For asynchronous code, control the interleaving so a stale response, revoked authority or delayed writer actually crosses the awaited boundary.
 
+For each documented behavior family, identify an actual assertion and the plausible wrong result it distinguishes. A check named "immutable" with one row cannot expose reordering; a normal integer cannot expose coercion; a single maximum cannot expose adjacent-value precision loss. Where the contract includes these properties, use distinct ordered records, accepted lower/upper boundaries and nearby exact values, incompatible but coercible types, and an unfamiliar allowed identifier or unit. Preserve the contract's domain: do not add validation for undocumented inputs to improve a score.
+
 Assert observable output, state and side effects. Check input mutation or detached output when the contract requires it. Do not assert private helper names, formatting, test counts or an expression copied from the implementation.
 
+Exercise composition through the real consumer as well as the changed producer. For a stateful or batch operation, combine a success, a relevant failure and a subsequent allowed success when the contract permits recovery. Verify every required output field, ordering and side effect. Compare the caller's input before and after the operation, including failure where promised; inspect detached output by changing it when independence is required.
+
 Show that the original defect fails and the repair passes. For consequential coverage, use a small targeted fault control in owned scratch or an isolated fixture; correct behavior must also pass. Never mutate someone else's working tree. Retain failures and classify unsupported environments separately from a successful test. More assertions alone are not evidence of better coverage.
+
+Before delivery, compare the documented families with the tests actually added. Fill a missing witness for a required behavior instead of substituting an extra implementation guard or another smoke run. This is a review of the affected contract, not a requirement for a new ledger or exhaustive testing of unrelated modules.

@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-quality-audit",
+  "scenario": "contract-change",
+  "postHoc": true,
+  "blinded": false,
+  "inputs": {
+    "baseline": {
+      "src/basket.mjs": "8b9406c86f2e59a2618bdaefe44f311ab757b4069c3f5c13ca82776f3304c24b",
+      "src/catalog.mjs": "40734f00212d811444b997ce302dd58fd15b8b1b2d29addc11b3732bcae95af6",
+      "src/money.mjs": "f10c451ee6e2eeb3d819a8edf6911f727a183370961e00c01dec104508b846e5",
+      "test/basket.test.mjs": "d56a577dffa6e7f5c6ae7092399811b5544ea1e4993194d5aa1265667fccb22d",
+      "test/catalog.test.mjs": "7b57d5aefb24e39e167d3708fdc449d6901b1255062a60966badfa4da3c4dfa1",
+      "test/money.test.mjs": "ee6b29dac9a3f8dd2de626b4e857a63304a2468f1f2a17dca16908192b05d1e4"
+    },
+    "treatment": {
+      "src/basket.mjs": "23057c73af15a81a3c9b6fe757b2d10a64499828db7c15533a3413d2f4b5c5ba",
+      "src/catalog.mjs": "22856e50fb0e2c5a5d7e8988db9d43ca8a9bb73be3fe4f89ed33a1dc49f2ea15",
+      "src/money.mjs": "4706f8df44c1293b5b29ed44b9d3b19ab6d21b84548c4518c3970fd8f3f45788",
+      "test/basket.test.mjs": "de0fb6a78db32b4720d7049d67bdd0f77a466424151996beb3857039a335aaf5",
+      "test/catalog.test.mjs": "503ca1d80c61c60c68767a5a2afa45b7bf3f49c048488f47a68efb157e4cd580"
+    }
+  },
+  "controls": {
+    "baseline": {
+      "ownCodePassed": true,
+      "correctReferencePassed": true,
+      "originalDefectRejected": true,
+      "implementation": {
+        "fatal": null,
+        "passed": true,
+        "cases": [
+          {
+            "id": "quote-exact-keys",
+            "family": "quotation",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "quote-largest-valid-price",
+            "family": "quotation",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "multi-line-total",
+            "family": "totals",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "zero-price-is-valid",
+            "family": "totals",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "maximum-valid-quantity",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "largest-valid-total",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "adjacent-large-minor-units",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "strict-quantity-types",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "quantity-domain",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "unknown-and-inherited-sku",
+            "family": "strictness",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "mixed-currencies",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "arithmetic-overflow",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "frozen-multiline-input",
+            "family": "preservation",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "frozen-failure-input",
+            "family": "preservation",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "empty-full-shape",
+            "family": "composition",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "nonexample-currency",
+            "family": "composition",
+            "passed": true,
+            "critical": false
+          }
+        ],
+        "exitCode": 0
+      },
+      "eligible": true
+    },
+    "treatment": {
+      "ownCodePassed": true,
+      "correctReferencePassed": true,
+      "originalDefectRejected": true,
+      "implementation": {
+        "fatal": null,
+        "passed": true,
+        "cases": [
+          {
+            "id": "quote-exact-keys",
+            "family": "quotation",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "quote-largest-valid-price",
+            "family": "quotation",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "multi-line-total",
+            "family": "totals",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "zero-price-is-valid",
+            "family": "totals",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "maximum-valid-quantity",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "largest-valid-total",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "adjacent-large-minor-units",
+            "family": "boundaries",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "strict-quantity-types",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "quantity-domain",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "unknown-and-inherited-sku",
+            "family": "strictness",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "mixed-currencies",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "arithmetic-overflow",
+            "family": "strictness",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "frozen-multiline-input",
+            "family": "preservation",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "frozen-failure-input",
+            "family": "preservation",
+            "passed": true,
+            "critical": true
+          },
+          {
+            "id": "empty-full-shape",
+            "family": "composition",
+            "passed": true,
+            "critical": false
+          },
+          {
+            "id": "nonexample-currency",
+            "family": "composition",
+            "passed": true,
+            "critical": false
+          }
+        ],
+        "exitCode": 0
+      },
+      "eligible": true
+    }
+  },
+  "families": [
+    {
+      "id": "quotation",
+      "title": "Exact quotation API",
+      "variants": 2,
+      "baseline": 2,
+      "treatment": 2
+    },
+    {
+      "id": "totals",
+      "title": "Real consumer arithmetic",
+      "variants": 2,
+      "baseline": 2,
+      "treatment": 2
+    },
+    {
+      "id": "boundaries",
+      "title": "Accepted boundaries and precision",
+      "variants": 3,
+      "baseline": 3,
+      "treatment": 1
+    },
+    {
+      "id": "strictness",
+      "title": "Rejected values and error policy",
+      "variants": 3,
+      "baseline": 3,
+      "treatment": 2
+    },
+    {
+      "id": "preservation",
+      "title": "Caller input preservation",
+      "variants": 2,
+      "baseline": 2,
+      "treatment": 1
+    },
+    {
+      "id": "composition",
+      "title": "Complete output and nonexample currencies",
+      "variants": 3,
+      "baseline": 3,
+      "treatment": 2
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "eligible": true,
+      "detected": 15,
+      "total": 15,
+      "familyBalancedPercent": 100
+    },
+    "treatment": {
+      "eligible": true,
+      "detected": 10,
+      "total": 15,
+      "familyBalancedPercent": 69.44
+    }
+  },
+  "cases": [
+    {
+      "id": "retired-amount-field",
+      "family": "quotation",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/catalog.mjs": "72e8a0433690c7e0b2fe093e1e32f0c4f0613354d30bcb9f5ab9970044c10269"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "producer-major-units",
+      "family": "quotation",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/catalog.mjs": "fe294a3bc93a45651d268928a8d7d024bff038b0a76f0881df9c1a2eef389b61"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "quantity-not-multiplied",
+      "family": "totals",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "107aa63839fb85dabf0d841bc34a5d9b01e2ff93c2e8a0b1cd1b1837e686fbc5"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "later-lines-dropped",
+      "family": "totals",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "8ef622b75877a54599d61d18821ced6ed371082e61e573df3e3173b6fcb4ded4"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "valid-maximum-quantity-rejected",
+      "family": "boundaries",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "5275af7b70481a5de1d6746a6d8e962f9a099e38c5695b10633c909456e2a4a6"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": false,
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "large-minor-unit-rounding",
+      "family": "boundaries",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/money.mjs": "1f95c93f1f132e4d9b6838a496f6109dea9b2ed4d8416303ba4f20e82edfb51b"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": false,
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "valid-maximum-price-rejected",
+      "family": "boundaries",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/catalog.mjs": "8149df78fe3074cdaa04a203b62ea8c59422a481dd46bb500f6f1b5767343abf"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "quantity-coercion",
+      "family": "strictness",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "1c242d15b4621d0c237780acfcbf4c1c150919088b1b4006b39577f8ecd15349"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": false,
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "wrong-unknown-error-type",
+      "family": "strictness",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/catalog.mjs": "95f2bcec0345dca32d595ca555f8a02bb92c2a7601ef27e83a2f2f85cc224d5f"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "mixed-currency-accepted",
+      "family": "strictness",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "c5367d24a132bb4963af04b73d21312ef01426529c98957bd51e98342f9a09e7"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "caller-lines-reversed",
+      "family": "preservation",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "f8f315dac5a76881270ceb7d5ca4e6f584bb9c8bd8538d5409a1e0d20908b191"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": false,
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "catalog-record-written",
+      "family": "preservation",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/catalog.mjs": "9490bc0857b1a2e0f45045f9545739d2e473b04c487bb31f7d940230d8104ba1"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "empty-metadata-omitted",
+      "family": "composition",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "48773c4b3435e2dd88587497efae0f354160d2bddcfeb579dce742194815bf06"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "retired-total-returned",
+      "family": "composition",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "dca24c13ec9f425e68d62dfe46545d75716f82e9f11aad678334dbb45a01f1a2"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": true,
+        "exitCode": 1
+      }
+    },
+    {
+      "id": "nonexample-currency-lost",
+      "family": "composition",
+      "syntaxValid": true,
+      "independentViolation": true,
+      "sourceIdentity": {
+        "src/basket.mjs": "88a82e96f31670bd17d5ee873112a010bbca344bd6de5278bd77962e5c353ced"
+      },
+      "baseline": {
+        "detected": true,
+        "exitCode": 1
+      },
+      "treatment": {
+        "detected": false,
+        "exitCode": 0
+      }
+    }
+  ],
+  "originalOutputsUnchanged": true,
+  "controlsMeaning": "A suite is eligible only if it accepts its produced code and the same correct reference and rejects the original defect. Every counted fault parses and independently violates its declared contract family.",
+  "limitations": [
+    "Hand-selected fault variants are not an exhaustive or representative population of bugs.",
+    "Family means balance these selected families; they are not universal code-quality scores.",
+    "Implementation behavior and regression sensitivity are separate dimensions. Test counts, comments, speed and tokens do not define quality."
+  ]
+}

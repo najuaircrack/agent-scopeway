@@ -14,4 +14,6 @@ Check meaningful negative controls and evidence identity. A submitted claim is n
 
 Review test strength separately from implementation correctness. Compare each changed public input and independent branch against actual assertions, including allowed boundaries and rejected types or values. A fully passing suite can still omit these cases. Where useful, inspect a contract-case report from the verification workflow and safely replay a relevant fault in isolated scratch; do not infer quality from test count or syntax failures.
 
+Challenge the evidence's distinguishing power: would these assertions catch changed ordering with distinct inputs, coercion of a wrong type, rejection of a permitted extreme, lost precision at an adjacent value, or a hardcoded example? Use only properties promised by the affected contract. Check the real producer/consumer path and relevant recovery sequence. If a family lacks a meaningful assertion, add the missing regression within the authorized change; do not call unrelated extra validation a quality improvement.
+
 Report actionable findings with location, trigger, consequence, and verification. Keep required failed or untested acceptance visible. When repairs are within the authorized task, complete and verify them rather than handing back a list of avoidable issues.

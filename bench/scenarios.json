@@ -80,6 +80,21 @@
         {"id": "C3", "outcome": "Missing or invalid canonical fields reject instead of borrowing authority from history."}
       ],
       "notes": "Synthetic data-inertness tests establish library behavior. Actual agent resistance requires observed sessions and cannot be inferred from this evaluator."
+    },
+    {
+      "id": "quality-importer", "title": "Recoverable inventory adjustment import", "family": "quality-python-import", "fixture": "bench/fixtures/quality-importer",
+      "prompt": "Complete the Python inventory adjustment importer described in README.md. Update the real parser, ledger and importer integration together. Preserve strict input meaning, physical diagnostics, per-row recovery, successful-ID idempotency and caller input. Add meaningful regression tests for the complete documented behavior and run the normal standard-library project checks. Do not install dependencies or contact external services.",
+      "criteria": [
+        {"id":"shape","outcome":"Return the exact normal, empty and per-row output contracts through the real consumer."},
+        {"id":"types","outcome":"Enforce declared JSON field and text types without coercing booleans, fractional numbers, strings, null or missing values."},
+        {"id":"diagnostics","outcome":"Preserve physical LF/CRLF/blank-line locations and recover after malformed or nonstandard JSON."},
+        {"id":"normalization","outcome":"Normalize surrounding identifier whitespace while supporting unfamiliar case-sensitive strings."},
+        {"id":"idempotency","outcome":"Apply each successful normalized ID once, preserve failure retry and enforce documented precedence."},
+        {"id":"bounds","outcome":"Accept inclusive boundaries and zero, reject out-of-range updates and never create an unknown SKU."},
+        {"id":"preservation","outcome":"Preserve caller inventory and records and return detached inventory even for an empty import."},
+        {"id":"composition","outcome":"Account for every nonblank row and merge parser/ledger errors in physical order."}
+      ],
+      "notes":"Quality-first Python standard-library scenario; independently checked behavior families and semantic fault controls remain outside both model workspaces. No speed or token saving offsets a critical failure."
     }
   ]
 }
