@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "observedFailure": {
+    "stage": "Final delivery check",
+    "url": "http://127.0.0.1:4190",
+    "error": "TypeError: fetch failed",
+    "cause": "bad port"
+  },
+  "correction": {
+    "url": "http://127.0.0.1:4191",
+    "actualDefaultBrowserCheck": true,
+    "sameProjectAndServerRevisionRequiredForReuse": true
+  },
+  "scope": "Localized example delivery correction; no completed unrelated toolkit stage was replayed."
+}
