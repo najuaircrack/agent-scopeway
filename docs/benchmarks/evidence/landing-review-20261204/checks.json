@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-03T19:57:15.361Z",
+  "toolkit": {
+    "command": "npm.cmd test",
+    "exitCode": 0,
+    "tests": 149,
+    "pass": 148,
+    "fail": 0,
+    "skipped": 1,
+    "limitation": "One filesystem-link test skipped because the host capability was unavailable."
+  },
+  "focused": {
+    "command": "node --test --test-concurrency=1 tests/design.test.mjs tests/context.test.mjs tests/landing-review.test.mjs",
+    "exitCode": 0,
+    "passed": 28,
+    "stage": "Before runner recovery extension"
+  },
+  "recovery": {
+    "command": "node --test --test-concurrency=1 tests/landing-review.test.mjs",
+    "exitCode": 0,
+    "passed": 2
+  },
+  "browser": {
+    "command": "node examples/page-review/review.mjs",
+    "exitCode": 0,
+    "baseline": 10,
+    "scopeway": 10,
+    "source": "browser-review.json"
+  },
+  "viewer": {
+    "command": "node .work/review-viewer.mjs",
+    "exitCode": 0,
+    "passed": 6,
+    "source": "viewer-review.json",
+    "reproduce": "node examples/page-review/check-viewer.mjs",
+    "scriptSha256": "bcc4b3a0b00f00b8f1f0e7bb67c4118683344902fe837e51c7654accfad449db"
+  },
+  "limits": [
+    "Session timeouts are generation outcomes, retained separately; they are not passing verification checks.",
+    "Browser behavior does not establish physical-device or full accessibility certification."
+  ],
+  "metadata": {
+    "command": "node bin/scopeway.mjs verify --full",
+    "exitCode": 0,
+    "passed": true,
+    "checks": [
+      "configuration",
+      "rule packs",
+      "skills",
+      "task records",
+      "local documentation links"
+    ]
+  }
+}
