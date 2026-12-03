@@ -155,11 +155,13 @@ function smoke(root) {
   return spawnSync(process.execPath, ['--test', ...files], { cwd: root, encoding: 'utf8', timeout: 15000, windowsHide: true });
 }
 
-test('manifest has the eight distinct scenario families and executable follow-up boundaries', () => {
+test('manifest retains the eight original families and the separately verified Python quality scenario', () => {
   assert.equal(manifest.schemaVersion, 1);
-  assert.deepEqual(manifest.scenarios.map(item => item.id).sort(), Object.keys(repairs).sort());
-  assert.equal(new Set(manifest.scenarios.map(item => item.family)).size, 8);
-  for (const scenario of manifest.scenarios) {
+  const original=manifest.scenarios.filter(item=>item.id!=='quality-importer');
+  assert.deepEqual(original.map(item => item.id).sort(), Object.keys(repairs).sort());
+  assert.equal(new Set(manifest.scenarios.map(item => item.family)).size, 9);
+  assert.equal(manifest.scenarios.find(item=>item.id==='quality-importer').criteria.length,8);
+  for (const scenario of original) {
     assert.equal(scenario.criteria.length, 3);
     assert.equal(new Set(scenario.criteria.map(item => item.id)).size, 3);
     if (scenario.scriptedFollowup) {
@@ -169,7 +171,7 @@ test('manifest has the eight distinct scenario families and executable follow-up
   }
 });
 
-for (const scenario of manifest.scenarios) {
+for (const scenario of manifest.scenarios.filter(item=>item.id!=='quality-importer')) {
   test(`${scenario.id}: initial public smoke passes but held-out behavior rejects the defect`, async t => {
     const root = temporaryFixture(t, scenario), before = fingerprint(root);
     const publicRun = smoke(root);
