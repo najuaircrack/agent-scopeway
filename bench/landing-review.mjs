@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {assert,digest,ensure,id,packageRoot,parseFlags,safePath,snapshot,writeAtomic} from '../src/lib.mjs';
+import {assert,digest,ensure,id,packageRoot,parseFlags,readJson,safePath,snapshot,writeAtomic} from '../src/lib.mjs';
 import {execute} from '../src/commands.mjs';
 import {applyInstall} from '../src/install.mjs';
 import {modelRun,prepareWorkspace} from '../src/bench.mjs';
@@ -39,21 +39,38 @@ export async function runLandingReview(root,options={},dependencies={}) {
   if(!options.live)return {kind:'landing-review-plan',sessions:2,serial:true,model:options.model??null,effort:options.effort??'medium',brief:'bench/fixtures/landing-page/brief.json',prompt:landingPrompt,preparation:'Both independent workspaces and treatment installation finish before either timed session.',review:'Retain first outputs and evaluate rendered behavior separately. No preference-derived win is assumed.'};
   assert(typeof options.model==='string' && options.model,'An explicit model is required');
   const runId=id(options.id??`landing-${Date.now()}`),relative=`.work/scopeway/benchmarks/${runId}`;
-  assert(!fs.existsSync(safePath(root,relative)),'Landing review ID already exists');
   const fixture=safePath(packageRoot(),'bench/fixtures/landing-page',{allowMissing:false});
   const run=dependencies.modelRun??modelRun;
-  const report={schemaVersion:1,id:runId,kind:'paired-landing-review',status:'preparing',model:options.model,effort:options.effort??'medium',timeoutMs:600000,promptSha256:digest(landingPrompt),fixtureIdentity:snapshot(fixture,fixtureFiles),preparations:{},runs:[],limits:['Fresh independent workspaces and matched inputs; global client configuration remains a confound.','A single pair is exploratory. Static preconditions and visual preference do not establish general superiority.']};
-  ensure(safePath(root,relative));
-  for(const arm of ['baseline','treatment']) {
-    const workspace=safePath(root,`${relative}/${arm}`),startCommit=await prepareWorkspace(fixture,workspace);
-    let installation=null;
-    if(arm==='treatment')installation=await applyInstall(workspace);
-    report.preparations[arm]={workspace:`${relative}/${arm}`,startCommit,installed:Boolean(installation),completedAt:new Date().toISOString()};
+  let report;
+  if(options.resume) {
+    report=readJson(root,`${relative}/manifest.json`,16777216);
+    assert(report.schemaVersion===1 && report.kind==='paired-landing-review' && report.id===runId,'Invalid landing review manifest');
+    assert(report.status==='stopped-failed-run' && report.runs.length===1 && report.runs[0].arm==='baseline','Only a stopped pair with an unattempted treatment can resume');
+    assert(!report.runs[0].processTreeTermination?.required || report.runs[0].processTreeTermination.confirmed===true,'Previous process termination is unconfirmed');
+    assert(report.model===options.model && report.effort===(options.effort??'medium'),'Resume must preserve the recorded model and effort');
+    assert(report.timeoutMs===600000 && report.promptSha256===digest(landingPrompt),'Resume prompt or deadline differs');
+    assert(JSON.stringify(report.fixtureIdentity)===JSON.stringify(snapshot(fixture,fixtureFiles)),'Original shared fixture changed');
+    for(const arm of ['baseline','treatment'])assert(report.preparations[arm]?.workspace===`${relative}/${arm}`,'Resume workspace differs');
+    const treatment=safePath(root,report.preparations.treatment.workspace,{allowMissing:false});
+    for(const file of fixtureFiles)assert(fs.readFileSync(safePath(treatment,file)).equals(fs.readFileSync(safePath(fixture,file))),'Unattempted treatment fixture changed');
+    assert(!fs.existsSync(safePath(treatment,'site/index.html')),'Unattempted treatment already has a generated page');
+    report.resumedAt=new Date().toISOString();report.status='running';
+  } else {
+    assert(!fs.existsSync(safePath(root,relative)),'Landing review ID already exists');
+    report={schemaVersion:1,id:runId,kind:'paired-landing-review',status:'preparing',model:options.model,effort:options.effort??'medium',timeoutMs:600000,promptSha256:digest(landingPrompt),fixtureIdentity:snapshot(fixture,fixtureFiles),preparations:{},runs:[],limits:['Fresh independent workspaces and matched inputs; global client configuration remains a confound.','A single pair is exploratory. Static preconditions and visual preference do not establish general superiority.']};
+    ensure(safePath(root,relative));
+    for(const arm of ['baseline','treatment']) {
+      const workspace=safePath(root,`${relative}/${arm}`),startCommit=await prepareWorkspace(fixture,workspace);
+      let installation=null;
+      if(arm==='treatment')installation=await applyInstall(workspace);
+      report.preparations[arm]={workspace:`${relative}/${arm}`,startCommit,installed:Boolean(installation),completedAt:new Date().toISOString()};
+    }
+    for(const file of fixtureFiles)assert(fs.readFileSync(safePath(root,`${relative}/baseline/${file}`)).equals(fs.readFileSync(safePath(root,`${relative}/treatment/${file}`))),'Prepared common fixture differs');
+    report.preparedAt=new Date().toISOString();report.status='running';
   }
-  for(const file of fixtureFiles)assert(fs.readFileSync(safePath(root,`${relative}/baseline/${file}`)).equals(fs.readFileSync(safePath(root,`${relative}/treatment/${file}`))),'Prepared common fixture differs');
-  report.preparedAt=new Date().toISOString();report.status='running';
   writeAtomic(root,`${relative}/manifest.json`,report);
   for(const arm of ['baseline','treatment']) {
+    if(report.runs.some(record=>record.arm===arm))continue;
     const workspace=safePath(root,report.preparations[arm].workspace),startedAt=new Date().toISOString();
     const result=await run(workspace,landingPrompt,{model:report.model,effort:report.effort,timeoutMs:report.timeoutMs});
     const unsafe=result.processTreeTermination?.required && result.processTreeTermination.confirmed!==true;
@@ -63,9 +80,9 @@ export async function runLandingReview(root,options={},dependencies={}) {
     report.runs.push(record);
     report.status=unsafe?'stopped-unconfirmed-process':result.execution.status==='completed'?'running':'stopped-failed-run';
     writeAtomic(root,`${relative}/${arm}.json`,record);writeAtomic(root,`${relative}/manifest.json`,report);
-    if(report.status!=='running')return report;
+    if(unsafe || report.status!=='running' && report.runs.length<2)return report;
   }
-  report.status='completed';writeAtomic(root,`${relative}/manifest.json`,report);
+  report.status=report.runs.every(record=>record.execution.status==='completed')?'completed':'completed-with-failed-runs';writeAtomic(root,`${relative}/manifest.json`,report);
   return report;
 }
 
