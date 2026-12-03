@@ -2,3 +2,5 @@ Agent Scopeway is original software. Optional research-derived guidance records
 its public sources and licenses in the applicable rules pack. Source text from
 private repositories, private sessions, credentials, customer data and
 operational records is not distributed by this project.
+
+NVIDIA SkillSpector: skills/skill-inspector/SKILL.md is adapted from commit d695bf06922eabf07ba2c4bc0c91d4af932c512a. Copyright 2026 NVIDIA CORPORATION & AFFILIATES, Apache-2.0. Retained license, notices and modification record: skills/skill-inspector/LICENSE.txt and skills/skill-inspector/NOTICE.txt. The external scanner engine is not bundled.

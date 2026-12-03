@@ -14,4 +14,6 @@ test('configuration preserves independent first-party packages and rejects unsaf
   assert.equal(defaults.source.protectedPaths.includes('packages/'), false);
   assert.throws(() => validateConfig({ ...config, commands: { test: { executable: 'node', args: [], cwd: '../outside' } } }), /cwd/);
   assert.throws(() => validateConfig({ ...config, schemaVersion: 2 }), /Unsupported/);
+  assert.equal(config.adapters.codex.skillDiscovery,'index');
+  assert.throws(() => validateConfig({ ...config, adapters:{codex:{enabled:true,skillDiscovery:'everything'}} }), /discovery mode/);
 });

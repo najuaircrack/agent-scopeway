@@ -127,15 +127,15 @@ async function ruleSuggestions(root, tags, limit, inline = false, phase = 'imple
   return { rules, priority, count: selected.count ?? selected.rules.length, available: true };
 }
 
-async function skillSuggestions(root, tags, limit) {
+async function skillSuggestions(root, tags, limit, query) {
   if (!fs.existsSync(new URL('./skills.mjs', import.meta.url))) return { skills: [], count: 0, warning: 'Skill metadata integration is unavailable; no content availability is inferred.' };
   try {
     const { skillSuggestions: suggest } = await import('./skills.mjs');
-    const selected = suggest(root, tags);
+    const selected = suggest(root, tags, { query });
     return { skills: selected.slice(0, limit).map(entry => {
       const relative = slash(path.relative(path.resolve(root), entry.path));
       const local = relative !== '..' && !relative.startsWith('../') && !path.isAbsolute(relative);
-      return { id: entry.id, description: entry.description, matchedTags: entry.matchedTags, reference: local ? relative : entry.path, location: local ? 'repository' : 'toolkit', content: 'unverified metadata', discovery: 'Canonical skill metadata suggestion; native host registration and content integrity require their separate checks.' };
+      return { id: entry.id, description: entry.description, matchedTags: entry.matchedTags, ...(entry.matchedPhrases.length ? { matchedPhrases: entry.matchedPhrases } : {}), reference: local ? relative : entry.path, location: local ? 'repository' : 'toolkit', content: 'unverified metadata', discovery: 'Canonical skill metadata suggestion; native host registration and content integrity require their separate checks.' };
     }), count: selected.length };
   } catch { return { skills: [], count: 0, warning: 'Selected skill catalog metadata is invalid or unavailable; run skills verify before using it.' }; }
 }
@@ -176,7 +176,7 @@ export async function route(root, options = {}) {
   const owners = ownersFor(state.tasks, claims);
   const tags = applicableTags(selected, file, options.query, phase);
   const rules = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, options.query);
-  const skills = await skillSuggestions(root, tags, 4);
+  const skills = await skillSuggestions(root, tags, 4, options.query);
   const selectedSources = file ? [file] : selected.map(module => module.path === '.' ? '__route_source__' : module.path + '/__route_source__');
   const warnings = [...discovered.warnings];
   if (skills.warning) warnings.push(skills.warning);

@@ -8,12 +8,12 @@ export const defaults = {
   context: { maxBytes: 10000, maxFiles: 20, includeExtensions: ['js','jsx','mjs','cjs','ts','tsx','mts','cts','py','go','rs','java','cpp','c','h','hpp','php','rb','swift','kt','html','css','scss','vue','svelte','cs','md','toml','yaml','yml'] },
   source: { protectedPaths: ['secrets/', 'sessions/'], generatedPaths: ['dist/', 'build/', 'coverage/'], roots: [], firstPartyManifests: ['package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'composer.json', 'pom.xml', 'Makefile'] },
   resources: { maxHeavyJobs: 1, maxOutputBytes: 262144, maxTaskBytes: 8388608 },
-  skills: { selected: ['repository-setup', 'task-planning', 'systematic-debugging', 'verification', 'resume-handoff', 'change-review', 'design-preferences', 'workflow-improvement', 'skill-maintenance'] },
+  skills: { selected: ['repository-setup', 'task-planning', 'systematic-debugging', 'verification', 'resume-handoff', 'change-review', 'design-preferences', 'workflow-improvement', 'skill-maintenance', 'web-accessibility', 'backend-contracts', 'native-boundaries', 'parallel-coordination', 'feature-delivery', 'test-design', 'safe-refactoring', 'performance-profiling', 'dependency-maintenance', 'ci-troubleshooting', 'documentation-maintenance', 'data-workflows', 'database-migrations', 'security-review', 'skill-inspector'] },
   rules: { selected: ['engineering','workflow','security','design'] },
   modules: [],
   commands: {},
   graph: { engine: null, file: null },
-  adapters: { codex: { enabled: true, profile: null }, claude: { enabled: false }, cursor: { enabled: false }, copilot: { enabled: false } },
+  adapters: { codex: { enabled: true, profile: null, skillDiscovery: 'index' }, claude: { enabled: false }, cursor: { enabled: false }, copilot: { enabled: false } },
   policies: { comments: 'code-first', commit: 'inherit-project', telemetry: 'local-only', parallel: 'explicit-only' }
 };
 
@@ -28,6 +28,7 @@ export function validateConfig(value) {
   assert(Number.isInteger(value.resources.maxTaskBytes) && value.resources.maxTaskBytes >= 1024 && value.resources.maxTaskBytes <= 16777216, 'Invalid task record limit');
   for (const field of ['protectedPaths','generatedPaths','roots']) assert(Array.isArray(value.source[field]) && value.source[field].every(item => typeof item === 'string' && item && !item.includes('..') && !path.isAbsolute(item) && !item.includes(':')), `Invalid source ${field}`);
   assert(Array.isArray(value.skills.selected) && value.skills.selected.every(item => /^[a-z][a-z0-9-]+$/.test(item)), 'Invalid selected skills');
+  if (value.adapters?.codex?.skillDiscovery !== undefined) assert(['index','individual'].includes(value.adapters.codex.skillDiscovery), 'Invalid Codex skill discovery mode');
   assert(Array.isArray(value.modules) && value.modules.length <= 500 && value.commands && typeof value.commands === 'object' && !Array.isArray(value.commands), 'Invalid modules or commands');
   for (const [name, command] of Object.entries(value.commands)) {
     assert(/^[a-z0-9][a-z0-9:._-]{0,100}$/.test(name), 'Invalid command id');

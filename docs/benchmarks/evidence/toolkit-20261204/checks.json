@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "kind": "toolkit-foundation-verification",
+  "tests": {
+    "commandId": "toolkit-tests",
+    "receipt": ".work/scopeway/runs/run-1796334783281-ef48147f/receipt.json",
+    "exitCode": 0,
+    "total": 178,
+    "passed": 177,
+    "failed": 0,
+    "skipped": 1,
+    "elapsedMs": 66522,
+    "inputChanged": false,
+    "receiptSha256": "f24885ced524ee6a75235e3e68da81dfa0760d25bfbf6fafe4f3d4a8da434acf"
+  },
+  "metadata": {
+    "commandId": "toolkit-metadata",
+    "receipt": ".work/scopeway/runs/run-1796335010582-053b7357/receipt.json",
+    "exitCode": 0,
+    "passed": true,
+    "inputChanged": false
+  },
+  "package": {
+    "dryRun": true,
+    "fileCount": 292,
+    "size": 3050165,
+    "unpackedSize": 4418741,
+    "bundledSkills": 24,
+    "retainedInspectorLicense": true,
+    "privateStateExcluded": true,
+    "published": false
+  },
+  "priorFullSuite": {
+    "receipt": ".work/scopeway/runs/run-1796334490844-f8835b87/receipt.json",
+    "passed": 177,
+    "failed": 0,
+    "skipped": 1,
+    "proofBindingAccepted": false,
+    "reason": "The local development source policy initially omitted the explicitly bound .txt notice files; a current configuration and receipt replace that incomplete binding."
+  },
+  "liveAgentComparison": {
+    "performed": false,
+    "advantageEstablished": false
+  },
+  "limitations": [
+    "One filesystem symlink case is skipped for unavailable host capability.",
+    "Installed fixture and routing tests validate mechanisms, not live host skill invocation, external scanner execution or agent performance."
+  ]
+}

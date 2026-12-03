@@ -66,6 +66,7 @@ function fixture(t) {
     { id: 'optional-tool', path: 'optional-tool/SKILL.md', description: 'Optional boundary.', tags: ['optional'], sha256: digest(optional), license: 'MIT', origin: 'original' }
   ] });
   const config = createConfig(root);
+  config.adapters.codex.skillDiscovery = 'individual';
   config.skills.selected = ['verification'];
   config.rules.selected = ['security'];
   return { base, root, sourceRoot, config, options: { sourceRoot, config } };
@@ -116,6 +117,19 @@ test('dry-run is read-only and installation pins selected content without changi
   assert.deepEqual(planInstall(root, { sourceRoot }).changes, []);
   assert.equal(applyInstall(root, { sourceRoot }).changed, false);
   assert.deepEqual(snapshot(root), installed);
+});
+
+test('minimal runtime distinguishes unbundled checkout references from genuinely broken links', t => {
+  const {root,sourceRoot,options}=fixture(t);
+  write(sourceRoot,'README.md','[Setup](docs/setup/README.md)\n[Full example](examples/unbundled.md)\n[Broken](docs/missing.md)\n');
+  write(sourceRoot,'examples/unbundled.md','# Full-checkout example\n');
+  applyInstall(root,options);
+  const readme=read(root,'.scopeway/runtime/README.md');
+  assert(readme.includes('[Setup](docs/setup/README.md)'));
+  assert(!readme.includes('[Full example](examples/unbundled.md)'));
+  assert(readme.includes('examples/unbundled.md'));
+  assert(readme.includes('[Broken](docs/missing.md)'));
+  assert.equal(has(root,'.scopeway/runtime/examples/unbundled.md'),false);
 });
 
 test('reviewed plans reject target drift, source drift and tampered plan content before applying', t => {

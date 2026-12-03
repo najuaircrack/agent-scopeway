@@ -5,6 +5,7 @@ import { assert, digest, exists, json, packageRoot, readJson, recoverLock, safeP
 import { createConfig, loadConfig, validateConfig } from './config.mjs';
 import { discover } from './discovery.mjs';
 import { validateRulePack } from './rules.mjs';
+import { toolkitDiscovery, toolkitEntrypoint } from './skills.mjs';
 
 const receiptPath = '.scopeway/install.json';
 const journalPath = '.scopeway/transaction.json';
@@ -16,7 +17,7 @@ const sourceDirectories = ['bin', 'src', 'schemas'];
 const documentationDirectories = ['docs/architecture', 'docs/setup', 'docs/workflows', 'docs/design', 'docs/skills', 'docs/adapters'];
 const sourceFiles = ['package.json', 'LICENSE', 'NOTICE', 'README.md', 'docs/implementation-plan.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'docs/benchmarks/pilot.md', 'docs/benchmarks/methodology.md', 'docs/research/coverage-map.md',
-  'docs/research/engineering-quality.md', 'docs/research/agent-workflow.md', 'docs/research/security-and-delivery.md', 'docs/research/design-and-skills.md', 'docs/research/apple-conformance.md'];
+  'docs/research/engineering-quality.md', 'docs/research/agent-workflow.md', 'docs/research/security-and-delivery.md', 'docs/research/design-and-skills.md', 'docs/research/apple-conformance.md', 'docs/benchmarks/general-purpose.md', 'docs/benchmarks/evidence/general-contract-20261204/results.json'];
 const permittedExtensions = new Set(['.mjs', '.js', '.cjs', '.json', '.md', '.txt', '.py', '.sh', '.ps1', '.yaml', '.yml']);
 const excludedNames = new Set(['.git', '.work', 'node_modules', 'private', 'secrets', 'credentials', 'keys', 'sessions', 'transcripts', 'research', 'archive', 'archives', 'tasks', 'logs', 'fixtures', 'benchmarks']);
 const rootMarkers = { start: '<!-- scopeway:begin -->', end: '<!-- scopeway:end -->' };
@@ -33,7 +34,7 @@ const guidance = `${rootMarkers.start}
 
 Host and current user authority prevail. Preserve this repository's existing scoped rules, decisions, edits and Git policy.
 
-Use \`node tools/scopeway.mjs status\` to find work and \`node tools/scopeway.mjs resume <id>\` to continue it. Before coding, route the affected file or module with \`node tools/scopeway.mjs route --file <path>\` and read the applicable source, callers, rules and selected skills. Use the ordinary diff and affected checks for small work; keep substantial work and every required acceptance criterion in the canonical task record.
+Use \`node tools/scopeway.mjs status\` to find work and \`node tools/scopeway.mjs resume <id>\` to continue it. For a known small local change, inspect the diff, nearest project instructions, affected source, callers and tests directly, then run the ordinary check. Do not add setup, routing or a task record solely for ceremony. For substantial work or uncertain ownership and instructions, use \`node tools/scopeway.mjs route --file <path>\` and load only relevant skills. Keep substantial acceptance in the canonical task record.
 
 Implement behavior in readable working code and meaningful checks. Comments must not replace implementation or narrate obvious statements; preserve required directives, attribution and brief non-obvious reasons. Keep substantial rationale in owning documentation.
 
@@ -48,7 +49,7 @@ const workflowGuide = `# Repository agent workflow
 
 The pinned local runtime lives in \`.scopeway/runtime/\`. Repository configuration is \`.scopeway/config.json\`; host and current user authority remain outside this toolkit. Existing scoped instructions and Git policy remain authoritative.
 
-Use \`node tools/scopeway.mjs status\` and \`node tools/scopeway.mjs resume <id>\` to continue work. Route an affected file with \`node tools/scopeway.mjs route --file <path>\`, inspect the current source and callers, and load only applicable rules and skills. Small work can use the diff and relevant checks. Substantial tasks keep acceptance, current scope, amendments, ownership, evidence and the next action in \`docs/agent/tasks/\`.
+Use \`node tools/scopeway.mjs status\` and \`node tools/scopeway.mjs resume <id>\` to continue work. A known small local change can use the diff, nearest instructions, affected source, callers, tests and the ordinary check directly. Use \`node tools/scopeway.mjs route --file <path>\` for substantial work or uncertain ownership. Its relevant skill references avoid listing the full library; \`skills match --query "current task"\` and \`skills show <id>\` support focused discovery and verified loading when needed. Substantial tasks keep acceptance, current scope, amendments, ownership, evidence and the next action in \`docs/agent/tasks/\`.
 
 Run declared checks with \`node tools/scopeway.mjs run <command-id>\`. Distinguish a successful command from complete acceptance and a local check from live evidence. Keep private data, secrets, transcripts and generated evidence out of public source; ignored output is not automatically disposable.
 
@@ -269,6 +270,24 @@ function sourceRuntime(sourceRoot, config) {
     }) };
     files.set('.scopeway/runtime/skills/catalog.json', json(catalog));
   }
+  for (const [destination, text] of files) if (/^\.scopeway\/runtime\/(?:README\.md|docs\/.*\.md)$/.test(destination)) {
+    const source = destination.slice('.scopeway/runtime/'.length);
+    let omitted = false;
+    const updated = text.replace(/\[([^\]\n]+)\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)/g, (whole, label, target) => {
+      const link = target.replace(/^<|>$/g,'').split('#')[0];
+      if (!link || /^(?:https?:|mailto:|urn:|app:|plugin:)/i.test(link) || link.includes('<')) return whole;
+      let relative;
+      try { relative = path.posix.normalize(path.posix.join(path.posix.dirname(source), decodeURIComponent(link))); }
+      catch { return whole; }
+      if (relative === '..' || relative.startsWith('../') || path.posix.isAbsolute(relative)) return whole;
+      const installed = '.scopeway/runtime/' + relative;
+      if (files.has(installed) || [...files.keys()].some(file => file.startsWith(installed.replace(/\/$/,'') + '/'))) return whole;
+      if (!exists(safePath(sourceRoot,relative))) return whole;
+      omitted = true;
+      return `${label} (full checkout: \`${target.replaceAll('`','\\`')}\`)`;
+    });
+    if (omitted) files.set(destination, updated + '\nSome referenced examples or evidence are available only in the full toolkit checkout; their paths are shown as text in this minimal pinned runtime.\n');
+  }
   return { files, sources, version, catalog };
 }
 
@@ -343,7 +362,12 @@ function prepare(rootValue, kind, options = {}) {
     desired.set('tools/scopeway.mjs', { mode: 'file', content: loader });
     desired.set('docs/agent/README.md', { mode: 'file', content: workflowGuide, onlyIfAbsent: true });
     desired.set('.scopeway/config.json', { mode: 'config', content: !currentConfig || currentConfig.hash === null ? json(config) : textOf(currentConfig, '.scopeway/config.json') });
-    if (config.adapters?.codex?.enabled && options.native !== false) for (const skill of runtime.catalog.skills) desired.set(`.agents/skills/scopeway-${skill.id}/SKILL.md`, { mode: 'file', content: nativeEntrypoint(skill) });
+    if (config.adapters?.codex?.enabled && options.native !== false) {
+      if (config.adapters.codex.skillDiscovery === 'index') {
+        assert(!runtime.catalog.skills.some(skill => skill.id === 'toolkit'), 'The toolkit skill id is reserved for compact native discovery');
+        desired.set(toolkitDiscovery.path, { mode: 'file', content: toolkitEntrypoint() });
+      } else for (const skill of runtime.catalog.skills) desired.set(`.agents/skills/scopeway-${skill.id}/SKILL.md`, { mode: 'file', content: nativeEntrypoint(skill) });
+    }
     for (const [name, target] of Object.entries(adapterTargets)) if (config.adapters?.[name]?.enabled === true) {
       const body = adapterGuidance(target.path);
       const content = name === 'cursor' ? `---\ndescription: Repository workflow, source routing and verification with Agent Scopeway\nalwaysApply: true\n---\n\n${body}\n` : body;
