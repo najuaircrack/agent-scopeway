@@ -1,6 +1,6 @@
 # General-purpose Scopeway evaluation
 
-Protocol frozen: 4 December 2026. Status: the two-session cross-module comparison is pending; no result is claimed below.
+Protocol frozen: 4 December 2026, before execution, in commit `3821ef6`. Status: both model attempts were refused before coding by a provider usage limit. The comparison remains unfinished.
 
 ## Product question
 
@@ -42,4 +42,10 @@ Use results to remove overhead or improve a demonstrated failure in the general 
 
 ## Results
 
-Pending execution. No new advantage is claimed.
+The runner prepared both folders, installed Scopeway only in treatment and made the two authorized attempts. Both sessions returned a provider usage-limit error before producing a tool command, implementation or final answer. Source and tests remain identical to the frozen fixture in both arms; both patches are empty. No retry, provider switch, account change or extra session was attempted.
+
+The runner's `completed` field means it finished orchestrating the attempts. Each individual execution is failed. The independent evaluator rejects all three criteria on both unchanged starting implementations, while the ordinary smoke test still passes once in each folder. These are observations about the original defect and inadequate smoke coverage, not comparisons of agent-produced work. They must not be counted as a model-quality tie, two coding failures or an efficiency result.
+
+Provider token usage is unknown. Request-refusal latency does not measure coding speed. Treatment installation took 1,708 ms outside task timing; this is setup metadata only. The [sanitized retained evidence](evidence/general-contract-20261204/results.json) records the frozen identities, unchanged-file review, execution failures and acceptance results without account messages, thread identifiers or personal paths. Raw attempts remain in local scratch.
+
+The scope correction and protocol are delivered. Required live-comparison acceptance remains unfinished in task `general-purpose-review-20261204`. When model execution is available, resume that task, review the unchanged protocol and use a new run ID for any separately authorized attempt. Preserve these refused attempts and do not overwrite the original run. No general-purpose advantage is established.
