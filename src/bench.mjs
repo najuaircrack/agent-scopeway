@@ -34,7 +34,7 @@ function copiedFiles(root,relative='') {
 async function git(root,args) {
   const result=await execute('git',args,{cwd:root,timeoutMs:10000,maxOutputBytes:262144});
   assert(result.exitCode===0,`Git benchmark preparation failed: ${result.errorOutput}`);
-  return result.output.trim();
+  return args[0] === 'diff' ? result.output : result.output.trim();
 }
 
 export async function prepareWorkspace(source,target) {

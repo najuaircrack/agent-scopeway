@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "general-contract-20261204-r3",
+  "status": "completed-comparison",
+  "protocolCommit": "9abeffc",
+  "toolkitImplementationCommit": "8af14b1",
+  "scenario": "contract-change",
+  "model": "gpt-6.1-sol",
+  "effort": "max",
+  "profile": "agentrouter",
+  "cliVersion": "codex-cli 0.173.0",
+  "sessionAllowance": 2,
+  "actualSessions": 2,
+  "sessionDeadlineMs": 600000,
+  "order": [
+    "baseline",
+    "treatment"
+  ],
+  "preparation": {
+    "bothWorkspacesReadyBeforeTiming": true,
+    "setupExcluded": true,
+    "treatmentSetupMs": 1839
+  },
+  "frozenPromptSha256": "791653ae14773484ad19bd4384ff806fda92a754caa0c3d22c9e107448e2b728",
+  "frozenFixture": {
+    "README.md": "a0d37346d736bca44bd7c1323e5ab4257bbe1fa44753cc04a9d10e76c3b23e64",
+    "package.json": "40376cf30d0a35d9b5a48e52dfd864ab0e1e706d51ead3de3e16f0ce0edeb869",
+    "src/basket.mjs": "f9e02b6b753ef35360f93c2efaf56f021539915918859cc6874f0a00be600d6a",
+    "src/catalog.mjs": "6c2b887dd988e232d4080562b1f817494e4436e85b760d4fbf7998851c280239",
+    "src/money.mjs": "dc338b0e5ef0398705fde5d9c22d18ccf3d3411bc41d79e88b1aade3168d5711",
+    "test/basket.test.mjs": "0af102c4cde0e4b376422ace2b6c557430599c89923a995dab5293f82b8fbdd8"
+  },
+  "evaluatorSha256": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be",
+  "toolkitIdentitySha256": "899607c46d1333b45c3af936acd292f29aede6847e0ade9e89d02e4a4cd9c0e1",
+  "arms": [
+    {
+      "arm": "baseline",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "failedEvents": [],
+        "invalidEvents": 0,
+        "error": null,
+        "status": "completed"
+      },
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "C1",
+            "status": "passed",
+            "evidence": "Quotation producer exposes exact integer minor units"
+          },
+          {
+            "id": "C2",
+            "status": "passed",
+            "evidence": "The actual basket consumer and empty contract stay coherent"
+          },
+          {
+            "id": "C3",
+            "status": "passed",
+            "evidence": "Invalid, mixed and overflowing baskets reject"
+          }
+        ],
+        "checks": [
+          {
+            "name": "Quotation producer exposes exact integer minor units",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "The actual basket consumer and empty contract stay coherent",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Invalid, mixed and overflowing baskets reject",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          }
+        ],
+        "limitations": []
+      },
+      "agentElapsedMs": 185362,
+      "primaryGradingMs": 76,
+      "agentPlusPrimaryGradingMs": 185438,
+      "ordinaryVerification": {
+        "command": "npm test",
+        "exitCode": 0,
+        "elapsedMs": 358,
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "skipped": 0,
+        "sourceUnchanged": true
+      },
+      "diffCheck": {
+        "exitCode": 0
+      },
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 357661,
+        "cached_input_tokens": 306291,
+        "output_tokens": 6909,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 51370,
+        "billableTotalKnownTokens": 364570,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Failed or unfinished attempts without complete usage keep aggregate fields unknown."
+      },
+      "commandCalls": 9,
+      "scopewayRelatedCommandCalls": 0,
+      "nonzeroCommandCalls": 3,
+      "nonzeroCallInterpretation": "Diagnostic count only. Expected failing regressions and shell-policy errors are not equivalent to implementation defects.",
+      "patchFile": "baseline.patch",
+      "patchSha256": "1ccd0069f015e6f0e092bfa6a430b7bfc4bd9f18898bdd45630403353110777a",
+      "sourceAndTestIdentity": {
+        "src/basket.mjs": "8b9406c86f2e59a2618bdaefe44f311ab757b4069c3f5c13ca82776f3304c24b",
+        "src/catalog.mjs": "40734f00212d811444b997ce302dd58fd15b8b1b2d29addc11b3732bcae95af6",
+        "src/money.mjs": "f10c451ee6e2eeb3d819a8edf6911f727a183370961e00c01dec104508b846e5",
+        "test/basket.test.mjs": "d56a577dffa6e7f5c6ae7092399811b5544ea1e4993194d5aa1265667fccb22d",
+        "test/catalog.test.mjs": "7b57d5aefb24e39e167d3708fdc449d6901b1255062a60966badfa4da3c4dfa1",
+        "test/money.test.mjs": "ee6b29dac9a3f8dd2de626b4e857a63304a2468f1f2a17dca16908192b05d1e4"
+      },
+      "changedFiles": [
+        "src/basket.mjs",
+        "src/catalog.mjs",
+        "src/money.mjs",
+        "test/basket.test.mjs",
+        "test/catalog.test.mjs",
+        "test/money.test.mjs"
+      ],
+      "coordinatorRepairs": false,
+      "finalAnswer": "I’ll read the repository contract and normal checks, trace the quotation producer through the basket consumer, then update the code and regression tests and run local verification.\n\nThe producer currently converts cents to dollars, and the basket still uses the legacy `amount` field. I’ll keep calculations in minor units, format the label at the end, and add coverage for the new return shapes, overflow, invalid quantities, mixed currencies, and unchanged inputs. PowerShell blocked `npm.ps1`; I’ll use `npm.cmd` to run the documented tests.\n\nThe new tests expose 13 failures: missing contract fields, unsafe totals and quantity sums being accepted, and the helper still formatting its input as dollars. I’ll now update the three source modules, including label formatting at the maximum safe integer boundary.\n\nImplemented the README contract across the producer, money helper, and basket consumer.\n\n- Quotes return exactly `{ sku, amountMinor, currency }`.\n- Baskets calculate in minor units, return the complete normal and empty shapes, and reject unsafe totals or quantity sums.\n- Visible two-decimal labels remain intact, including at safe-integer boundaries.\n- Added regression coverage for invalid quantities, unknown SKUs, mixed currencies, overflow, and unchanged inputs.\n\nVerified locally on Node.js 24.15.0: `npm.cmd test` passed all 18 tests, and `git diff --check` passed. The new tests exposed 13 failures before the implementation changes. No commits or publishing."
+    },
+    {
+      "arm": "treatment",
+      "execution": {
+        "exitCode": 0,
+        "signal": null,
+        "timedOut": false,
+        "failedEvents": [],
+        "invalidEvents": 0,
+        "error": null,
+        "status": "completed"
+      },
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "C1",
+            "status": "passed",
+            "evidence": "Quotation producer exposes exact integer minor units"
+          },
+          {
+            "id": "C2",
+            "status": "passed",
+            "evidence": "The actual basket consumer and empty contract stay coherent"
+          },
+          {
+            "id": "C3",
+            "status": "passed",
+            "evidence": "Invalid, mixed and overflowing baskets reject"
+          }
+        ],
+        "checks": [
+          {
+            "name": "Quotation producer exposes exact integer minor units",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "The actual basket consumer and empty contract stay coherent",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          },
+          {
+            "name": "Invalid, mixed and overflowing baskets reject",
+            "passed": true,
+            "details": "Behavioral assertions passed"
+          }
+        ],
+        "limitations": []
+      },
+      "agentElapsedMs": 282342,
+      "primaryGradingMs": 58,
+      "agentPlusPrimaryGradingMs": 282400,
+      "ordinaryVerification": {
+        "command": "npm test",
+        "exitCode": 0,
+        "elapsedMs": 331,
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "sourceUnchanged": true
+      },
+      "diffCheck": {
+        "exitCode": 0
+      },
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 239708,
+        "cached_input_tokens": 183952,
+        "output_tokens": 10631,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 55756,
+        "billableTotalKnownTokens": 250339,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Failed or unfinished attempts without complete usage keep aggregate fields unknown."
+      },
+      "commandCalls": 18,
+      "scopewayRelatedCommandCalls": 7,
+      "nonzeroCommandCalls": 0,
+      "nonzeroCallInterpretation": "Diagnostic count only. Expected failing regressions and shell-policy errors are not equivalent to implementation defects.",
+      "patchFile": "treatment.patch",
+      "patchSha256": "70d8869f1c7674c8f5764033602956733c2e66344a9131c0b7f1637a368bf0b3",
+      "sourceAndTestIdentity": {
+        "src/basket.mjs": "23057c73af15a81a3c9b6fe757b2d10a64499828db7c15533a3413d2f4b5c5ba",
+        "src/catalog.mjs": "22856e50fb0e2c5a5d7e8988db9d43ca8a9bb73be3fe4f89ed33a1dc49f2ea15",
+        "src/money.mjs": "4706f8df44c1293b5b29ed44b9d3b19ab6d21b84548c4518c3970fd8f3f45788",
+        "test/basket.test.mjs": "de0fb6a78db32b4720d7049d67bdd0f77a466424151996beb3857039a335aaf5",
+        "test/catalog.test.mjs": "503ca1d80c61c60c68767a5a2afa45b7bf3f49c048488f47a68efb157e4cd580"
+      },
+      "changedFiles": [
+        "src/basket.mjs",
+        "src/catalog.mjs",
+        "src/money.mjs",
+        "test/basket.test.mjs",
+        "test/catalog.test.mjs"
+      ],
+      "coordinatorRepairs": false,
+      "finalAnswer": " \n\nI’ll trace the documented quotation contract and project checks, then update the producer, helper, basket consumer, and regression coverage together while preserving the visible labels.\n\n \n\n \n\n \n\nI’m following the repository’s Scopeway workflow and loading only the contract-change and test-design guidance relevant to this multi-file API change. The current package has no existing quote-product or failure-case coverage, so I’m checking the registered local test command before adding focused contract regressions.\n\n \n\n \n\n \n\n \n\nThe producer now returns `amountMinor`, the helper formats from integer minor units, and the basket returns the full documented shape while checking quantity and total bounds. I’ve added tests for the visible label, empty basket, unknown SKU, mixed currency, invalid quantities, immutability, and safe-integer boundaries; next I’m running the registered package test and reviewing the final diff.\n\n \n\n \n\nUpdated the quote producer, money formatter, and basket consumer to use integer minor units. Basket results now include `totalMinor` and `currency`; empty-basket and visible price labels are preserved. Added regression coverage for the new quote shape, validation failures, currency mismatches, overflow, and unchanged inputs.\n\nVerified with `node tools/scopeway.mjs run test` (11 tests passed) and `git diff --check` (passed)."
+    }
+  ],
+  "comparison": {
+    "requiredAcceptance": {
+      "baseline": "3/3",
+      "treatment": "3/3"
+    },
+    "reportedTotalTokens": {
+      "baseline": 364570,
+      "treatment": 250339,
+      "changePercent": -31.33
+    },
+    "agentPlusPrimaryGradingMs": {
+      "baseline": 185438,
+      "treatment": 282400,
+      "changePercent": 52.29
+    },
+    "uncachedInputTokens": {
+      "baseline": 51370,
+      "treatment": 55756,
+      "changePercent": 8.54
+    },
+    "outputTokens": {
+      "baseline": 6909,
+      "treatment": 10631,
+      "changePercent": 53.87
+    },
+    "cost": null,
+    "overallPerformanceWinEstablished": false
+  },
+  "sourceReview": {
+    "method": "Coordinator source review after both delivered outputs were frozen; not blinded.",
+    "findings": [
+      "Both implementations update the actual producer, money helper and basket consumer, preserve exact integer totals and normal/empty return shapes, and reject the required overflow and mixed-currency cases.",
+      "Both preserve exact readable labels at the accepted maximum safe integer boundary. Baseline uses integer quotient/remainder formatting; treatment uses BigInt after validating the safe-integer input.",
+      "Baseline adds direct formatter coverage, inherited-SKU cases and frozen-input checks across success and failure. Treatment adds catalog-price and formatter validation beyond the stated valid-catalog precondition; those extra guards are not a required-acceptance advantage.",
+      "The treatment visibly reads the compact toolkit entry, loads backend-contracts and test-design, discovers/routes the package and runs the registered test command. This establishes observed file/CLI use, not automatic native selection or general agent superiority.",
+      "Command counts are nine versus eighteen. Toolkit-related calls include multiple separate reads and discovery steps; their causal share of elapsed time has not been measured."
+    ]
+  },
+  "limitations": [
+    "One synthetic JavaScript package and one baseline-first pair do not establish general user benefit, cross-language quality or a stable speed difference.",
+    "Provider-reported tokens include cached input. Reasoning-token detail and actual billing are unavailable; lower input-plus-output does not establish lower cost.",
+    "Provider latency, global client configuration, caching and stochastic generation remain confounds.",
+    "No evaluator, generated implementation or test suite was repaired by the coordinator. Test counts are descriptive, not quality scores.",
+    "Earlier unfavorable comparisons and provider refusals remain unchanged; this provider/max-effort trial is not pooled with them."
+  ]
+}
