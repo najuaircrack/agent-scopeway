@@ -20,7 +20,7 @@ The [Apple primary-source review](../research/apple-conformance.md) maps layout,
 
 Run the [reading-room demonstration](../../examples/instruction-conformance/README.md), then open its local preview. It displays a measured SVG occupied share and exact counts from a small explicitly labeled dataset. It cannot reserve seats.
 
-The real browser checks cover six theme/viewport combinations, four data states, source-boundary validation, keyboard opening and return focus, rounded fallback and runtime behavior. Current observations are in the [browser report](evidence/conformance-20261204/report.json). The [task demonstration](evidence/conformance-20261204/proof-demonstration.json) shows that a passing paragraph was first refused and a current execution receipt was later accepted.
+The sixteen current browser checks cover the actual documented default entry point, six theme/viewport combinations, four data states, source-boundary validation, keyboard opening and return focus, rounded fallback and runtime behavior. Current observations are in the [browser report](evidence/conformance-20261204/report.json). The [task demonstration](evidence/conformance-20261204/proof-demonstration.json) shows that a passing paragraph was first refused and a current execution receipt was later accepted.
 
 | Deliberate temporary fault | Required result |
 | --- | --- |
@@ -33,6 +33,8 @@ The real browser checks cover six theme/viewport combinations, four data states,
 All five controls were detected while correct states passed. Faults exist only in a temporary browser DOM; the source working tree is not altered. Unknown occupancy, real zero occupancy and zero capacity are separate positive cases. Exact-count text and accessible chart descriptions are compared with the selected source record.
 
 An early fallback assertion expected the literal computed value `round`; Chromium serialized its default as `superellipse(1)`. The [diagnostic](evidence/conformance-20261204/initial-fallback-diagnostic.json) is retained. The corrected check compares against the browser's actual default shape after removing enhancement rules. It does not remove the radius checks or accept a remaining continuous enhancement as fallback. Visual inspection also replaced a mobile headline that joined words when its line break was hidden with a direct content-led heading. A linked follow-up task reran the changed source's checks; the earlier completed task remains immutable.
+
+The final delivery check also caught the originally chosen port 4190 being rejected as a bad port. The corrected preview is `http://127.0.0.1:4191`. The verifier now uses the real default origin instead of only a temporary test port and reuses an active server only when both project and server-source revision match. Four preview checks accept the correct entry point and reuse while refusing unrelated and stale listeners. The [diagnostic](evidence/conformance-20261204/default-entrypoint-diagnostic.json) and pre-correction report are retained; a linked follow-up supplies current proof.
 
 ## Integrated verification
 

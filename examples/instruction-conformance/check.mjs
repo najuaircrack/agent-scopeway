@@ -23,7 +23,7 @@ assert.equal(capacityState({capacity:0,occupied:0}).fraction,null);
 for(const value of [{capacity:0,occupied:1},{capacity:37,occupied:38},{capacity:37,occupied:-1},{capacity:37,occupied:'23'},{capacity:-1,occupied:0},{capacity:37.5,occupied:23}])assert.throws(()=>capacityState(value));
 record('Data.public-boundary',true,'Fractions, known zero, missing occupancy, unavailable capacity and invalid inputs retain their declared meanings.','All ten named source-boundary cases passed.');
 
-const {server,origin}=await start(0);
+const {server,origin,reused}=await start(undefined,{reuse:true});
 const child=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${scratch}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
 let socket,launchError;child.on('error',error=>{launchError=error;});
 try {
@@ -40,7 +40,7 @@ try {
     if(message.method==='Fetch.requestPaused'){const request=message.params,allowed=request.request.url.startsWith(origin+'/')||request.request.url.startsWith('data:');if(!allowed)external.push(request.request.url);send(allowed?'Fetch.continueRequest':'Fetch.failRequest',{requestId:request.requestId,...(allowed?{}:{errorReason:'BlockedByClient'})}).catch(error=>errors.push(error.message));}
   });
   const evaluate=async(fn,arg=null)=>{const value=await send('Runtime.evaluate',{expression:`(${fn.toString()})(${JSON.stringify(arg)})`,returnByValue:true,awaitPromise:true,userGesture:true});if(value.exceptionDetails)throw new Error(value.exceptionDetails.exception?.description||value.exceptionDetails.text);return value.result.value;};
-  const open=async()=>{await send('Page.navigate',{url:origin+'/site/index.html'});for(let attempt=0;attempt<80;attempt++){if(await evaluate(()=>document.readyState==='complete'&&document.querySelector('#room')?.options.length===4).catch(()=>false)){await delay(80);return;}await delay(50);}throw new Error('Fixture did not finish rendering');};
+  const open=async()=>{const navigation=await send('Page.navigate',{url:origin+'/site/index.html'});if(navigation.errorText)throw new Error('Normal preview entry point failed: '+navigation.errorText);for(let attempt=0;attempt<80;attempt++){if(await evaluate(()=>document.readyState==='complete'&&document.querySelector('#room')?.options.length===4).catch(()=>false)){await delay(80);return;}await delay(50);}throw new Error('Fixture did not finish rendering');};
   const choose=async id=>{await evaluate(id=>{const select=document.querySelector('#room');select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));},id);};
   const enter=async()=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});await delay(50);};
   const inspect=({room,profile,unit,enhanced=true})=>{
@@ -63,6 +63,7 @@ try {
     const result=await evaluate(inspect,{room:data.rooms[0],profile,unit:data.unit});record(`Geometry.Journey.${theme}.${viewport.width}`,result.passed,{...profile.radii,inner:profile.inset.inner,viewport},result);
     const screenshot=`${theme}-${viewport.width}.png`,image=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(output,screenshot),Buffer.from(image.data,'base64'));report.screenshots.push(screenshot);
   }
+  record('Journey.normal-entrypoint',true,'The documented default preview origin opens in the real browser.',{origin,reusedRecognizedPreview:reused});
   for(const room of data.rooms){await choose(room.id);const result=await evaluate(inspect,{room,profile,unit:data.unit});record('Data.'+room.id,result.passed,result.expected,result.observed);}
   await open();await evaluate(()=>document.querySelector('#details-toggle').focus());await enter();let control=await evaluate(()=>({expanded:document.querySelector('#details-toggle').getAttribute('aria-expanded'),hidden:document.querySelector('#room-details').hidden,focus:document.activeElement.id,outline:getComputedStyle(document.activeElement).outlineWidth}));record('Journey.keyboard-open',control.expanded==='true'&&!control.hidden&&control.focus==='details-toggle'&&parseFloat(control.outline)>0,'Native keyboard action opens details, keeps focus and shows a focus ring.',control);await enter();control=await evaluate(()=>({expanded:document.querySelector('#details-toggle').getAttribute('aria-expanded'),hidden:document.querySelector('#room-details').hidden,focus:document.activeElement.id}));record('Journey.keyboard-return',control.expanded==='false'&&control.hidden&&control.focus==='details-toggle','Second activation closes details without losing context.',control);
   const faults=[['omitted-radius',()=>{document.querySelector('.room-card').style.borderRadius='0px';}],['wrong-nested-radius',()=>{document.querySelector('.nested-inside').style.borderRadius='12px';}],['wrong-percentage',()=>{document.querySelector('#used-ring').setAttribute('stroke-dasharray','23 77');}],['wrong-unit',()=>{document.querySelector('.unit-label').textContent='Measured in dollars';}],['unknown-as-zero',()=>{document.querySelector('#fraction').textContent='0%';document.querySelector('#occupied').textContent='0';document.querySelector('#used-ring').style.display='';}]];
@@ -72,7 +73,7 @@ try {
   report.passed=report.checks.every(check=>check.passed)&&report.negativeControls.every(control=>control.detected);fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,browser:report.browser,checks:report.checks.map(({id,passed})=>({id,passed})),negativeControls:report.negativeControls.map(({id,detected})=>({id,detected})),report:'report.json'},null,2));
   await send('Browser.close').catch(()=>{});socket.close();if(!report.passed)process.exitCode=1;
 }finally{
-  if(socket)socket.close();else child.kill();await new Promise(resolve=>server.close(resolve));
+  if(socket)socket.close();else child.kill();if(server)await new Promise(resolve=>server.close(resolve));
   if(child.exitCode===null)await new Promise(resolve=>{const timer=setTimeout(resolve,3000);child.once('exit',()=>{clearTimeout(timer);resolve();});});
   if(child.exitCode!==null&&path.dirname(scratch)===output)fs.rmSync(scratch,{recursive:true,force:true});
 }

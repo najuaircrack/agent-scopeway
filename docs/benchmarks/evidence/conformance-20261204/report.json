@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "instruction-conformance-browser",
-  "observedAt": "2026-12-03T20:45:13.340Z",
+  "observedAt": "2026-12-03T21:08:07.582Z",
   "checks": [
     {
       "id": "Data.public-boundary",
@@ -355,6 +355,15 @@
           "heading": "Find a room with seats.",
           "defaultShape": "superellipse(1)"
         }
+      }
+    },
+    {
+      "id": "Journey.normal-entrypoint",
+      "passed": true,
+      "expected": "The documented default preview origin opens in the real browser.",
+      "observed": {
+        "origin": "http://127.0.0.1:4191",
+        "reusedRecognizedPreview": true
       }
     },
     {

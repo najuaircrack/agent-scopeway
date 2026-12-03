@@ -9,7 +9,7 @@ node examples/instruction-conformance/demonstrate.mjs
 node examples/instruction-conformance/serve.mjs
 ```
 
-Open `http://127.0.0.1:4190`. The first command requires an installed Chromium browser; set `CHROME_PATH` if needed. There are no production dependencies. The project checks wide, short-laptop and phone layouts in light and dark, native keyboard focus and detail controls, role-based continuous corners and a rounded fallback. All displayed values are labeled fixtures.
+Open `http://127.0.0.1:4191`. The first command requires an installed Chromium browser; set `CHROME_PATH` if needed. There are no production dependencies. The project checks the actual documented default origin, wide, short-laptop and phone layouts in light and dark, native keyboard focus and detail controls, role-based continuous corners and a rounded fallback. An already-running preview is reused only if its local fixture identity and server-source revision match this project. All displayed values are labeled fixtures.
 
 The browser compares exact seat counts and the real SVG fraction with `data.json`. It distinguishes 23 of 37 occupied, known zero occupancy, unavailable occupancy and zero capacity. It deliberately introduces five faults into temporary browser state: missing surface radius, wrong inset radius, wrong plotted percentage, wrong unit and unknown-as-zero. Each must be detected, and correct states must pass. The source working tree is not mutated by these controls.
 
@@ -25,3 +25,5 @@ The demonstration prints the actual task ID. A completed unchanged example is in
 The [brief](brief.json) retains exact instructions and primary-source reference applications. The [project profile](design-system.json) declares scoped radius values. The [Apple review](../../docs/research/apple-conformance.md) explains what is portable and what remains a native API or a project decision. Browser output, screenshots and receipts live in the example's ignored `.work/`; a concise verified result is retained in the [conformance report](../../docs/benchmarks/conformance.md).
 
 This does not prove every agent will invoke Scopeway or that arbitrary tests capture all intent. The completion gate enforces declared proof bindings. Source review, relevant negative controls and actual visual judgment remain necessary. It is not an accessibility, physical-device or production certification.
+
+`node examples/instruction-conformance/check-preview.mjs` also verifies the normal entry point and safe preview reuse. A stale server process is reported for an explicit owner restart rather than silently testing its old in-memory code.

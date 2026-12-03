@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "task": "reading-room-proof-2",
+  "task": "reading-room-proof-4",
   "state": "done",
   "proseOnlySubmission": "rejected as unmet",
-  "receipt": ".work/scopeway/runs/run-1796330713243-1dae5469/receipt.json",
+  "receipt": ".work/scopeway/runs/run-1796332087454-02069b4b/receipt.json",
   "proofStatus": {
     "schemaVersion": 1,
     "kind": "task-proof-status",
-    "task": "reading-room-proof-2",
+    "task": "reading-room-proof-4",
     "revision": 5,
     "passed": true,
     "unboundRequired": [],
@@ -69,7 +69,7 @@
         "criterion": "Geometry",
         "commandId": "check:browser",
         "status": "passed",
-        "receipt": ".work/scopeway/runs/run-1796330713243-1dae5469/receipt.json",
+        "receipt": ".work/scopeway/runs/run-1796332087454-02069b4b/receipt.json",
         "inputs": [
           "app.mjs",
           "data.json",
@@ -88,7 +88,7 @@
         "criterion": "Data",
         "commandId": "check:browser",
         "status": "passed",
-        "receipt": ".work/scopeway/runs/run-1796330713243-1dae5469/receipt.json",
+        "receipt": ".work/scopeway/runs/run-1796332087454-02069b4b/receipt.json",
         "inputs": [
           "app.mjs",
           "data.json",
@@ -107,7 +107,7 @@
         "criterion": "Journey",
         "commandId": "check:browser",
         "status": "passed",
-        "receipt": ".work/scopeway/runs/run-1796330713243-1dae5469/receipt.json",
+        "receipt": ".work/scopeway/runs/run-1796332087454-02069b4b/receipt.json",
         "inputs": [
           "app.mjs",
           "data.json",
@@ -129,5 +129,5 @@
       "Unbound legacy tasks remain compatible, but this report does not certify their execution."
     ]
   },
-  "browserReport": ".work/scopeway/runs/run-1796330713243-1dae5469/report.json"
+  "browserReport": ".work/scopeway/runs/run-1796332087454-02069b4b/report.json"
 }
