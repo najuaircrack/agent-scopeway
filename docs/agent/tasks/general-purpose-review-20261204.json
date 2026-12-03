@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "general-purpose-review-20261204",
+  "title": "Restore general-purpose scope and run a matched coding comparison",
+  "objective": "Evaluate Scopeway as a general-purpose programming workflow using actual matched model work rather than a specialized human-authored design example.",
+  "authorization": "Current user corrects the scope to a general-purpose project and requests a proper baseline-versus-Scopeway comparison; original request authorizes local Codex comparisons.",
+  "parentObjective": "Determine when Scopeway produces useful improvements for people working in different repositories.",
+  "parentTask": null,
+  "scope": "Clarify product scope, freeze and execute one two-session cross-module comparison, retain evidence and report the observed result without adding toolkit features.",
+  "currentMilestone": "Freeze the general-purpose comparison and execute the matched pair",
+  "releaseOrder": [
+    "Product scope",
+    "Frozen comparison",
+    "Matched agent work",
+    "Independent grading",
+    "Evidence and handoff"
+  ],
+  "nextParentMilestone": "Select any broader study from actual results with an explicit session allowance",
+  "mode": "solo",
+  "state": "active",
+  "revision": 2,
+  "owner": "coordinator",
+  "owns": [
+    "README.md",
+    "docs/benchmarks/general-purpose.md",
+    "docs/benchmarks/evidence/general-contract-20261204/"
+  ],
+  "resources": [],
+  "dependsOn": [],
+  "criteria": [
+    {
+      "id": "A1",
+      "outcome": "Document the general-purpose core and keep Apple guidance and individual design examples scoped to relevant projects.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "A2",
+      "outcome": "Execute and retain one matched two-session coding pair with frozen source, prompt, model, effort, independent evaluator and identical deadlines, preserving failures and incomplete measurements.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "A3",
+      "outcome": "Independently grade and review both actual outputs, publish a privacy-reviewed comparison with overhead and limits, verify documentation and commit the scoped changes.",
+      "required": true,
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "nextAction": "Claim general-purpose-review-20261204 and implement the current acceptance contract.",
+  "acceptanceIdentity": "ba7eb156a660296bcd91f20ca5356fe4d3db3e96ed12a1f9d979d4cc5b8e7554",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": null,
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-03T21:18:54.272Z",
+      "actor": "coordinator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Claim general-purpose-review-20261204 and implement the current acceptance contract.",
+      "details": {
+        "contract": {
+          "title": "Restore general-purpose scope and run a matched coding comparison",
+          "objective": "Evaluate Scopeway as a general-purpose programming workflow using actual matched model work rather than a specialized human-authored design example.",
+          "authorization": "Current user corrects the scope to a general-purpose project and requests a proper baseline-versus-Scopeway comparison; original request authorizes local Codex comparisons.",
+          "parentObjective": "Determine when Scopeway produces useful improvements for people working in different repositories.",
+          "parentTask": null,
+          "scope": "Clarify product scope, freeze and execute one two-session cross-module comparison, retain evidence and report the observed result without adding toolkit features.",
+          "currentMilestone": "Freeze the general-purpose comparison and execute the matched pair",
+          "releaseOrder": [
+            "Product scope",
+            "Frozen comparison",
+            "Matched agent work",
+            "Independent grading",
+            "Evidence and handoff"
+          ],
+          "nextParentMilestone": "Select any broader study from actual results with an explicit session allowance",
+          "mode": "solo",
+          "owns": [
+            "README.md",
+            "docs/benchmarks/general-purpose.md",
+            "docs/benchmarks/evidence/general-contract-20261204/"
+          ],
+          "resources": [],
+          "dependsOn": [],
+          "criteria": [
+            {
+              "id": "A1",
+              "outcome": "Document the general-purpose core and keep Apple guidance and individual design examples scoped to relevant projects.",
+              "required": true
+            },
+            {
+              "id": "A2",
+              "outcome": "Execute and retain one matched two-session coding pair with frozen source, prompt, model, effort, independent evaluator and identical deadlines, preserving failures and incomplete measurements.",
+              "required": true
+            },
+            {
+              "id": "A3",
+              "outcome": "Independently grade and review both actual outputs, publish a privacy-reviewed comparison with overhead and limits, verify documentation and commit the scoped changes.",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-03T21:18:54.401Z",
+      "actor": "coordinator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Claim general-purpose-review-20261204 and implement the current acceptance contract.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    }
+  ],
+  "createdAt": "2026-12-03T21:18:54.270Z",
+  "updatedAt": "2026-12-03T21:18:54.401Z"
+}
