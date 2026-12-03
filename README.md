@@ -49,7 +49,7 @@ The [task workflow](docs/workflows/tasks.md), [verification workflow](docs/workf
 | Project discovery | Manifest-based modules and registered commands, including first-party `packages/` code and independent runtimes. |
 | Context and graphs | Bounded source search, instruction routing and an optional static relative-import graph with freshness and fallback. |
 | Quality guidance | Four researched packs, focused original skills, and contract-derived boundary plans that expose missing test-evidence mappings. |
-| Design workflow | All 21 portable interaction principles, scoped preferences, meaningful charts and rendered review cases. |
+| Design workflow | A compact task-specific brief, all 21 portable interaction principles, scoped preferences and rendered review cases. |
 | Safe adoption | Managed integration, pinned local runtime, idempotent setup, drift detection, updates and recoverable removal. |
 | Evidence and resources | Structured command execution, local receipts, bounded output, heavyweight-job limits and retained failed evidence. |
 | Measurement | Eight synthetic scenario families and a controlled Codex comparison runner; acceptance and telemetry are separate. |

@@ -6,10 +6,10 @@ license: MIT
 
 # Design and preferences
 
-Run `node tools/scopeway.mjs design brief` and `node tools/scopeway.mjs route` for the affected UI. Read the selected design guidance and owning product decision rather than loading unrelated skills. Audit an existing interface before proposing a new composition.
+Run `node tools/scopeway.mjs design brief` and route the affected UI. For a new page with an agreed brief, `design brief BRIEF_JSON` returns a compact packet with product facts, scoped direction, interaction outcomes and failure cases. The [design workflow](../../docs/workflows/design.md) defines its input. Audit an existing interface before proposing a new composition; load only relevant guidance.
 
 Name the audience, first question, supporting evidence, primary action, return path, default task, and occasional management mode. Reuse approved tokens, primitives, and scoped decisions. Keep fonts, palettes, radii, layouts, charts, mascots, and models configurable. For a consequential unresolved preference, clarify before dependent work; the strict-four-options profile uses four viable choices with a recommendation and one tradeoff each. Settled choices proceed.
 
 Treat examples as tests, not new company definitions. Test shared behavior with an unfamiliar case. Choose graphics by the question and measured data; unknown is not zero and demo is not live.
 
-Review actual small/large and short-height states, repeated records, primary action, keyboard/focus return, loading, empty, failure, and reduced motion. Follow the real entry point and return path, correct a concrete defect, and record the new observation. Apply relevant interaction principles conditionally. Code and behavior must work; comment volume and an attractive first screenshot do not establish completion.
+After a complete first pass, use `route --file <page-path> --phase review` and inspect real desktop, short-height and narrow renders. Exercise the primary action, keyboard/focus return and applicable failure/reduced-motion states. Record the actual viewport and outcome. Correct observed defects and inspect the resulting state; do not invent a defect to satisfy a ritual. If browser tools are unavailable, report that boundary and leave required rendering acceptance pending. Code and behavior must work; comment volume and an attractive first screenshot do not establish completion.
