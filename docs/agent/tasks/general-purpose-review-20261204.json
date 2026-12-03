@@ -17,9 +17,9 @@
   ],
   "nextParentMilestone": "Select any broader study from actual results with an explicit session allowance",
   "mode": "solo",
-  "state": "active",
-  "revision": 6,
-  "owner": "coordinator",
+  "state": "blocked",
+  "revision": 8,
+  "owner": null,
   "owns": [
     "README.md",
     "docs/benchmarks/general-purpose.md",
@@ -34,24 +34,24 @@
       "outcome": "Document the general-purpose core and keep Apple guidance and individual design examples scoped to relevant projects.",
       "required": true,
       "status": "passed",
-      "evidence": "README and the frozen general-purpose protocol define the portable programming workflow and keep domain-specific design choices optional."
+      "evidence": "The current README and evaluation plan preserve the general-purpose core and keep domain design guidance optional."
     },
     {
       "id": "A2",
       "outcome": "Execute and retain one matched two-session coding pair with frozen source, prompt, model, effort, independent evaluator and identical deadlines, preserving failures and incomplete measurements.",
       "required": true,
       "status": "unmet",
-      "evidence": "Both matched attempts were made with the frozen inputs and allowance, but the provider refused both before any coding. No comparative output or complete usage exists."
+      "evidence": "Both current-toolkit attempts used the matched frozen protocol but were refused by the provider before coding. The 24-skill treatment setup is verified; no comparative implementation exists."
     },
     {
       "id": "A3",
       "outcome": "Independently grade and review both actual outputs, publish a privacy-reviewed comparison with overhead and limits, verify documentation and commit the scoped changes.",
       "required": true,
       "status": "unmet",
-      "evidence": "Sanitized attempts and unchanged-source review are retained. Both original smoke checks pass and all three independent defect checks still fail. Actual agent-output review and a meaningful quality or efficiency comparison remain unavailable."
+      "evidence": "Sanitized failures, unchanged-source review and the frozen grader results are retained. Actual output review and performance measurements remain unavailable."
     }
   ],
-  "nextAction": "Run node bin/scopeway.mjs bench run --scenario contract-change --id general-contract-20261204-r2 --model gpt-6.1-sol --effort ultra --timeout-ms 600000 --live --max-sessions 2. Preserve both refusals or outputs and do not rerun the original pair.",
+  "nextAction": "When provider execution is available and another two-session attempt is authorized, run node bin/scopeway.mjs resume general-purpose-review-20261204 --full, review the preserved protocol and use run ID general-contract-20261204-r3. Do not replay either refused run or change providers without authorization.",
   "acceptanceIdentity": "8bf2592d9ab1da8840157a0d9a527ecdf00e98c02d611683bb2f38ba628a52fd",
   "latestAmendment": {
     "revision": 5,
@@ -177,7 +177,85 @@
     }
   ],
   "observations": [],
-  "submission": null,
+  "submission": {
+    "actor": "coordinator",
+    "at": "2026-12-03T22:03:33.711Z",
+    "summary": "The newly authorized current-toolkit pair was attempted and retained; both sessions were refused before coding, leaving comparative acceptance unfinished.",
+    "changedFiles": [
+      "docs/benchmarks/general-purpose.md",
+      "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+    ],
+    "criteria": [
+      {
+        "id": "A1",
+        "status": "passed",
+        "evidence": "The current README and evaluation plan preserve the general-purpose core and keep domain design guidance optional."
+      },
+      {
+        "id": "A2",
+        "status": "unmet",
+        "evidence": "Both current-toolkit attempts used the matched frozen protocol but were refused by the provider before coding. The 24-skill treatment setup is verified; no comparative implementation exists."
+      },
+      {
+        "id": "A3",
+        "status": "unmet",
+        "evidence": "Sanitized failures, unchanged-source review and the frozen grader results are retained. Actual output review and performance measurements remain unavailable."
+      }
+    ],
+    "checks": [
+      {
+        "command": "baseline Codex stage recorded by general-contract-20261204-r2",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r2/contract-change-1/baseline",
+        "exitCode": 1,
+        "status": "failed",
+        "outcome": "Provider usage limit refused this session before coding.",
+        "criteria": [
+          "A2"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+      },
+      {
+        "command": "treatment Codex stage recorded by general-contract-20261204-r2",
+        "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r2/contract-change-1/treatment",
+        "exitCode": 1,
+        "status": "failed",
+        "outcome": "Provider usage limit refused this session before coding.",
+        "criteria": [
+          "A2"
+        ],
+        "inputFiles": [],
+        "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+      }
+    ],
+    "review": {
+      "actor": "coordinator",
+      "method": "retained-attempt-and-setup-review",
+      "evidence": "Checked current toolkit source identities, matched frozen inputs, 24 verified treatment skills, compact native discovery, no model commands or answers, unchanged application files and empty patches. No new model-quality or efficiency result is inferred."
+    },
+    "limitations": [
+      "Both authorized attempts were refused before coding; no new comparison advantage is established."
+    ],
+    "nextAction": "When provider execution is available and another two-session attempt is authorized, run node bin/scopeway.mjs resume general-purpose-review-20261204 --full, review the preserved protocol and use run ID general-contract-20261204-r3. Do not replay either refused run or change providers without authorization.",
+    "integrationEvidence": null,
+    "acceptanceIdentity": "8bf2592d9ab1da8840157a0d9a527ecdf00e98c02d611683bb2f38ba628a52fd",
+    "snapshots": {
+      "docs/benchmarks/general-purpose.md": "51655a137e49f8549a9236cdc3e12df792cd8f1a412127ff0c69f951f96f8ce3",
+      "docs/benchmarks/evidence/general-contract-20261204-r2/results.json": "68f7819e0e4af2005184c533744c724b0ec684741528fc388ebd39f000639cb5"
+    },
+    "evidenceInputs": [
+      ".scopeway/config.json",
+      "docs/benchmarks/evidence/general-contract-20261204-r2/results.json",
+      "bench/scenarios.json",
+      "bench/evaluators.mjs"
+    ],
+    "inputSnapshots": {
+      ".scopeway/config.json": "2c28a3344114eb95088076125e208b1f44578356c5954033a96f9799aff14748",
+      "docs/benchmarks/evidence/general-contract-20261204-r2/results.json": "68f7819e0e4af2005184c533744c724b0ec684741528fc388ebd39f000639cb5",
+      "bench/scenarios.json": "01fa5583eb9f6791fa8a6e0659304b96aa41dde63119b5561dad8b5f19b570c2",
+      "bench/evaluators.mjs": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be"
+    }
+  },
   "history": [
     {
       "revision": 1,
@@ -503,8 +581,110 @@
         "priorState": "blocked",
         "priorOwner": null
       }
+    },
+    {
+      "revision": 7,
+      "at": "2026-12-03T22:03:33.717Z",
+      "actor": "coordinator",
+      "action": "submit",
+      "summary": "The newly authorized current-toolkit pair was attempted and retained; both sessions were refused before coding, leaving comparative acceptance unfinished.",
+      "nextAction": "When provider execution is available and another two-session attempt is authorized, run node bin/scopeway.mjs resume general-purpose-review-20261204 --full, review the preserved protocol and use run ID general-contract-20261204-r3. Do not replay either refused run or change providers without authorization.",
+      "details": {
+        "submission": {
+          "actor": "coordinator",
+          "at": "2026-12-03T22:03:33.711Z",
+          "summary": "The newly authorized current-toolkit pair was attempted and retained; both sessions were refused before coding, leaving comparative acceptance unfinished.",
+          "changedFiles": [
+            "docs/benchmarks/general-purpose.md",
+            "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+          ],
+          "criteria": [
+            {
+              "id": "A1",
+              "status": "passed",
+              "evidence": "The current README and evaluation plan preserve the general-purpose core and keep domain design guidance optional."
+            },
+            {
+              "id": "A2",
+              "status": "unmet",
+              "evidence": "Both current-toolkit attempts used the matched frozen protocol but were refused by the provider before coding. The 24-skill treatment setup is verified; no comparative implementation exists."
+            },
+            {
+              "id": "A3",
+              "status": "unmet",
+              "evidence": "Sanitized failures, unchanged-source review and the frozen grader results are retained. Actual output review and performance measurements remain unavailable."
+            }
+          ],
+          "checks": [
+            {
+              "command": "baseline Codex stage recorded by general-contract-20261204-r2",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r2/contract-change-1/baseline",
+              "exitCode": 1,
+              "status": "failed",
+              "outcome": "Provider usage limit refused this session before coding.",
+              "criteria": [
+                "A2"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+            },
+            {
+              "command": "treatment Codex stage recorded by general-contract-20261204-r2",
+              "cwd": ".work/scopeway/benchmarks/general-contract-20261204-r2/contract-change-1/treatment",
+              "exitCode": 1,
+              "status": "failed",
+              "outcome": "Provider usage limit refused this session before coding.",
+              "criteria": [
+                "A2"
+              ],
+              "inputFiles": [],
+              "evidenceRef": "docs/benchmarks/evidence/general-contract-20261204-r2/results.json"
+            }
+          ],
+          "review": {
+            "actor": "coordinator",
+            "method": "retained-attempt-and-setup-review",
+            "evidence": "Checked current toolkit source identities, matched frozen inputs, 24 verified treatment skills, compact native discovery, no model commands or answers, unchanged application files and empty patches. No new model-quality or efficiency result is inferred."
+          },
+          "limitations": [
+            "Both authorized attempts were refused before coding; no new comparison advantage is established."
+          ],
+          "nextAction": "When provider execution is available and another two-session attempt is authorized, run node bin/scopeway.mjs resume general-purpose-review-20261204 --full, review the preserved protocol and use run ID general-contract-20261204-r3. Do not replay either refused run or change providers without authorization.",
+          "integrationEvidence": null,
+          "acceptanceIdentity": "8bf2592d9ab1da8840157a0d9a527ecdf00e98c02d611683bb2f38ba628a52fd",
+          "snapshots": {
+            "docs/benchmarks/general-purpose.md": "51655a137e49f8549a9236cdc3e12df792cd8f1a412127ff0c69f951f96f8ce3",
+            "docs/benchmarks/evidence/general-contract-20261204-r2/results.json": "68f7819e0e4af2005184c533744c724b0ec684741528fc388ebd39f000639cb5"
+          },
+          "evidenceInputs": [
+            ".scopeway/config.json",
+            "docs/benchmarks/evidence/general-contract-20261204-r2/results.json",
+            "bench/scenarios.json",
+            "bench/evaluators.mjs"
+          ],
+          "inputSnapshots": {
+            ".scopeway/config.json": "2c28a3344114eb95088076125e208b1f44578356c5954033a96f9799aff14748",
+            "docs/benchmarks/evidence/general-contract-20261204-r2/results.json": "68f7819e0e4af2005184c533744c724b0ec684741528fc388ebd39f000639cb5",
+            "bench/scenarios.json": "01fa5583eb9f6791fa8a6e0659304b96aa41dde63119b5561dad8b5f19b570c2",
+            "bench/evaluators.mjs": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be"
+          }
+        }
+      }
+    },
+    {
+      "revision": 8,
+      "at": "2026-12-03T22:03:33.728Z",
+      "actor": "coordinator",
+      "action": "block",
+      "summary": "The immediate retry is retained; live comparison remains blocked before coding.",
+      "nextAction": "When provider execution is available and another two-session attempt is authorized, run node bin/scopeway.mjs resume general-purpose-review-20261204 --full, review the preserved protocol and use run ID general-contract-20261204-r3. Do not replay either refused run or change providers without authorization.",
+      "details": {
+        "reason": "The provider refused both newly authorized attempts because the CLI usage limit is still active.",
+        "blockerType": "host-refusal",
+        "priorState": "review"
+      }
     }
   ],
   "createdAt": "2026-12-03T21:18:54.270Z",
-  "updatedAt": "2026-12-03T22:00:54.577Z"
+  "updatedAt": "2026-12-03T22:03:33.728Z"
 }

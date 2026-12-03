@@ -59,3 +59,11 @@ Freeze the current toolkit implementation at `8af14b1`, including the 24 bundled
 Success requires actual completed coding sessions and independent acceptance; refusal before coding supplies no model-quality comparison. If execution is available, retain both outputs, all failures, ordinary project-check results, independent grading, patches, complete or unknown usage and separately labeled setup time. One pair remains exploratory even if treatment wins. The earlier unfavorable results still stand.
 
 Execution status: the new pair has not run when this protocol is frozen. Its observed result will be appended separately.
+
+### Observed second-attempt result
+
+Both newly authorized attempts were made against the current toolkit after protocol commit `6722795`. Both were again refused by the provider's usage limit before any coding command or final answer. The treatment workspace contains the verified 24-skill library and compact native entry, but no model used them. The [sanitized retry evidence](evidence/general-contract-20261204-r2/results.json) retains the matched settings, frozen identities and failures separately from the original run.
+
+All application fixture hashes remain unchanged and both patches are empty. The runner's independent grader therefore still rejects the original defects. Normal smoke tests were not replayed: the application files are byte-identical to the previously observed starting fixture. There is no new agent-produced implementation to grade, no comparable token usage and no coding-speed result. The orchestration's completed state is not successful agent execution.
+
+The comparison task remains blocked and required live-comparison acceptance remains unmet. No third attempt, provider switch, account change, extra session or claim of a baseline win was made. Resume only when execution is available and another attempt is authorized; preserve both refused runs and use a new run ID.
