@@ -2,7 +2,23 @@
 
 Agent Scopeway uses Node.js 22 or later and local repository files. It does not change global agent settings, host permissions, application dependencies or runtime lockfiles. A setup request authorizes nonconflicting local setup; a genuine policy conflict or unresolved consequential preference is handled before its dependent change.
 
-Before publication, use a built local package or this checkout. From the target repository:
+## Install from a verified tarball
+
+Run `npm run package:check` in the Scopeway checkout. Find the `directory` and `tarball` fields in its result. The release workflow produces the same files as a downloadable artifact. [Build and release](release.md)
+
+From the target repository, substitute the actual absolute tarball path:
+
+```sh
+npm exec --offline --yes --ignore-scripts --package="/path/to/agent-scopeway-0.1.0.tgz" -- scopeway init --root . --dry-run
+npm exec --offline --yes --ignore-scripts --package="/path/to/agent-scopeway-0.1.0.tgz" -- scopeway init --root .
+node tools/scopeway.mjs verify
+```
+
+The package runs from npm's cache. Scopeway writes the managed integration into the target repository.
+
+## Install from source
+
+From the target repository:
 
 ```sh
 node /path/to/agent-scopeway/bin/scopeway.mjs init --root . --dry-run
@@ -11,9 +27,9 @@ node tools/scopeway.mjs verify
 node tools/scopeway.mjs status
 ```
 
-Use a quoted path on platforms where the path contains spaces. The dry run reads and reports a plan without creating files, locks or scratch. Applying directly creates a fresh plan and applies its nonconflicting changes. To apply an already-reviewed JSON plan, pass its repository-relative path using `--plan`; changed source or target bytes cause refusal.
+Use a quoted path when it contains spaces. An installation dry run reads the project and reports a plan without writing there. Applying directly generates a fresh plan and applies it if there are no conflicts. To apply an already-reviewed plan, save the JSON as UTF-8 inside the target repository and pass its repository-relative path using `--plan`. Scopeway refuses the plan if its inputs changed.
 
-After a released package is actually available, the corresponding pinned command is `npx agent-scopeway@<released-version> init`. That route is not a claim that this prerelease is published.
+After a version is available on npm, use `npm exec --yes --package=agent-scopeway@<released-version> -- scopeway init --root .` with the exact released version.
 
 The installer discovers first-party modules and declared commands without running application scripts. It preserves existing `AGENTS.md` text and adds one marked integration block, installs a thin `tools/scopeway.mjs` entrypoint, adds a marked `.work/` ignore entry and creates `docs/agent/README.md` only when absent. Existing configuration is retained exactly.
 
@@ -23,4 +39,10 @@ With the default Codex adapter settings, a single `.agents/skills/scopeway-toolk
 
 Existing instructions remain authoritative. The installer cannot resolve every semantic policy conflict from prose; review the integration alongside the target's rules and retain the current user and host authority. Unowned file collisions and modified managed blocks are explicit conflicts and are never forcibly overwritten.
 
-Continue with the [lifecycle contract](lifecycle.md) and [interruption recovery](recovery.md). The selected [repository setup skill](../../skills/repository-setup/SKILL.md) carries the discovery, configuration, verification and handoff workflow. Installing files alone is not proof that an application's acceptance has passed.
+## Use the installed workflow
+
+1. Route an affected file with `node tools/scopeway.mjs route --file <path> --phase verify` to find local instructions, relevant skills and registered checks.
+2. Run an applicable check with `node tools/scopeway.mjs run <command-id>`.
+3. On work that needs a handoff, use `status` and `resume <id> --full` to recover its acceptance. Run `task verify <id>` to inspect current proof for a bound task.
+
+See the [lifecycle contract](lifecycle.md) for upgrades and removal, the [recovery guide](recovery.md) for interrupted changes, and the [task workflow](../workflows/tasks.md) for evidence binding.

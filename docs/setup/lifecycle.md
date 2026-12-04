@@ -18,7 +18,15 @@ Plans include operation kind, package identity, changed paths and before/after h
 | Removed selection or obsolete runtime file | Remove only the unchanged owned file; edited obsolete content blocks upgrade. |
 | Removal | Restore prior owned content or delete unchanged created files. Retain modified content, project tasks and unowned files. |
 
-Use `node tools/scopeway.mjs upgrade --dry-run` or `remove --dry-run` to inspect the next operation. A newer package must be supplied for an actual version update; running upgrade from an old pinned runtime updates only from that runtime's bytes. The CLI accepts `--source-root` for a local package source. Removal is easiest to invoke from the external package checkout because the installed runtime is itself being removed.
+To change the installed version, invoke the intended package from the project root. Substitute the absolute path to the new artifact and run the preview first.
+
+```sh
+npm exec --offline --yes --ignore-scripts --package="/path/to/agent-scopeway-0.1.0.tgz" -- scopeway upgrade --root . --dry-run
+npm exec --offline --yes --ignore-scripts --package="/path/to/agent-scopeway-0.1.0.tgz" -- scopeway upgrade --root .
+node tools/scopeway.mjs verify
+```
+
+The pinned project CLI uses its own version as the source for selection changes. Its `--source-root` option can also point to a local Scopeway checkout. For removal, use `scopeway remove --root . --dry-run` through the external package, review the plan, and repeat without `--dry-run`. [Build or download the tarball](release.md)
 
 The runtime source inventory is explicit and bounded. Linked source or target paths, traversal, unsafe platform aliases and unowned destination collisions are rejected. Source paths and final destinations are checked independently. A configured protected destination produces a conflict before its existing content is inspected; apply and recovery preserve the boundary. Configuration itself is read as owning metadata to establish that policy. Selected rule pack identities, skill entrypoints, collection license and declared support-file identities are verified before copying.
 

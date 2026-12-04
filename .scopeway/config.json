@@ -136,6 +136,19 @@
   },
   "modules": [],
   "commands": {
+    "package-release-check": {
+      "executable": "node",
+      "args": ["scripts/package-check.mjs"],
+      "cwd": ".",
+      "heavy": true,
+      "inputs": [
+        ".scopeway/config.json", "package.json", "package-lock.json", "bin/scopeway.mjs",
+        "scripts/package-check.mjs", "src/cli.mjs", "src/commands.mjs", "src/config.mjs", "src/context.mjs",
+        "src/discovery.mjs", "src/install.mjs", "src/lib.mjs", "src/skills.mjs", "src/verify.mjs",
+        "README.md", "docs/setup/README.md", "docs/setup/lifecycle.md", "docs/setup/release.md",
+        "skills/catalog.json", "tests/verify.test.mjs"
+      ]
+    },
     "design-defaults-check": {
       "executable": "node",
       "args": ["--test", "--test-concurrency=1", "--test-name-pattern", "UI routing supplies|compact design packet|public command emits a settled brief|unfamiliar governed example|new installation ships|release package ships", "tests/context.test.mjs", "tests/design.test.mjs", "tests/toolkit.test.mjs", "tests/verify.test.mjs"],

@@ -44,7 +44,7 @@ Local files, role labels, ownership claims, hashes and command receipts support 
 
 ## Release and maintenance
 
-Build the local artifact with `npm pack --pack-destination artifacts` after running the checks from a source checkout. The tarball includes the runtime, original benchmark fixtures, text evidence, documentation and logo. Development tests, browser screenshots, generated indexes and task history live in the source repository or local workspace.
+Build and exercise the local artifact with `npm run package:check` from the source checkout. The tarball includes the runtime, original benchmark fixtures, text evidence, documentation and logo. Development tests, browser screenshots, generated indexes and task history live in the source repository or local workspace. [Release workflow](setup/release.md)
 
 Use `node bin/scopeway.mjs init --root <project> --dry-run` to review adoption. The installed project uses `node tools/scopeway.mjs`; upgrade and removal must use the documented lifecycle so modified project files are preserved. No global agent settings or application dependencies are required.
 

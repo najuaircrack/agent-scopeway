@@ -21,13 +21,13 @@ const target = path.join(scratch, 'existing project');
 for (const directory of [artifact, launcher, target]) ensure(directory);
 const cache = path.join(scratch, 'npm-cache');
 
-async function command(executable, args, cwd, expected = 0) {
+async function command(executable, args, cwd) {
   const result = await execute(executable, args, {
     cwd, timeoutMs: 60000, maxOutputBytes: 1024 * 1024,
     env: { npm_config_update_notifier: 'false', npm_config_audit: 'false', npm_config_fund: 'false' }
   });
   assert(!result.timedOut && !result.truncated, `${args[0]} did not return complete output in time.`);
-  assert.equal(result.exitCode, expected, result.errorOutput || result.output.slice(-2500));
+  assert.equal(result.exitCode, 0, result.errorOutput || result.output.slice(-2500));
   return JSON.parse(result.output);
 }
 
@@ -73,6 +73,7 @@ assert.deepEqual(snapshot(target, projectFiles), original);
 writeAtomic(target, '.work/reviewed-plan.json', plan);
 assert.equal((await fromPackage('init', '--plan', '.work/reviewed-plan.json')).changed, true);
 assert.equal((await fromPackage('init', '--dry-run')).changes.length, 0);
+assert.equal((await fromPackage('init')).changed, false);
 
 const verification = await fromProject('verify', '--full');
 assert.equal(verification.passed, true);
@@ -115,7 +116,7 @@ const results = {
   schemaVersion: 1, name: manifest.name, version: manifest.version, tarball: packed.filename,
   bytes: archiveBytes.length, files: packed.entryCount, sha256, integrity,
   node: process.version, platform: process.platform, skills, designSkills,
-  verified: ['npm executable', 'read-only preview', 'reviewed install', 'repeat preview', 'runtime verification',
+  verified: ['npm executable', 'read-only preview', 'reviewed install', 'repeat install', 'runtime verification',
     'scoped route and registered test', 'selection upgrade', 'managed removal and file preservation']
 };
 writeAtomic(artifact, 'SHA256SUMS', `${sha256}  ${packed.filename}\n`);
