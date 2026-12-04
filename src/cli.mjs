@@ -32,6 +32,8 @@ resources [recover ID --owner-stopped]
 evaluate ID [--baseline JSON]        recorded observations, unknowns preserved
 quality plan CONTRACT_JSON          contract-derived boundary cases, no execution
 quality check CONTRACT_JSON EVIDENCE_JSON
+pr run CONTRACT_JSON --out .work/EVIDENCE_JSON
+pr check CONTRACT_JSON [EVIDENCE_JSON] [--base SHA] [--format markdown] [--require]
 design brief [BRIEF_JSON]           compact design, interaction and review plan
 bench plan|run|report                controlled local agent comparisons
 
@@ -139,6 +141,19 @@ export async function run(args, io = {}) {
       if(result.passed===false)process.exitCode=1;
     }
     write(bounded(result,flags.budget?budget:Math.max(budget,64000)));return result;
+  } else if (command === 'pr') {
+    assert(['run', 'check'].includes(subcommand) && rest[0], 'Use pr run or pr check with an acceptance contract');
+    const pr = await import('./pr.mjs');
+    if (subcommand === 'run') {
+      assert(rest.length === 1 && typeof flags.out === 'string', 'Use pr run CONTRACT_JSON --out .work/EVIDENCE_JSON');
+      result = await pr.runPrAcceptance(root, rest[0], flags.out);
+    } else {
+      assert(rest.length <= 2 && [undefined, 'json', 'markdown'].includes(flags.format) &&
+        [undefined, true].includes(flags.require), 'Use pr check CONTRACT_JSON [EVIDENCE_JSON] [--format json|markdown] [--require]');
+      result = await pr.checkPrAcceptance(root, rest[0], rest[1], { base: flags.base });
+      if (flags.require && !result.passed) process.exitCode = 1;
+      if (flags.format === 'markdown') { write(pr.formatPrAcceptance(result)); return result; }
+    }
   } else if(command === 'design' && subcommand==='brief') {
     result=(await import('./design.mjs')).designBrief(root,rest[0] ? input(rest[0]) : undefined);
     write(bounded(result,budget));return result;
