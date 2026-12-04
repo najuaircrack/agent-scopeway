@@ -106,6 +106,27 @@
   },
   "modules": [],
   "commands": {
+    "oss-release-controls": {
+      "executable": "node",
+      "args": [
+        "--test", "--test-concurrency=1", "--test-name-pattern",
+        "booking witnesses|new installation ships|release package ships",
+        "tests/quality-benchmark.test.mjs", "tests/toolkit.test.mjs", "tests/verify.test.mjs"
+      ],
+      "cwd": ".",
+      "heavy": true,
+      "inputs": [
+        "package.json", "README.md", "src/commands.mjs", "src/install.mjs", "src/lib.mjs", "src/skills.mjs", "src/verify.mjs",
+        "skills/catalog.json", "skills/test-design/SKILL.md", "skills/change-review/SKILL.md",
+        "bench/quality/runner.mjs", "bench/quality/booking.mjs",
+        "bench/fixtures/room-booking/README.md", "bench/fixtures/room-booking/package.json",
+        "bench/fixtures/room-booking/src/bookings.mjs", "bench/fixtures/room-booking/src/availability.mjs",
+        "bench/fixtures/room-booking/src/requests.mjs", "bench/fixtures/room-booking/test/booking.test.mjs",
+        "tests/quality-benchmark.test.mjs", "tests/toolkit.test.mjs", "tests/verify.test.mjs",
+        "docs/benchmarks/coverage-replay.md", "docs/benchmarks/landing-review.md", "docs/completion.md",
+        "docs/workflows/improvements.md", ".scopeway/config.json"
+      ]
+    },
     "room-booking-controls": {
       "executable": "node",
       "args": [

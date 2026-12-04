@@ -4,7 +4,8 @@ import { collectUsage, aggregateRuns, compareEvaluations, evaluateTaskRecord } f
 
 test('benchmark aggregate withholds deltas on an accepted output after timeout',()=>{
   const usage={complete:true,input_tokens:75,output_tokens:25};
-  const baseline={arm:'baseline',execution:{status:'completed',timedOut:false},acceptance:{accepted:true},usage,elapsedMs:120};
+  const baseline={arm:'baseline',scenario:'example',repetition:1,execution:{status:'completed',timedOut:false},
+    acceptance:{accepted:true},usage,elapsedMs:120};
   const treatment={...baseline,arm:'treatment',elapsedMs:60};
   assert.deepEqual(aggregateRuns([baseline,treatment]).comparison,{
     acceptancePreserved:true,tokenReductionPercent:0,elapsedReductionPercent:50
@@ -13,6 +14,18 @@ test('benchmark aggregate withholds deltas on an accepted output after timeout',
   const observed=aggregateRuns([partial,treatment]);
   assert.equal(observed.arms.baseline.elapsedMs,120);
   assert.deepEqual(observed.comparison,{acceptancePreserved:true,tokenReductionPercent:null,elapsedReductionPercent:null});
+});
+
+test('benchmark aggregate cannot swap accepted workloads between arms',()=>{
+  const completed={execution:{status:'completed'},elapsedMs:100,usage:{complete:true,input_tokens:80,output_tokens:20},repetition:1};
+  const sample=(scenario,arm,accepted)=>({...completed,scenario,arm,acceptance:{accepted}});
+  const result=aggregateRuns([
+    sample('first','baseline',true),sample('first','treatment',false),
+    sample('second','baseline',false),sample('second','treatment',true)
+  ]);
+  assert.equal(result.arms.baseline.accepted,1);
+  assert.equal(result.arms.treatment.accepted,1);
+  assert.deepEqual(result.comparison,{acceptancePreserved:false,tokenReductionPercent:null,elapsedReductionPercent:null});
 });
 
 test('usage keeps missing telemetry unknown and never double counts cache', () => {

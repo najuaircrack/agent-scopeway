@@ -261,7 +261,7 @@ export async function evaluateScenario(id, root) {
   const resolvedRoot = fs.realpathSync(root);
   if (!fs.statSync(resolvedRoot).isDirectory()) throw new TypeError('Scenario root must be a directory');
   if(id==='quality-importer')return (await import('./quality/runner.mjs')).gradeImporter(resolvedRoot);
-  if(id==='room-booking') {
+  if(['room-booking','dependency-plan'].includes(id)) {
     const {definitions,gradeQuality}=await import('./quality/runner.mjs');
     return gradeQuality(definitions[id],resolvedRoot);
   }

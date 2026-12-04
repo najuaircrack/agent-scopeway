@@ -52,7 +52,7 @@ The baseline has a more distinctive brand phrase, “Good work needs a way back,
 
 For a developer deciding what the toolkit does and how to try it, the reviewer prefers the Scopeway version's clarity and compact mobile journey. Baseline remains a credible alternative with stronger metaphor and identity. The shared palette and broadly similar composition came from the matched brief; this single pair cannot isolate architecture effects from generation variance.
 
-Screenshots: [baseline desktop](evidence/landing-review-20261204/baseline-1440.png), [Scopeway desktop](evidence/landing-review-20261204/scopeway-1440.png), [baseline phone](evidence/landing-review-20261204/baseline-390.png), [Scopeway phone](evidence/landing-review-20261204/scopeway-390.png), [baseline copy denial](evidence/landing-review-20261204/baseline-copy-denied.png), [Scopeway copy denial](evidence/landing-review-20261204/scopeway-copy-denied.png).
+The source repository retains the original desktop, phone, and clipboard-denial captures for both arms. [Browser screenshots](https://github.com/najuaircrack/agent-scopeway/tree/main/docs/benchmarks/evidence/landing-review-20261204)
 
 ## Limits and next decision
 

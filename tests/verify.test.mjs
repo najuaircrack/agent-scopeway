@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { applyInstall } from '../src/install.mjs';
 import { packageRoot } from '../src/lib.mjs';
 import { verify } from '../src/verify.mjs';
+import { execute } from '../src/commands.mjs';
 
 test('public verification detects installed runtime drift, removal and a missing receipt', async t => {
   const scratch = path.join(packageRoot(), '.work', 'verify-tests');
@@ -40,4 +41,19 @@ test('public verification detects installed runtime drift, removal and a missing
   result = await verify(root);
   assert.equal(result.passed, false);
   assert.ok(result.errors.some(error => error.name === 'managed installation'));
+});
+
+test('the release package ships the logo and useful fixtures without repository-only artifacts', async () => {
+  const result = await execute('npm', ['pack', '--dry-run', '--offline', '--ignore-scripts', '--json'], {
+    cwd: packageRoot(), timeoutMs: 30000, maxOutputBytes: 262144
+  });
+  assert.equal(result.exitCode, 0, result.errorOutput);
+  const [archive] = JSON.parse(result.output);
+  const files = new Set(archive.files.map(entry => entry.path));
+  for (const expected of ['bin/scopeway.mjs', 'README.md', 'assets/scopeway.svg',
+    'bench/fixtures/room-booking/src/bookings.mjs', 'docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json']) {
+    assert(files.has(expected), expected);
+  }
+  assert.equal([...files].some(file => /(^|\/)(\.work|\.scopeway|__pycache__)\//.test(file) ||
+    file.startsWith('tests/') || file.startsWith('docs/benchmarks/evidence/') && /\.(?:png|jpe?g|webp|mp4)$/i.test(file)), false);
 });

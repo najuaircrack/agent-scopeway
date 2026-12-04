@@ -15,7 +15,7 @@ const maximumRecordBytes = 128 * 1024 * 1024;
 const emptyState = () => ({ hash: null, content: null });
 const sourceDirectories = ['bin', 'src', 'schemas'];
 const documentationDirectories = ['docs/architecture', 'docs/setup', 'docs/workflows', 'docs/design', 'docs/skills', 'docs/adapters'];
-const sourceFiles = ['package.json', 'LICENSE', 'NOTICE', 'README.md', 'docs/implementation-plan.md',
+const sourceFiles = ['package.json', 'LICENSE', 'NOTICE', 'README.md', 'assets/scopeway.svg', 'docs/implementation-plan.md',
   'CONTRIBUTING.md', 'SECURITY.md', 'docs/benchmarks/pilot.md', 'docs/benchmarks/methodology.md', 'docs/research/coverage-map.md',
   'docs/research/engineering-quality.md', 'docs/research/agent-workflow.md', 'docs/research/security-and-delivery.md', 'docs/research/design-and-skills.md', 'docs/research/apple-conformance.md', 'docs/benchmarks/general-purpose.md', 'docs/benchmarks/evidence/general-contract-20261204/results.json'];
 const permittedExtensions = new Set(['.mjs', '.js', '.cjs', '.json', '.md', '.txt', '.py', '.sh', '.ps1', '.yaml', '.yml']);
@@ -34,7 +34,7 @@ const guidance = `${rootMarkers.start}
 
 Host and current user authority prevail. Preserve this repository's existing scoped rules, decisions, edits and Git policy.
 
-Use \`node tools/scopeway.mjs status\` to find work and \`node tools/scopeway.mjs resume <id>\` to continue it. For a known small local change, inspect the diff, nearest project instructions, affected source, callers and tests directly, then run the ordinary check. Do not add setup, routing or a task record solely for ceremony. For substantial work or uncertain ownership and instructions, use \`node tools/scopeway.mjs route --file <path>\` and load only relevant skills. Keep substantial acceptance in the canonical task record.
+For substantial new work, such as a change spanning public entry points or changing a state contract, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use the scoped instructions, relevant skills and registered checks it returns. For a known small local change, inspect the nearest instructions, diff, affected source, callers and tests, then run the ordinary check. Use \`status\` to find unfinished work and \`resume <id>\` to restore its current acceptance.
 
 Implement behavior in readable working code and meaningful checks. Comments must not replace implementation or narrate obvious statements; preserve required directives, attribution and brief non-obvious reasons. Keep substantial rationale in owning documentation.
 
@@ -49,7 +49,7 @@ const workflowGuide = `# Repository agent workflow
 
 The pinned local runtime lives in \`.scopeway/runtime/\`. Repository configuration is \`.scopeway/config.json\`; host and current user authority remain outside this toolkit. Existing scoped instructions and Git policy remain authoritative.
 
-Use \`node tools/scopeway.mjs status\` and \`node tools/scopeway.mjs resume <id>\` to continue work. A known small local change can use the diff, nearest instructions, affected source, callers, tests and the ordinary check directly. Use \`node tools/scopeway.mjs route --file <path>\` for substantial work or uncertain ownership. Its relevant skill references avoid listing the full library; \`skills match --query "current task"\` and \`skills show <id>\` support focused discovery and verified loading when needed. Substantial tasks keep acceptance, current scope, amendments, ownership, evidence and the next action in \`docs/agent/tasks/\`.
+Start a substantial change with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use the returned scoped instructions, relevant skills and registered checks. \`skills match --query "current task"\` and \`skills show <id>\` support focused loading. For a known small change, inspect the nearby code, instructions, callers and ordinary check directly. Use \`status\` and \`resume <id>\` to continue a task with its acceptance, amendments and next action from \`docs/agent/tasks/\`.
 
 Run declared checks with \`node tools/scopeway.mjs run <command-id>\`. Distinguish a successful command from complete acceptance and a local check from live evidence. Keep private data, secrets, transcripts and generated evidence out of public source; ignored output is not automatically disposable.
 

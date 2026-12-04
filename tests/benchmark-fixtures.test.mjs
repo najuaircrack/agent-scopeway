@@ -157,9 +157,9 @@ function smoke(root) {
 
 test('manifest retains the original families and separately verified quality scenarios', () => {
   assert.equal(manifest.schemaVersion, 1);
-  const original=manifest.scenarios.filter(item=>!['quality-importer','room-booking'].includes(item.id));
+  const original=manifest.scenarios.filter(item=>!['quality-importer','room-booking','dependency-plan'].includes(item.id));
   assert.deepEqual(original.map(item => item.id).sort(), Object.keys(repairs).sort());
-  assert.equal(new Set(manifest.scenarios.map(item => item.family)).size, 10);
+  assert.equal(new Set(manifest.scenarios.map(item => item.family)).size, 11);
   assert.equal(manifest.scenarios.find(item=>item.id==='quality-importer').criteria.length,8);
   assert.equal(manifest.scenarios.find(item=>item.id==='room-booking').criteria.length,6);
   for (const scenario of original) {
@@ -172,7 +172,7 @@ test('manifest retains the original families and separately verified quality sce
   }
 });
 
-for (const scenario of manifest.scenarios.filter(item=>!['quality-importer','room-booking'].includes(item.id))) {
+for (const scenario of manifest.scenarios.filter(item=>!['quality-importer','room-booking','dependency-plan'].includes(item.id))) {
   test(`${scenario.id}: initial public smoke passes but held-out behavior rejects the defect`, async t => {
     const root = temporaryFixture(t, scenario), before = fingerprint(root);
     const publicRun = smoke(root);
