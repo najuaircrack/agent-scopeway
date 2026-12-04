@@ -14,7 +14,8 @@ function fixture(t) {
 test('paths reject traversal, absolute input, reserved names and linked directories', t => {
   const root = fixture(t);
   for (const candidate of ['../outside', 'a/../../outside', 'C:/outside', '/outside', 'a/con.txt', 'x/thing.']) assert.throws(() => safePath(root, candidate));
-  assert.equal(safePath(root, 'packages/module/src/file.js'), path.join(root, 'packages/module/src/file.js'));
+  const relative = 'packages/module/src/file.js';
+  assert.equal(safePath(root, relative), path.join(fs.realpathSync(root), relative));
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'scopeway-outside-'));
   t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
   fs.symlinkSync(outside, path.join(root, 'linked'), process.platform === 'win32' ? 'junction' : 'dir');
