@@ -12,9 +12,9 @@ Publish an efficiency claim only after comparable runs preserve acceptance. Incl
 
 | Priority | Proposed improvement | Evidence of value |
 | --- | --- | --- |
-| 1 | **Changed-file route.** Resolve a change set to scoped instructions, affected contracts and a short list of relevant checks. | An agent reaches the correct checks with fewer lookups on a multi-module change. Small edits stay on the direct path. |
-| 2 | **Structured test receipts.** Import per-test outcomes from Node, pytest and JUnit-compatible runners. Bind the selected case to a current execution result. | A skipped, filtered, renamed or stale test cannot satisfy a bound criterion. |
-| 3 | **Pull request evidence.** Surface verified acceptance and unresolved criteria in a compact CI summary. | Reviewers can reproduce a failure and see which conclusions depend on a device, browser or external environment. |
+| 1 | **Pilot PR acceptance reports.** Use reviewed criteria and named Node test evidence in normal GitHub pull requests. [Pilot workflow](pr-acceptance.md) | Measure confirmed omissions caught, reviewer effort, false alarms, and whether reviewers keep using the report. |
+| 2 | **Additional test runners.** Add a results adapter when pilot teams need it for their existing checks. | A required test has an observed outcome across the runners a project actually uses. |
+| 3 | **Changed-file route.** Resolve a change set to scoped instructions, affected contracts and a short list of relevant checks. | An agent reaches the correct checks with fewer lookups on a multi-module change. Small edits stay on the direct path. |
 | 4 | **Matched benchmark suite.** Rotate arm order across unfamiliar tasks and record what toolkit guidance agents actually used. | Repeated delivered-behavior and fault-detection results support conclusions across more than one task. |
 
 Review these priorities against actual delivered outcomes and the cost of additional context. Keep synthetic checks, live-agent evidence and visual judgment separate. [Benchmark evidence](../benchmarks/README.md)

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/workflows/tasks.md#executed-proof-for-explicit-requirements",
+  "requirements": [
+    {
+      "id": "failed-check",
+      "requirement": "A failed or unexecuted check cannot close a task that requires it.",
+      "test": {
+        "file": "tests/tasks.test.mjs",
+        "name": "associated failures invalidate passed claims and unexecuted checks prevent completion"
+      },
+      "inputs": [
+        "src/tasks.mjs",
+        "src/commands.mjs"
+      ]
+    },
+    {
+      "id": "input-drift",
+      "requirement": "Editing or deleting a bound input after submission prevents task completion.",
+      "test": {
+        "file": "tests/tasks.test.mjs",
+        "name": "file drift, deletion and transitive evidence input drift are checked at completion"
+      },
+      "inputs": [
+        "src/tasks.mjs",
+        "src/commands.mjs",
+        "src/lib.mjs"
+      ]
+    },
+    {
+      "id": "proof-amendment",
+      "requirement": "Removing a proof binding requires an explicit authorized amendment.",
+      "test": {
+        "file": "tests/tasks.test.mjs",
+        "name": "an amendment cannot omit a proof-bound criterion without authorizing proof removal"
+      },
+      "inputs": [
+        "src/tasks.mjs",
+        "schemas/task.schema.json"
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> &middot;
+  <a href="#review-an-agent-built-pr">PR evidence</a> &middot;
   <a href="#agent-workflow">Agent workflow</a> &middot;
   <a href="#benchmark-evidence">Benchmarks</a> &middot;
   <a href="#develop-and-contribute">Contribute</a>
@@ -47,6 +48,10 @@ node tools/scopeway.mjs run test
 ```
 
 The installer adds a pinned local CLI and a marked integration block to the project's instructions. It preserves existing instructions, application dependencies, and lockfiles. [Setup, upgrades, and removal](docs/setup/README.md)
+
+## Review an agent-built PR
+
+Put a few reviewed requirements and their exact Node test names in a checked-in contract. Scopeway records which named tests ran on the current commit and shows which requirements are passed, skipped, missing, failed, or stale. Add the report to an existing GitHub Actions job so a reviewer can see the gaps before merge. [Pull request acceptance workflow](docs/workflows/pr-acceptance.md)
 
 ## Agent workflow
 
