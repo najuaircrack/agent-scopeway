@@ -72,7 +72,7 @@ async function taskRecords(root, selected) {
   const records = Array.isArray(listed) ? listed : listed.tasks;
   assert(Array.isArray(records), 'Task engine returned an invalid owner inventory');
   const tasks = records.map(record => record.owns ? record : engine.getTask(root, record.id));
-  return { tasks, task: selected ? engine.getTask(root, selected) : null, complete: !listed.omitted };
+  return { tasks, task: selected ? tasks.find(record => record.id === selected) ?? engine.getTask(root, selected) : null, complete: !listed.omitted };
 }
 
 function ownersFor(tasks, claims) {
@@ -140,6 +140,33 @@ async function skillSuggestions(root, tags, limit, query) {
   } catch { return { skills: [], count: 0, warning: 'Selected skill catalog metadata is invalid or unavailable; run skills verify before using it.' }; }
 }
 
+function verificationCommands(config, scopes, task, limit) {
+  const bindings = new Map();
+  for (const criterion of task?.criteria ?? []) {
+    if (!criterion.required || !criterion.proof) continue;
+    for (const commandId of criterion.proof.commands) {
+      const inputs = bindings.get(commandId) ?? new Set(['.scopeway/config.json']);
+      for (const input of criterion.proof.inputs) inputs.add(input);
+      bindings.set(commandId, inputs);
+    }
+  }
+  const checks = /(^|[:._-])(tests?|verify|lint|checks?|typecheck)([:._-]|$)/i;
+  const matches = Object.entries(config.commands).flatMap(([id, command]) => {
+    const cwd = path.posix.normalize(slash(command.cwd)).replace(/\/$/, '');
+    const requiredInputs = bindings.get(id);
+    const inputs = Array.isArray(command.inputs) ? command.inputs : [];
+    const coversScope = inputs.some(input => typeof input === 'string' && input !== '.scopeway/config.json' && scopes.some(scope => inside(scope, input)));
+    const local = scopes.some(scope => inside(cwd, scope) || inside(scope, cwd));
+    if (!requiredInputs && !(checks.test(id) && (local || coversScope))) return [];
+    const score = (requiredInputs ? 1000 : 0) + (coversScope ? 100 : 0) + (cwd === '.' ? 0 : cwd.split('/').length);
+    const missingInputs = requiredInputs ? [...requiredInputs].filter(input => !inputs.includes(input)) : [];
+    return [{ id, cwd, score, ...(requiredInputs ? { requiredByTask: true, missingInputs } : {}) }];
+  });
+  matches.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id));
+  return { commands: matches.slice(0, limit).map(({ score, ...entry }) => entry), omitted: matches.length - Math.min(matches.length, limit),
+    unregistered: [...bindings.keys()].filter(commandId => !Object.hasOwn(config.commands, commandId)) };
+}
+
 export async function route(root, options = {}) {
   const phase = options.phase === undefined ? 'implement' : options.phase;
   assert(['inspect', 'implement', 'verify', 'review'].includes(phase), 'Route phase must be inspect, implement, verify or review');
@@ -155,7 +182,8 @@ export async function route(root, options = {}) {
   for (const module of modules) { assert(typeof module.id === 'string' && typeof module.path === 'string', 'Invalid configured module'); safePath(root, module.path, { allowRoot: true }); }
   if (options.module) assert(modules.some(module => module.id === options.module), 'Unknown module; inspect discovery or correct the module id');
   const state = await taskRecords(root, options.task);
-  const query = words(options.query ?? (!file && !options.module ? state.task?.title : ''));
+  const taskQuery = options.query ?? (!file && !options.module ? state.task?.title : undefined);
+  const query = words(taskQuery);
   const taskClaims = state.task?.owns ?? [];
   const matched = modules.map(module => {
     const reasons = [];
@@ -174,10 +202,12 @@ export async function route(root, options = {}) {
   const selected = matched.slice(0, limit);
   const claims = file ? [file] : options.task ? taskClaims : selected.map(module => module.path === '.' ? '.' : module.path.replace(/\/$/, '') + '/');
   const owners = ownersFor(state.tasks, claims);
-  const tags = applicableTags(selected, file, options.query, phase);
-  const rules = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, options.query);
-  const skills = await skillSuggestions(root, tags, 4, options.query);
-  const selectedSources = file ? [file] : selected.map(module => module.path === '.' ? '__route_source__' : module.path + '/__route_source__');
+  const tags = applicableTags(selected, file, taskQuery, phase);
+  const rules = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, taskQuery);
+  const skills = await skillSuggestions(root, tags, 4, taskQuery);
+  const scopes = file ? [file] : !options.module && taskClaims.length ? taskClaims : selected.map(module => module.path + '/');
+  const selectedSources = scopes.map(scope => scope.endsWith('/') ? scope.replace(/^\.\//, '') + '__route_source__' : scope);
+  const verification = verificationCommands(config, scopes.map(scope => scope.replace(/\/$/, '')), state.task, compact ? 3 : limit);
   const warnings = [...discovered.warnings];
   if (skills.warning) warnings.push(skills.warning);
   const mapped = file ? modules.filter(module => module.path !== '.' && inside(module.path, file)) : [];
@@ -193,10 +223,11 @@ export async function route(root, options = {}) {
     ...(state.task ? { task: taskContract(state.task) } : {}),
     owners, ownership: { complete: state.complete, matchedOwners: owners.length, note: 'Cooperative claims are not authenticated identity or a distributed lock.' },
     unmapped, rules: rules.rules, skills: compact ? skills.skills.map(({ id, matchedTags, reference }) => ({ id, matchedTags, reference })) : skills.skills, tags,
+    commands: verification.commands, ...(verification.unregistered.length ? { unregisteredProofCommands: verification.unregistered } : {}),
     navigation: { graph: 'scopeway graph status', source: { paths: file ? [file] : selected.map(module => module.path), command: 'scopeway search --path <path> --text <literal>' }, note: 'Graph indexing is explicit. Missing or stale graphs permit source search.' },
-    coverage, warnings, omitted: { modules: matched.length - selected.length, rules: rules.count - rules.rules.length, skills: skills.count - skills.skills.length },
+    coverage, warnings, omitted: { modules: matched.length - selected.length, rules: rules.count - rules.rules.length, skills: skills.count - skills.skills.length, commands: verification.omitted },
     nextAction: state.task?.nextAction ?? 'Inspect selected instructions, current source and complete acceptance before editing.' };
-  return finish(packet, budget, compact ? ['skills', 'modules'] : ['rules', 'skills', 'modules']);
+  return finish(packet, budget, compact ? ['skills', 'modules', 'commands'] : ['rules', 'skills', 'modules', 'commands']);
 }
 
 export function search(root, options = {}) {

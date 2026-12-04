@@ -52,6 +52,26 @@ test('contract planning names null, wrong-type, nonfinite, valid maximum and def
   assert.equal(qualityPlan(root,reordered).planSha256,plan.planSha256);
 });
 
+test('numeric cases never require a fraction or outside value the runtime cannot represent', testContext=>{
+  const {root,spec}=fixture(testContext);
+  const inputs=[
+    {id:'huge-range',kind:'number',required:true,minimum:2**52,maximum:Number.MAX_VALUE},
+    {id:'min-int',kind:'integer',required:true,minimum:-Number.MAX_VALUE,maximum:-1},
+    {id:'near-zero',kind:'number',required:true,minimum:0,maximum:Number.MIN_VALUE},
+    {id:'near-negative-limit',kind:'number',required:true,minimum:-(2**52),maximum:-(2**52)+1}
+  ];
+  const plan=qualityPlan(root,{...spec,inputs,behaviors:[]});
+  const cases=new Map(plan.cases.map(item=>[item.id,item]));
+  for(const [input,kind] of [['huge-range','fractional'],['huge-range','above-maximum'],['min-int','below-minimum']]) {
+    assert.equal(cases.has('input.'+input+'.'+kind),false);
+    assert(plan.exclusions.some(item=>item.inputId===input&&item.kind===kind));
+  }
+  assert.equal(cases.get('input.near-zero.fractional').value,Number.MIN_VALUE);
+  assert.equal(cases.get('input.near-negative-limit.fractional').value,-(2**52)+0.5);
+  assert(cases.has('input.huge-range.below-minimum'));
+  assert(cases.has('input.min-int.above-maximum'));
+});
+
 test('one real unfamiliar retry suite can support every case, but omitted evidence remains visible despite green tests', async t=>{
   const {root,spec}=fixture(t),plan=qualityPlan(root,spec),run=await runCommand(root,'test');
   assert.equal(run.exitCode,0,run.output);
@@ -128,6 +148,7 @@ test('failed, unexecuted, stale, malformed and tampered receipts remain evidence
   assert.equal(run.exitCode,0);
   const complete=evidence(plan,run.receipt),original=JSON.parse(fs.readFileSync(safePath(root,run.receipt),'utf8'));
   const mutations=[
+    value=>{value.errorOutput='(node:1) Warning: node:test run() is being called recursively within a test file. skipping running files.\n';},
     value=>{value.exitCode=1;}, value=>{value.timedOut=true;}, value=>{value.signal='SIGTERM';},
     value=>{value.processTreeTermination={required:true,confirmed:false};},
     value=>{value.command.cwd='src';}, value=>{value.args.push('--test-name-pattern=unexecuted');},

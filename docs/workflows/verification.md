@@ -16,7 +16,7 @@ Compare the public contract with actual assertions. Consider valid and default b
 
 Write a bounded JSON contract spec that names the exact entrypoint, source files, test files, inputs, and documented combined behaviors. Paths are repository-relative, exact, and must refer to current allowed files. Each input declares an ID, one supported kind (`integer`, `number`, `enum`, `string`, or `boolean`), and whether it is required. It may declare nullability, finite numeric bounds, enum members, or an optional default. A default is valid only for an optional input. Declare only constraints supported by the public contract.
 
-The planner derives cases from those declarations; it does not inspect code to invent a contract. It includes explicit omission, null, type, numeric-boundary, fractional, enum, and default cases where applicable. It reports categories that do not apply instead of guessing values. Declare a behavior when a combined outcome matters. The case list is not an exhaustive domain analysis.
+The planner derives cases from those declarations without inferring a contract from the implementation. It includes omission, null, type, numeric-boundary, fractional, enum, and default cases where applicable. It supplies a representable fractional example when one exists and records exclusions for impossible finite cases, including values beyond the runtime's finite maximum. Declare a behavior when a combined outcome matters. The case list covers the declared inputs and behaviors.
 
 From an installed project, run:
 
@@ -70,5 +70,7 @@ node tools/scopeway.mjs quality check path/to/quality.json path/to/evidence.json
 The checker rejects missing, failed, stale, or mismatched evidence and returns a nonzero exit code when gaps remain. Its receipt check confirms the registered command and current declared inputs match the run. A receipt and selector are cooperative references: they do not prove that an assertion executed or tested the declared behavior. Inspect the assertions and use a meaningful negative control, such as the relevant old defect or a safely isolated faulty guard, to show the test can reject an invalid outcome.
 
 ## Limits
+
+Scopeway starts managed Node commands with a fresh test context, including when invoked by another test suite. If an older receipt contains Node's warning that it skipped a recursive test run, rerun the registered check before attaching proof.
 
 The planner follows only the explicit contract; it does not determine whether that contract is complete or correct. An evidence map can be inaccurate or dishonest, and green test results do not establish code quality, coverage, production behavior, or general agent effectiveness. Keep missing cases visible and preserve independent review. Small changes do not need another contract file or task store merely to satisfy this workflow.

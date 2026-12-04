@@ -8,6 +8,7 @@ import { applyInstall, applyRemove, applyUpgrade, planUpgrade, verifyInstall } f
 import { digest, packageRoot, within } from '../src/lib.mjs';
 import { listSkills, matchSkills, readSkill, skillIndex, toolkitDiscovery, verifySkills } from '../src/skills.mjs';
 import { route } from '../src/context.mjs';
+import { mutateTask } from '../src/tasks.mjs';
 
 const scratch=path.join(packageRoot(),'.work/toolkit-tests');
 const legacy=['repository-setup','task-planning','systematic-debugging','verification','resume-handoff','change-review','design-preferences','workflow-improvement','skill-maintenance'];
@@ -47,6 +48,57 @@ test('new installation ships the complete licensed library with one verified dis
   assert.deepEqual(fs.readFileSync(path.join(root,'app.mjs')),original);
   const full=cli(root,'verify','--full','--budget','64000');
   assert.equal(full.status,0,full.stdout+full.stderr);
+});
+
+test('the installed entry point routes a task to its scoped instructions and rejects stale proof', testContext=>{
+  const root=fixture(testContext),task='dispatch-limit';
+  const source='src/dispatch/limit.mjs',testFile='test/dispatch.test.mjs',instructions='src/dispatch/AGENTS.md';
+  fs.mkdirSync(path.join(root,'src/dispatch'),{recursive:true});
+  fs.mkdirSync(path.join(root,'test'),{recursive:true});
+  fs.writeFileSync(path.join(root,instructions),'Dispatch accepts exact counts including zero and the documented maximum.\n');
+  const broken='export const acceptsCount = value => Number.isInteger(value) && value > 0 && value <= 30;\n';
+  fs.writeFileSync(path.join(root,source),broken);
+  fs.writeFileSync(path.join(root,testFile),[
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import {acceptsCount} from '../src/dispatch/limit.mjs';",
+    "test('inclusive dispatch bounds',()=>{for(const value of [0,30])assert.equal(acceptsCount(value),true);",
+    "  for(const value of [-1,31,'2'])assert.equal(acceptsCount(value),false);});\n"
+  ].join('\n'));
+  const config=createConfig(root);
+  config.commands['dispatch-test']={executable:'node',args:['--test',testFile],cwd:'.',inputs:[source,testFile,instructions,'.scopeway/config.json']};
+  saveConfig(root,config);
+  applyInstall(root);
+  const criterion={id:'Boundary',outcome:'Accept zero and 30, reject counts outside that range and reject strings.',
+    proof:{commands:['dispatch-test'],inputs:[source,testFile,instructions]}};
+  mutateTask(root,'start',task,{title:'Repair dispatch count validation',authorization:'Fixture request',owns:[source],criteria:[criterion]},{actor:'owner',expect:0});
+  const claimed=mutateTask(root,'claim',task,{},{actor:'owner',expect:1});
+  const routing=cli(root,'route','--task',task,'--phase','verify');
+  assert.equal(routing.status,0,routing.stderr);
+  const packet=JSON.parse(routing.stdout);
+  assert(packet.instructions.includes(instructions));
+  assert.equal(packet.task.criteria[0].outcome,criterion.outcome);
+  assert.deepEqual(packet.commands[0],{id:'dispatch-test',cwd:'.',requiredByTask:true,missingInputs:[]});
+  const failed=cli(root,'run',packet.commands[0].id);
+  assert.equal(failed.status,1,failed.stdout+failed.stderr);
+  assert.equal(JSON.parse(failed.stdout).exitCode,1);
+  fs.writeFileSync(path.join(root,source),broken.replace('value > 0','value >= 0'));
+  const checked=cli(root,'run',packet.commands[0].id);
+  assert.equal(checked.status,0,checked.stderr+checked.stdout);
+  const receipt=JSON.parse(checked.stdout).receipt;
+  assert(receipt);
+  const submitted=mutateTask(root,'submit',task,{
+    summary:'Repair inclusive validation.',changedFiles:[source],
+    criteria:[{id:'Boundary',status:'passed',evidence:'The normal dispatch count test passed.'}],
+    checks:[{command:'run dispatch-test',cwd:'.',exitCode:0,outcome:'Executed the inclusive and rejected-count checks.',criteria:['Boundary'],receipt}],
+    review:{actor:'owner',method:'local',evidence:'Reviewed the public dispatch guard.'},nextAction:'Complete after checking current proof.'
+  },{actor:'owner',expect:claimed.revision});
+  assert.equal(cli(root,'task','verify',task).status,0);
+  fs.writeFileSync(path.join(root,source),broken);
+  const drift=cli(root,'task','verify',task);
+  assert.equal(drift.status,1);
+  assert.match(JSON.parse(drift.stdout).proofs[0].reason,/stale/);
+  assert.equal(cli(root,'task','complete',task,'--actor','owner','--expect',String(submitted.revision)).status,1);
 });
 
 test('focused loading verifies the selected bytes without reading unrelated broken bodies', t=>{

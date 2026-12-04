@@ -119,6 +119,18 @@ function specification(root,spec,config) {
   return {spec:{schemaVersion:1,entrypoint:spec.entrypoint,sources:[...spec.sources].sort(),tests:[...spec.tests].sort(),inputs:inputs.sort((a,b)=>a.id.localeCompare(b.id)),behaviors:[...behaviors].sort((a,b)=>a.id.localeCompare(b.id))},records,policy};
 }
 
+function fractionalWitness(input) {
+  const minimum=input.minimum??-Number.MAX_VALUE,maximum=input.maximum??Number.MAX_VALUE;
+  if(minimum===maximum)return undefined;
+  if(minimum<=0.5&&maximum>=0.5)return 0.5;
+  if(minimum<=-0.5&&maximum>=-0.5)return -0.5;
+  const candidate=Math.max(minimum,-(2**52))+0.5;
+  if(candidate>=minimum&&candidate<=maximum&&!Number.isInteger(candidate))return candidate;
+  if(!Number.isInteger(minimum))return minimum;
+  if(!Number.isInteger(maximum))return maximum;
+  return undefined;
+}
+
 export function qualityPlan(root,spec) {
   const config=loadConfig(root);
   const validated=specification(root,spec,config), contract=validated.spec;
@@ -139,12 +151,17 @@ export function qualityPlan(root,spec) {
     if(['integer','number'].includes(input.kind)) {
       for(const [kind,name] of [['nonfinite-nan','NaN'],['nonfinite-positive-infinity','positive Infinity'],['nonfinite-negative-infinity','negative Infinity']])add(input,kind,'reject',`Supply ${name}; numeric JSON contracts are finite.`,{special:name});
       if(input.kind === 'integer')add(input,'fractional','reject','A finite non-integer number, separately from integer bounds.');
-      else if(!own(input,'minimum') || !own(input,'maximum') || input.minimum < input.maximum)add(input,'fractional','accept','A finite fractional number within the explicitly declared bounds.');
-      else exclusions.push({inputId:input.id,kind:'fractional',reason:'The single-value numeric interval has no distinct fractional boundary case.'});
-      for(const [bound,direction] of [['minimum','below'],['maximum','above']]) {
+      else {
+        const value=fractionalWitness(input);
+        if(value!==undefined)add(input,'fractional','accept','A representable finite fraction within the declared domain.',value);
+        else exclusions.push({inputId:input.id,kind:'fractional',reason:'No distinct representable fractional case exists in the declared interval.'});
+      }
+      for(const [bound,direction,finiteLimit] of [['minimum','below',-Number.MAX_VALUE],['maximum','above',Number.MAX_VALUE]]) {
         if(own(input,bound)) {
           add(input,bound,'accept',`The inclusive declared ${bound}.`,input[bound]);
-          add(input,`${direction}-${bound}`,'reject',`A finite ${input.kind} ${direction} the declared ${bound}; choose a representable value.`);
+          const outside=`${direction}-${bound}`;
+          if(input[bound]===finiteLimit)exclusions.push({inputId:input.id,kind:outside,reason:'No finite value exists beyond this bound.'});
+          else add(input,outside,'reject',`A finite ${input.kind} ${direction} the declared ${bound}; choose a representable value.`);
         } else exclusions.push({inputId:input.id,kind:bound,reason:`No ${bound} is declared; no limit or neighboring value is inferred.`});
       }
     } else exclusions.push({inputId:input.id,kind:'numeric-boundaries',reason:'Numeric bounds, fractions and nonfinite values are not this input kind; wrong-type cases cover incompatible numeric input.'});

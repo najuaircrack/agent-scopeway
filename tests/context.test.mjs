@@ -110,6 +110,48 @@ test('task routing preserves complete outcomes and parent scope or explicitly re
   assert.equal(packet.task.parentObjective, 'Deliver every module');
   assert.equal(packet.task.nextParentMilestone, 'Verification');
   await assert.rejects(route(root, { task: 'large', budget: 2000 }), /Context exceeds/);
+  for (const selector of [['context', 'large'], ['resume', 'large', '--full']]) {
+    const written = [];
+    await run([...selector, '--root', root], { write: value => written.push(value) });
+    const full = JSON.parse(written.join(''));
+    assert(written[0].length > 10000);
+    assert.equal(full.task.criteria.at(-1).outcome, criteria.at(-1).outcome.trim());
+    assert(full.task.history.length > 0);
+    await assert.rejects(run([...selector, '--root', root, '--budget', '10000'], { write: () => assert.fail('Partial output') }), /Context exceeds/);
+  }
+});
+
+test('task routes include the instructions for exact and directory claims and rank the actual registered checks', async testContext => {
+  const root = fixture(testContext);
+  const source = 'packages/importer/src/dispatch/entry.mjs';
+  const testFile = 'packages/importer/test/dispatch.test.mjs';
+  write(root, 'AGENTS.md', 'Root instructions');
+  write(root, 'packages/importer/package.json', {});
+  write(root, 'packages/billing/package.json', {});
+  write(root, 'packages/importer/src/dispatch/AGENTS.md', 'Dispatch instructions');
+  write(root, 'packages/importer/workers/AGENTS.override.md', 'Worker instructions');
+  write(root, 'packages/billing/AGENTS.md', 'Unrelated instructions');
+  write(root, source, 'export const dispatched = true;');
+  write(root, testFile, 'export const testFile = true;');
+  const config = createConfig(root, discover(root));
+  const command = { executable: 'node', args: ['--test'], cwd: 'packages/importer', inputs: ['.scopeway/config.json', source] };
+  config.commands = {
+    'dispatch-proof': command, 'importer:tests': command, 'publish': command,
+    'billing:tests': { ...command, cwd: 'packages/billing', inputs: [] }
+  };
+  saveConfig(root, config);
+  start(root, 'dispatch', [source, 'packages/importer/workers/'], {
+    criteria: [{ id: 'C1', outcome: 'Dispatches the selected records', proof: { commands: ['dispatch-proof', 'missing-proof'], inputs: [source, testFile] } }]
+  });
+  const packet = await route(root, { task: 'dispatch', phase: 'verify', compact: true, budget: 16000 });
+  assert.deepEqual(packet.instructions, ['AGENTS.md', 'packages/importer/workers/AGENTS.override.md', 'packages/importer/src/dispatch/AGENTS.md']);
+  assert.deepEqual(packet.commands, [
+    { id: 'dispatch-proof', cwd: 'packages/importer', requiredByTask: true, missingInputs: [testFile] },
+    { id: 'importer:tests', cwd: 'packages/importer' }
+  ]);
+  assert.deepEqual(packet.unregisteredProofCommands, ['missing-proof']);
+  const exact = await route(root, { task: 'dispatch', file: source, phase: 'verify', compact: true });
+  assert.deepEqual(exact.instructions, ['AGENTS.md', 'packages/importer/src/dispatch/AGENTS.md']);
 });
 
 test('routing reports candidate omissions and rejects private or unsafe exact paths', async t => {

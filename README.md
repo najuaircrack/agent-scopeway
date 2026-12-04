@@ -2,19 +2,7 @@
 
 Agent Scopeway is a general-purpose development toolkit for coding agents working in existing repositories. Its core helps agents retain requirements, find the right code, coordinate changes, resume unfinished work and verify outcomes. It bundles 24 focused skills, loaded only when relevant to the project. Core tools run locally using Node.js built-ins; optional specialist tools retain their own runtime requirements. The toolkit does not replace your application runtime, account configuration, or agent permissions.
 
-**Status:** local release candidate, version 0.1.0. The package has not been published to npm. Use a local checkout or the generated package tarball. Efficiency findings belong in the [benchmark report](docs/benchmarks/pilot.md); proposed targets are not measured gains.
-
-The [general-purpose evaluation](docs/benchmarks/general-purpose.md) keeps that product scope separate from individual examples and records the programming comparison protocol and execution status. General usefulness remains a hypothesis to test across different tasks and projects. Apple guidance, continuous corners and particular chart types are optional design context, not requirements for every repository.
-
-Two exploratory Codex comparisons passed the same required correctness checks in both arms. On the latest small fix, Scopeway used 68% more reported tokens and 76% more task time with preparation and installation excluded. These observations do not establish an efficiency or quality advantage; the report includes the patches, regression review and measurement limits.
-
-A subsequent [current-toolkit cross-module trial](docs/benchmarks/general-purpose.md#observed-agentrouter-result) through `agentrouter` passed all three acceptance groups in both arms. Scopeway used 31.33% fewer reported input-plus-output tokens but 52.29% more agent-plus-grading time. Uncached input and output tokens increased; the lower total does not establish lower billing or an overall performance win. This is one matched `gpt-6.1-sol`/`max` pair, with retained patches and failures from earlier attempts.
-
-The [quality-first benchmark](docs/benchmarks/quality.md) evaluates delivered behavior and regression-test sensitivity separately from tokens and speed. Its post-hoc audit of that pair finds both implementations correct on the selected behavior checks, while baseline's tests detect 15/15 selected semantic faults and Scopeway's detect 10/15. The resulting guidance improvement and fresh Python study retain this unfavorable result; more skills or green smoke tests are not quality evidence.
-
-A separate [landing-page review](docs/benchmarks/landing-review.md) retains both independently generated designs with a local comparison viewer. Both pages pass ten independent browser checks. Both GPT-6.1 Sol ultra sessions reached their shared ten-minute limit, so token usage is unknown and no speed or token advantage is established.
-
-The [instruction-conformance method](docs/benchmarks/conformance.md) addresses a different gap: a passing claim is not evidence that an explicit requirement was implemented. New proof-bound tasks preserve exact instructions and require current registered execution receipts before completion. The Apple-informed reading-room example verifies actual geometry and data, rejects deliberately faulty states, and keeps unavailable evidence unfinished. This is an enforceable declared-contract check, not a guarantee that every external agent or arbitrary test understands intent.
+Version 0.1.0 is a local release candidate. Use this checkout or a locally built package tarball.
 
 ## Install into a repository
 
@@ -30,11 +18,11 @@ From a release tarball, install the local package and use `scopeway init --root 
 ```powershell
 node tools/scopeway.mjs doctor
 node tools/scopeway.mjs status
-node tools/scopeway.mjs route --file src/example.js
+node tools/scopeway.mjs route --file src/example.js --phase verify
 node tools/scopeway.mjs run test
 ```
 
-Use paths and command IDs discovered in your project. `init --dry-run` shows the proposed changes. Applying nonconflicting setup is part of an authorized installation; actual conflicts remain visible. Existing instructions, application lockfiles and unrelated edits are preserved.
+Use a real project path and a registered check ID from the route output. `init --dry-run` shows the proposed changes. Applying nonconflicting setup is part of an authorized installation; actual conflicts remain visible. Existing instructions, application lockfiles and unrelated edits are preserved.
 
 Ask your coding agent: **"Use the repository setup skill to finish configuring this project with Agent Scopeway. Inspect the generated module map and commands, reconcile applicable existing rules, run an affected local check, and leave the next action."** File installation establishes the tools; the setup skill completes the project-specific verification.
 
@@ -43,6 +31,8 @@ The [setup guide](docs/setup/README.md) covers reviewable plans, interruptions, 
 ## How agents work
 
 Before editing, an agent inspects the current diff, owning instructions, entry point, callers and tests. Routing finds applicable rules and skills without loading their entire library. Small changes use ordinary code and verification; substantial work records every acceptance criterion, amendments, owner, evidence and next action in one task record.
+
+Describe what the user should be able to do, and name an invalid or failure case the finished work must handle. On substantial work, `route --task <id> --phase verify` surfaces the current outcome, scoped instructions and registered checks together. Run the relevant check through Scopeway, attach its receipt, and inspect `task verify <id>` before completing the task. Review the delivered behavior through its normal entry point.
 
 Four independent research scopes produced **254 actionable rules** covering engineering, workflow, security and design. [Research and coverage](docs/research/coverage-map.md) explains how local assumptions were generalized, contradictions resolved and original guidance retained. Rules are conditional on their applicability, not a checklist imposed on every edit.
 
@@ -81,6 +71,10 @@ Existing explicit selections and legacy individual discovery remain intact on up
 | Optional adapters | Compact or individual native Codex discovery, repository-local host guidance and pinned public specialist roles. |
 
 Local records and claims are cooperative coordination, not a sandbox, authenticated telemetry, or a distributed lock. The graph approximates supported relative imports; missing and stale indexes fall back to current source. Browser, device and production checks require their own observed evidence.
+
+## Benchmark evidence
+
+The [general-purpose evaluation](docs/benchmarks/general-purpose.md) records the mixed time and token results from paired coding trials. The [quality benchmark](docs/benchmarks/quality.md) retains an unfavorable JavaScript regression audit and the Python replay, where both implementations passed 45 behavior checks and both suites confirmed 18 fault detections. These are results for the selected tasks. The [landing review](docs/benchmarks/landing-review.md) and [instruction-conformance example](docs/benchmarks/conformance.md) retain separate evidence for rendered behavior and explicit requirement verification.
 
 ## Develop and verify
 
