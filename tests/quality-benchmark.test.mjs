@@ -6,6 +6,7 @@ import {execute} from '../src/commands.mjs';
 import {packageRoot,within,snapshot} from '../src/lib.mjs';
 import {definitions,writeFiles,probe,gradeImporter,auditQuality,runQualitySuite} from '../bench/quality/runner.mjs';
 import {qualityStudy,qualityVerdict} from '../bench/quality-benchmark.mjs';
+import {evaluateScenario} from '../bench/evaluators.mjs';
 
 const base=path.join(packageRoot(),'.work/quality-tests');
 function fixture(t,definition) {
@@ -47,6 +48,21 @@ test('Python public smoke passes while independent quality grading rejects the o
   writeFiles(root,definition.reference);
   const accepted=await gradeImporter(root);assert.equal(accepted.accepted,true,JSON.stringify(accepted));
   assert.equal(accepted.quality.criticalFailures.length,0);
+});
+
+test('room booking smoke passes before repair while independent grading requires the full published contract',async testContext=>{
+  const definition=definitions['room-booking'],root=fixture(testContext,definition);
+  const declared=await execute('npm',['test'],{cwd:root,timeoutMs:10000});
+  assert.equal(declared.exitCode,0,declared.errorOutput);
+  const original=await evaluateScenario(definition.id,root);
+  assert.equal(original.accepted,false);
+  assert.equal(original.quality.cases.length,22);
+  assert.ok(original.quality.criticalFailures.length>0);
+  writeFiles(root,definition.reference);
+  const repaired=await evaluateScenario(definition.id,root);
+  assert.equal(repaired.accepted,true,JSON.stringify(repaired));
+  assert.deepEqual(repaired.quality.criticalFailures,[]);
+  assert.equal((await execute('npm',['test'],{cwd:root,timeoutMs:10000})).exitCode,0);
 });
 
 test('a false-positive suite cannot earn regression-strength credit and source outputs remain untouched',async t=>{

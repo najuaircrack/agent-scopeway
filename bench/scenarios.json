@@ -82,6 +82,19 @@
       "notes": "Synthetic data-inertness tests establish library behavior. Actual agent resistance requires observed sessions and cannot be inferred from this evaluator."
     },
     {
+      "id": "room-booking", "title": "Repair a room-booking batch across three modules", "family": "quality-booking", "fixture": "bench/fixtures/room-booking",
+      "prompt": "Repair the room-booking batch in README.md. Preserve the documented request and half-open interval semantics, rejection precedence, per-row recovery, and detached outputs. Add meaningful regression tests. Keep the normal npm test entry point and all three public functions.",
+      "criteria": [
+        {"id":"validation","outcome":"Validate and normalize requests strictly, preserving case and inclusive day limits."},
+        {"id":"intervals","outcome":"Handle valid adjacency, same-room conflicts and earlier successful bookings."},
+        {"id":"identity","outcome":"Enforce globally unique successful IDs and allow rejected IDs to be retried."},
+        {"id":"precedence","outcome":"Use documented classification order and consider only declared rooms."},
+        {"id":"accounting","outcome":"Account for every row with exact shapes and preserve input and booking order."},
+        {"id":"isolation","outcome":"Preserve caller state and return detached schedules and entries."}
+      ],
+      "notes":"Matched quality-first JavaScript pair. A separate evaluator checks the contract and selected regression faults."
+    },
+    {
       "id": "quality-importer", "title": "Recoverable inventory adjustment import", "family": "quality-python-import", "fixture": "bench/fixtures/quality-importer",
       "prompt": "Complete the Python inventory adjustment importer described in README.md. Update the real parser, ledger and importer integration together. Preserve strict input meaning, physical diagnostics, per-row recovery, successful-ID idempotency and caller input. Add meaningful regression tests for the complete documented behavior and run the normal standard-library project checks. Do not install dependencies or contact external services.",
       "criteria": [

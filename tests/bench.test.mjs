@@ -89,6 +89,25 @@ test('known failed-turn usage is measured independently of execution acceptance'
   assert.equal(report.summary.arms.baseline.tokensPerAccepted,null);
 });
 
+test('a confirmed timeout retains the first arm and still gives the other arm its session', async testContext=>{
+  const root=workspace(testContext);
+  let attempts=0;
+  const execute=async (executable,args,options)=>{
+    if(args[0]==='--version')return result();
+    attempts++;
+    options.onLine(JSON.stringify({type:'turn.started'}));
+    if(attempts===1)return result({exitCode:null,timedOut:true,processTreeTermination:{required:true,confirmed:true}});
+    options.onLine(JSON.stringify({type:'turn.completed',usage:{input_tokens:5,cached_input_tokens:0,output_tokens:2}}));
+    return result();
+  };
+  const report=await runBenchmark(root,{live:true,model:'synthetic-only',id:'confirmed-timeout'},
+    {execute,evaluate:async()=>({accepted:false,criteria:[]})});
+  assert.equal(attempts,2);
+  assert.equal(report.runs[0].execution.timedOut,true);
+  assert.equal(report.runs[0].usage.complete,false);
+  assert.equal(report.runs[1].execution.status,'completed');
+});
+
 test('retained patches preserve their terminal newline, hash and unified-diff syntax', async t => {
   const root=workspace(t);
   const execute=async(executable,args,options)=>{

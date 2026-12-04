@@ -4,8 +4,9 @@ import {execute} from '../../src/commands.mjs';
 import {assert,digest,ensure,packageRoot,safePath,snapshot,writeAtomic} from '../../src/lib.mjs';
 import {contractCase} from './contract.mjs';
 import {importerCase} from './importer.mjs';
+import {bookingCase} from './booking.mjs';
 
-export const definitions={'contract-change':contractCase,'quality-importer':importerCase};
+export const definitions={'contract-change':contractCase,'quality-importer':importerCase,'room-booking':bookingCase};
 const marker='QUALITY_RESULT=';
 const env={PYTHONDONTWRITEBYTECODE:'1',PYTHONIOENCODING:'utf-8',NODE_TEST_CONTEXT:undefined};
 const nodeSuiteReporter = `
@@ -101,20 +102,22 @@ export async function probe(definition,root) {
   assert([0,1].includes(result.exitCode),'Quality probe did not finish its assertions');
   return {...data,exitCode:result.exitCode};
 }
-export async function gradeImporter(root) {
+export async function gradeQuality(definition,root) {
   try {
-    const data=await probe(importerCase,root);
-    const criteria=importerCase.families.map(family=>{
+    const data=await probe(definition,root);
+    const criteria=definition.families.map(family=>{
       const checks=data.cases.filter(item=>item.family===family.id);
       assert(checks.length>0,'A quality family has no independent cases');
       const passed=checks.filter(item=>item.passed).length;
       return {id:family.id,status:passed===checks.length?'passed':'failed',evidence:`${family.title}: ${passed}/${checks.length} independent cases passed`};
     });
-    return {accepted:criteria.every(item=>item.status==='passed'),criteria,checks:data.cases.map(item=>({name:item.id,passed:item.passed,details:item.passed?'Independent contract case passed':item.kind})),quality:{families:criteria,cases:data.cases,criticalFailures:data.cases.filter(item=>item.critical&&!item.passed).map(item=>item.id)},limitations:['This is one synthetic standard-library Python contract, not a general software-quality certification.']};
+    return {accepted:criteria.every(item=>item.status==='passed'),criteria,checks:data.cases.map(item=>({name:item.id,passed:item.passed,details:item.passed?'Independent contract case passed':item.kind})),quality:{families:criteria,cases:data.cases,criticalFailures:data.cases.filter(item=>item.critical&&!item.passed).map(item=>item.id)},limitations:['This is one synthetic application contract with selected cases.']};
   } catch(error) {
-    return {accepted:false,criteria:importerCase.families.map(family=>({id:family.id,status:'untested',evidence:'Independent quality evaluation did not finish.'})),checks:[{name:'Independent Python quality probe',passed:false,details:String(error.message).slice(0,300)}],limitations:['No acceptance is inferred from a missing runtime, import failure or incomplete probe.']};
+    return {accepted:false,criteria:definition.families.map(family=>({id:family.id,status:'untested',evidence:'Independent quality evaluation did not finish.'})),checks:[{name:'Independent quality probe',passed:false,details:String(error.message).slice(0,300)}],limitations:['No acceptance is inferred from a missing runtime, import failure or incomplete probe.']};
   }
 }
+
+export function gradeImporter(root) { return gradeQuality(importerCase,root); }
 export async function runQualitySuite(definition,root) {
   const files=Object.keys(readTree(root,definition.testDirectory,{allowMissing:true})).filter(file=>file.endsWith(definition.testExtension));
   if(!files.length)return {exitCode:null,suiteOutcome:'unscored'};
