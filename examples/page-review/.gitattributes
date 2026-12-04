@@ -1,4 +1,0 @@
-*.mjs text eol=lf
-*.json text eol=lf
-baseline/** -text
-scopeway/** -text
