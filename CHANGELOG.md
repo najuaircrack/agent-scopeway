@@ -2,4 +2,4 @@
 
 ## 0.1.0
 
-Initial local release candidate: portable installation, durable tasks, scoped context, four researched rule packs, focused skills, design guidance, command receipts, optional adapters and reproducible agent evaluation. Publication is pending. Verification evidence and measured limits are recorded in docs/benchmarks/pilot.md and docs/completion.md.
+Initial local release candidate with portable installation, durable tasks, scoped context, design guidance, command receipts, and optional adapters. The package build verifies the real npm executable through install, upgrade, and removal. GitHub Actions builds a verified tarball, checksum, and report for a selected ref. [Release workflow](docs/setup/release.md) · [Benchmark evidence](docs/benchmarks/README.md)

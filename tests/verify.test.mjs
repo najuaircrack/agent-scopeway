@@ -47,7 +47,7 @@ test('the release package ships the logo and useful fixtures without repository-
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot(), 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest.dependencies ?? {}), []);
   assert.deepEqual(Object.keys(manifest.optionalDependencies ?? {}), []);
-  for (const hook of ['preinstall', 'install', 'postinstall', 'prepare', 'prepack', 'postpack', 'prepublish']) {
+  for (const hook of ['preinstall', 'install', 'postinstall', 'prepare', 'prepack', 'postpack', 'prepublish', 'prepublishOnly', 'publish', 'postpublish']) {
     assert(!Object.hasOwn(manifest.scripts ?? {}, hook), hook);
   }
   const result = await execute('npm', ['pack', '--dry-run', '--offline', '--ignore-scripts', '--json'], {
@@ -59,11 +59,11 @@ test('the release package ships the logo and useful fixtures without repository-
   for (const expected of ['bin/scopeway.mjs', 'README.md', 'assets/scopeway.svg',
     'bench/fixtures/room-booking/src/bookings.mjs', 'bench/fixtures/dependency-plan/src/plan.mjs',
     'docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json', 'docs/benchmarks/design-comparison.md', 'docs/skills/design.md',
-    'bench/proof-handoff.mjs', 'docs/benchmarks/proof-handoff.md']) {
+    'bench/proof-handoff.mjs', 'docs/benchmarks/proof-handoff.md', 'docs/setup/release.md']) {
     assert(files.has(expected), expected);
   }
   assert.deepEqual([...files].filter(file => /(^|\/)(\.work|\.scopeway|__pycache__)\//.test(file) ||
-    file.startsWith('tests/') || file.includes('landing-review') ||
+    file.startsWith('tests/') || file.startsWith('scripts/') || file.includes('landing-review') ||
     file.startsWith('docs/benchmarks/evidence/') && /\.(?:png|jpe?g|webp|mp4)$/i.test(file)), []);
   const catalog = JSON.parse(fs.readFileSync(path.join(packageRoot(), 'skills', 'catalog.json'), 'utf8'));
   const skillInventory = ['skills/catalog.json', 'skills/' + catalog.licenseFile, ...catalog.skills.flatMap(entry =>

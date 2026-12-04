@@ -20,7 +20,7 @@ A capacity rule is a concrete example. A second session can recover the original
 
 ## Quickstart
 
-From this checkout, preview and install Scopeway into an existing project.
+Use Node.js 22 or later. From the Scopeway checkout, preview and install into an existing project.
 
 ```sh
 node bin/scopeway.mjs init --root "../your-project" --dry-run
@@ -34,7 +34,7 @@ node tools/scopeway.mjs route --file src/example.js --phase verify
 node tools/scopeway.mjs run test
 ```
 
-Version 0.1.0 is a release candidate for Node.js 22+. Use this checkout or build a local tarball with `npm pack`. The installer adds a pinned local CLI and keeps application dependencies, lockfiles, and host permissions under the project's control. [Setup and upgrades](docs/setup/README.md)
+To install from a tarball, build one with `npm run package:check` in the Scopeway checkout and use the npm executable shown in the setup guide. The installer adds a pinned local CLI and keeps application dependencies, lockfiles, and host permissions under the project's control. [Setup and upgrades](docs/setup/README.md) · [Release workflow](docs/setup/release.md)
 
 ## How it works
 
@@ -59,9 +59,10 @@ Start with the installed handoff experiment. The benchmark index also records ma
 From a source checkout:
 
 ```sh
+npm ci --ignore-scripts
 npm test
 npm run check
-npm pack --dry-run
+npm run package:check
 ```
 
 Propose improvements with an affected workflow, a reproducible case, and the result users should observe. The release tarball includes the runtime, documentation and benchmark fixtures. Development tests live in the source repository. [Contributing guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Roadmap](docs/workflows/improvements.md)

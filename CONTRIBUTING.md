@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node.js 22 or later. Run `npm test`, `node bin/scopeway.mjs verify --full`, and `npm pack --dry-run` for the affected release. Keep tests proportional: exercise an observable failure and valid counterexample rather than matching prose or implementation details.
+Use Node.js 22 or later. Bootstrap with `npm ci --ignore-scripts`. Run `npm test` and `npm run check`. For package or release changes, run `npm run package:check` to build and exercise the tarball. Exercise an observable failure and a valid counterexample for behavioral changes. [Release workflow](docs/setup/release.md)
 
 Read the owning instructions and current diff before changing behavior. Reuse the canonical task engine, skill catalog and configuration. Keep compatibility and migration consequences visible. Preserve unrelated edits and include a concrete reproduction, changed behavior, relevant verification and remaining limits in a contribution.
 
