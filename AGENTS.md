@@ -2,6 +2,8 @@
 
 Build a portable repository workflow for coding agents. The implementation plan is in docs/implementation-plan.md. The current user request and host policy take precedence. Preserve unrelated edits and private source repositories.
 
+Judge Scopeway by the quality of the work users can ship with it. Preserve the intended user outcome, surface relevant guidance and checks at the point of work, and exercise normal use and meaningful failure paths. Use representative delivered outcomes to support quality claims.
+
 Read the affected entry point, callers, relevant rule packs and tests before editing. Keep shared schemas, runtime contracts and integration under an explicit owner. Do not revert another worker's edits. Keep public files free of private source-project names, operational records, transcripts, credentials and personal paths.
 
 Implement behavior in clear, readable code. Comments must not substitute for working code, tests or documentation. Do not add comments that narrate obvious statements, repeat code, inflate apparent progress or describe unfinished implementation. Retain necessary directives, shebangs, attribution and brief explanations of non-obvious constraints. Put substantial rationale in the owning documentation.

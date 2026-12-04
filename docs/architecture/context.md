@@ -47,6 +47,8 @@ This brief view responds to an observed pilot cost: repeated detail lookups and 
 
 For each selected source ancestry, explicit toolkit routing prefers a nonempty `AGENTS.override.md` over `AGENTS.md`. It never reads global host instructions. This is an explicit reading route; it does not establish which instruction files a running host automatically loaded. Host-native discovery needs its own adapter checks.
 
+Routing by task uses the ancestry of its file and directory claims. An explicit file or module narrows the instruction paths. The route lists registered checks for the selected scope and prioritizes command IDs bound to required task criteria. It reports unregistered proof commands and missing registered inputs. A command suggestion is registry metadata. Run the applicable check explicitly and inspect the resulting receipt.
+
 An exact file with no module entry remains visible and receives ancestry and ownership checks. All current overlapping owners are retained, including active and review claims. Root-module routes retain every current source owner. Owner labels and claims are cooperative metadata, not authenticated identities or permissions.
 
 The router uses the canonical task engine. Corrupt records or an oversized owner inventory cause an explicit refusal instead of a false unowned result. Its metadata precheck bounds the owner store to 1,000 records and 64 MiB before loading complete records.

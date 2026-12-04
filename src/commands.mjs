@@ -20,6 +20,8 @@ export function verifyCommandReceipt(root, relative, { commandId, inputs = [] } 
   const cwd = safePath(root, command.cwd, { allowRoot: true, allowMissing: false });
   assert(fs.statSync(cwd).isDirectory() && (command.cwd === '.' || !policy.reason(command.cwd, true)), 'Registered cwd is not an allowed project directory');
   assert(receipt.exitCode === 0 && receipt.signal === null && receipt.timedOut === false && !receipt.error, 'Receipt did not complete successfully');
+  assert(!/Warning: node:test run\(\) is being called recursively within a test file\. skipping running files\./.test(receipt.errorOutput ?? ''),
+    'Receipt contains a skipped Node test run; rerun the registered command');
   assert(receipt.processTreeTermination === null || receipt.processTreeTermination?.confirmed === true, 'Receipt process cleanup is unconfirmed');
   assert(typeof receipt.observedAt === 'string' && Number.isFinite(Date.parse(receipt.observedAt)) && Date.parse(receipt.observedAt) <= Date.now() + 300000, 'Receipt has an invalid observation time');
   const identity = receipt.inputIdentity;
@@ -103,7 +105,7 @@ export function execute(executable, args, { cwd, input, timeoutMs = 300000, maxO
   const command = resolveExecutable(executable, args);
   const started = performance.now();
   return new Promise((resolve, reject) => {
-    const child = spawn(command.executable, command.args, { cwd, env: { ...process.env, ...env }, shell: false, windowsHide: true, detached:process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] });
+    const child = spawn(command.executable, command.args, { cwd, env: { ...process.env, NODE_TEST_CONTEXT: undefined, ...env }, shell: false, windowsHide: true, detached:process.platform !== 'win32', stdio: ['pipe','pipe','pipe'] });
     let output = '', errorOutput = '', totalBytes = 0, timedOut = false, pendingLine = '', spawnError;
     let closed = false, settled = false, stopping = false, termination = null, terminationDeadline, exitCode = null, signal = null;
     const finish = () => {

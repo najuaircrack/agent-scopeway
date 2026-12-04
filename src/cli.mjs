@@ -17,7 +17,7 @@ task start SPEC_JSON --actor A --expect 0
 task claim|complete ID --actor A --expect N
 task verify ID                       inspect required executed proof, read-only
 task note|submit|amend|handoff|block|pause|cancel|recover ID INPUT_JSON --actor A --expect N
-route [--file FILE|--module ID|--query TEXT|--task ID] [--phase implement|verify|review]
+route [--file FILE|--module ID|--query TEXT|--task ID] [--phase inspect|implement|verify|review]
 search --path PATH --text LITERAL    bounded authorized source search
 rules list|verify|show ID|route --tag TAGS
 skills list [--all|--full]           compact installed skill metadata
@@ -75,8 +75,9 @@ export async function run(args, io = {}) {
     const taskArgs = command === 'task' ? rest : positionals.slice(1);
     if (action === 'status' || action === 'resume' && !taskArgs[0]) result = {schemaVersion:1,tasks:tasks.listTasks(root,options).filter(task=>flags.all || !['done','cancelled'].includes(task.state)).map(task=>({id:task.id,title:task.title,state:task.state,revision:task.revision,owner:task.owner,unfinished:task.criteria.filter(item=>item.required&&item.status!=='passed').map(item=>item.id),...(flags.details ? {nextAction:task.nextAction}: {})}))};
     else if (action === 'resume' || action === 'context') {
-      assert(taskArgs[0],'Task id required'); result = tasks.resumeTask(root,taskArgs[0],{full:action==='context'||Boolean(flags.full)});
-      write(bounded(result,budget)); return result;
+      const full = action==='context'||Boolean(flags.full);
+      assert(taskArgs[0],'Task id required'); result = tasks.resumeTask(root,taskArgs[0],{full});
+      write(bounded(result,full&&!flags.budget?Math.max(budget,64000):budget)); return result;
     } else if (command === 'task' && action === 'verify') {
       assert(taskArgs[0],'Task id required'); result = tasks.taskProofStatus(root,taskArgs[0]);
       if (!result.passed) process.exitCode = 1;

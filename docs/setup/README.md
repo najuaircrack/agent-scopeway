@@ -19,7 +19,7 @@ The installer discovers first-party modules and declared commands without runnin
 
 Canonical runtime code, selected rule packs, selected skills, schemas, profiles and reviewed public documentation live under `.scopeway/runtime/`. Application tasks and project decisions remain project-owned. Runtime exports exclude private paths, arbitrary research, transcripts, task stores, benchmark fixture trees and archives. Original research, coverage and pilot reports use an explicit file allowlist so their links remain usable.
 
-When the repository's Codex adapter is enabled, selected skills receive thin entries under `.agents/skills/scopeway-<id>/SKILL.md`. Their descriptions preserve the canonical trigger text, and their bodies point to the single pinned skill source. These generated entries are a discoverability index; file generation and integrity checks do not prove that a particular host has loaded them in a live session. No user-global skill directory is changed.
+With the default Codex adapter settings, a single `.agents/skills/scopeway-toolkit/SKILL.md` entry directs the agent to the pinned skill catalog. Existing installs that explicitly use individual discovery keep their thin per-skill entries. These files provide local discovery metadata. Live host loading requires its own check. No user-global skill directory is changed.
 
 Existing instructions remain authoritative. The installer cannot resolve every semantic policy conflict from prose; review the integration alongside the target's rules and retain the current user and host authority. Unowned file collisions and modified managed blocks are explicit conflicts and are never forcibly overwritten.
 
