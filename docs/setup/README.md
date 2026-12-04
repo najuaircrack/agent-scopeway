@@ -52,8 +52,10 @@ Existing instructions remain authoritative. The installer cannot resolve every s
 
 ## Use the installed workflow
 
-1. Route an affected file with `node tools/scopeway.mjs route --file <path> --phase verify` to find local instructions, relevant skills and registered checks.
+1. Route an affected file with `node tools/scopeway.mjs route --file <path> --phase verify` to find local instructions, relevant skills and registered checks. For a change set, use `route --files src/entry.mjs test/entry.test.mjs --phase inspect` or repeat `--file`; up to 100 exact files share one context packet. If the complete required context exceeds the byte budget, increase `--budget` or narrow the selection.
 2. Run an applicable check with `node tools/scopeway.mjs run <command-id>`.
 3. On work that needs a handoff, use `status` and `resume <id> --full` to recover its acceptance. Run `task verify <id>` to inspect current proof for a bound task.
+
+To carry an explicit project preference between tasks, save an entry containing `id`, `kind` (`prefer` or `avoid`), `area`, `instruction`, `source` provenance and optional exact `targetFiles`. Run `node tools/scopeway.mjs design preferences add preference.json`; inspect all entries with `design preferences list` and remove one with `design preferences remove <id>`. The project-owned store is `.scopeway/design-preferences.json`. Add `targetFiles` to a design brief to retrieve matching scoped entries; routes also carry applicable entries. Omitted targets apply project-wide preferences only. Review preference text and provenance before sharing it in Git. See the [design and preference workflow](../workflows/design.md) for the full format, bounds and conflict handling.
 
 See the [lifecycle contract](lifecycle.md) for upgrades and removal, the [recovery guide](recovery.md) for interrupted changes, and the [task workflow](../workflows/tasks.md) for evidence binding.

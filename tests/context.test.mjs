@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { run } from '../src/cli.mjs';
 import { createConfig, loadConfig, saveConfig } from '../src/config.mjs';
 import { discover } from '../src/discovery.mjs';
 import { graphIndex, graphQuery, graphStatus, route, search } from '../src/context.mjs';
 import { mutateTask } from '../src/tasks.mjs';
+import { recordDesignPreference } from '../src/preferences.mjs';
+import { applyInstall, applyRemove, applyUpgrade } from '../src/install.mjs';
 
 function fixture(t) {
   const scratch = fileURLToPath(new URL('../.work/tests/', import.meta.url));
@@ -342,6 +345,227 @@ test('ordinary CLI routes inline the required rules while full diagnostics remai
   assert.deepEqual(brief.owners, full.owners);
   assert(full.rules.every(rule => rule.show));
   assert(Buffer.byteLength(JSON.stringify(brief)) < Buffer.byteLength(JSON.stringify(full)));
+});
+
+test('change-set routes retain every selected module instruction owner check and exact preference at limit one', async t => {
+  const root = fixture(t);
+  const api = 'packages/api/src/value.mjs', ui = 'packages/ui/src/View.tsx', unmapped = 'other/new.mjs';
+  write(root, 'AGENTS.md', 'Shared instructions');
+  for (const name of ['api', 'ui', 'unrelated']) {
+    write(root, `packages/${name}/package.json`, { name });
+    write(root, `packages/${name}/AGENTS.md`, `${name} instructions`);
+  }
+  write(root, 'packages/ui/AGENTS.override.md', 'Current UI instructions');
+  write(root, api, 'export const value = true;');
+  write(root, ui, 'export const View = () => null;');
+  const config = createConfig(root, discover(root));
+  config.commands = Object.fromEntries(['api', 'ui', 'unrelated'].map(name => [`${name}:tests`, {
+    executable: 'node', args: ['--test'], cwd: `packages/${name}`, inputs: ['.scopeway/config.json']
+  }]));
+  saveConfig(root, config);
+  start(root, 'api-owner', [api]);
+  start(root, 'ui-owner', ['packages/ui/']);
+  start(root, 'unmapped-owner', ['other/']);
+  const global = { id: 'clear-labels', kind: 'prefer', area: 'copy', instruction: 'Use concrete product labels.', source: 'Explicit fixture user preference' };
+  const apiPreference = { ...global, id: 'api-code', area: 'code', targetFiles: [api] };
+  const uiPreference = { ...global, id: 'ui-copy', targetFiles: [ui] };
+  for (const item of [global, apiPreference, uiPreference, { ...global, id: 'unrelated-copy', targetFiles: ['packages/unrelated/src/Page.tsx'] }]) recordDesignPreference(root, item);
+  const beforeConfig = fs.readFileSync(path.join(root, '.scopeway/config.json'));
+  const beforePreferences = fs.readFileSync(path.join(root, '.scopeway/design-preferences.json'));
+  const files = [api, ui, unmapped];
+  for (const compact of [true, false]) {
+    const packet = await route(root, { files, compact, limit: 1, budget: 30000 });
+    assert.deepEqual(packet.selection.files, files);
+    assert.equal(packet.selection.file, undefined);
+    assert.deepEqual(packet.navigation.source.paths, files);
+    assert.deepEqual(packet.modules.map(module => module.path).sort(), ['packages/api', 'packages/ui']);
+    assert.equal(packet.omitted.modules, 0);
+    assert.deepEqual(packet.instructions, ['AGENTS.md', 'packages/api/AGENTS.md', 'packages/ui/AGENTS.override.md']);
+    assert.deepEqual(packet.owners.map(owner => owner.task).sort(), ['api-owner', 'ui-owner', 'unmapped-owner']);
+    assert.equal(packet.ownership.complete, true);
+    assert.deepEqual(packet.unmapped, [unmapped]);
+    assert(packet.warnings.some(warning => /no module mapping/.test(warning)));
+    assert(packet.warnings.some(warning => /does not exist yet/.test(warning)));
+    assert.deepEqual(packet.commands.map(command => command.id).sort(), ['api:tests', 'ui:tests']);
+    assert.equal(packet.omitted.commands, 0);
+    assert.deepEqual(packet.recordedPreferences, [global, apiPreference, uiPreference]);
+    assert(packet.tags.includes('frontend'));
+  }
+  assert.deepEqual(fs.readFileSync(path.join(root, '.scopeway/config.json')), beforeConfig);
+  assert.deepEqual(fs.readFileSync(path.join(root, '.scopeway/design-preferences.json')), beforePreferences);
+  assert.equal(fs.existsSync(path.join(root, '.scopeway/graph.json')), false);
+});
+
+test('route preferences use exact file and task claims without inferring directory or module matches', async t => {
+  const root = fixture(t);
+  const api = 'packages/api/src/value.mjs', ui = 'packages/ui/src/View.tsx';
+  write(root, 'packages/api/package.json', { name: 'api' });
+  write(root, 'packages/ui/package.json', { name: 'ui' });
+  write(root, api, 'export const value = true;');
+  write(root, ui, 'export const View = () => null;');
+  const global = { id: 'concrete-copy', kind: 'prefer', area: 'copy', instruction: 'Use concrete action labels.', source: 'Explicit fixture user decision' };
+  const scoped = { ...global, id: 'api-style', area: 'code', targetFiles: [api] };
+  const unrelated = { ...global, id: 'ui-style', area: 'visual', targetFiles: [ui] };
+  for (const item of [global, scoped, unrelated]) recordDesignPreference(root, item);
+  assert.deepEqual((await route(root, { file: api, budget: 20000 })).recordedPreferences, [global, scoped]);
+  assert.deepEqual((await route(root, { files: [api, ui], budget: 20000 })).recordedPreferences, [global, scoped, unrelated]);
+  start(root, 'exact-target', [api, 'packages/ui/']);
+  assert.deepEqual((await route(root, { task: 'exact-target', budget: 20000 })).recordedPreferences, [global, scoped]);
+  assert.deepEqual((await route(root, { module: 'packages-ui', budget: 20000 })).recordedPreferences, [global]);
+});
+
+test('change-set routing normalizes duplicate selectors and accepts all one hundred exact files', async t => {
+  const root = fixture(t);
+  write(root, 'package.json', { name: 'many-files' });
+  write(root, 'src/value.mjs', 'export const value = true;');
+  const duplicate = await route(root, { files: ['src/value.mjs', './src/value.mjs', 'src\\value.mjs'], compact: true, budget: 16000 });
+  assert.deepEqual(duplicate.selection.files, ['src/value.mjs']);
+  assert.deepEqual(duplicate.navigation.source.paths, ['src/value.mjs']);
+  const files = Array.from({ length: 100 }, (_, index) => `src/new-${index}.mjs`);
+  const maximum = await route(root, { files, compact: true, budget: 64000 });
+  assert.deepEqual(maximum.selection.files, files);
+  assert.deepEqual(maximum.navigation.source.paths, files);
+  assert.equal(maximum.omitted.modules, 0);
+});
+
+test('invalid change-set selections reject the whole route before returning a partial packet', async t => {
+  const root = fixture(t);
+  write(root, 'packages/api/package.json', { name: 'api' });
+  write(root, 'packages/api/src/value.mjs', 'export const value = true;');
+  write(root, 'packages/ui/package.json', { name: 'ui' });
+  write(root, 'packages/ui/src/View.tsx', 'export const View = () => null;');
+  const api = 'packages/api/src/value.mjs';
+  const cases = [
+    { files: [] }, { files: null }, { files: api }, { files: true },
+    { files: Array.from({ length: 101 }, () => api) },
+    { files: [api, null] }, { files: [api, ''] }, { files: [api, 3] },
+    { files: [api, '../outside.mjs'] }, { files: [api, '/outside.mjs'] },
+    { files: [api, '.env'] }, { files: [api, 'secrets/private.mjs'] },
+    { files: [api, 'dist/generated.mjs'] }, { files: [api, 'docs/agent/tasks/old.mjs'] },
+    { files: [api, 'packages/ui/'] }, { files: [api, 'packages/ui'] },
+    { files: [api], file: api },
+    { files: [api, 'packages/ui/src/View.tsx'], module: 'packages-api' }
+  ];
+  for (const options of cases) await assert.rejects(route(root, options), undefined, JSON.stringify(options));
+  assert.equal(fs.existsSync(path.join(root, '.scopeway')), false);
+});
+
+test('a change-set budget cannot discard selected modules registered checks preferences or task acceptance', async t => {
+  const root = fixture(t);
+  const files = ['packages/one/src/value.mjs', 'packages/two/src/value.mjs'];
+  for (const name of ['one', 'two']) {
+    write(root, `packages/${name}/package.json`, { name });
+    write(root, `packages/${name}/src/value.mjs`, 'export const value = true;');
+  }
+  const config = createConfig(root, discover(root));
+  config.commands = Object.fromEntries(Array.from({ length: 12 }, (_, index) => [`selected-${index}:tests`, {
+    executable: 'node', args: ['--test'], cwd: `packages/${index % 2 ? 'one' : 'two'}`, inputs: files
+  }]));
+  saveConfig(root, config);
+  const preference = { id: 'detailed-style', kind: 'avoid', area: 'visual', instruction: 'Avoid decorative layout. '.repeat(40).trim(), source: 'Explicit fixture user decision', targetFiles: files };
+  recordDesignPreference(root, preference);
+  const criteria = [{ id: 'complete', outcome: 'Retain all meaningful selected context. '.repeat(30).trim() }];
+  start(root, 'selected-task', files, { criteria });
+  const options = { files, task: 'selected-task', compact: true, limit: 1 };
+  const packet = await route(root, { ...options, budget: 30000 });
+  assert.equal(packet.modules.length, 2);
+  assert.equal(packet.commands.length, 12);
+  assert.deepEqual(packet.recordedPreferences, [preference]);
+  assert.equal(packet.task.criteria[0].outcome, criteria[0].outcome);
+  await assert.rejects(route(root, { ...options, budget: 3000 }), /Context exceeds/);
+});
+
+test('the CLI accepts change-set lists and repeated file options with equivalent complete output', async t => {
+  const root = fixture(t);
+  const files = ['src/value.mjs', 'src/other.mjs'];
+  write(root, 'package.json', { name: 'cli-change-set' });
+  for (const file of files) write(root, file, 'export const value = true;');
+  const selections = [
+    ['--files', ...files],
+    ['--file', files[0], '--file', files[1]],
+    [`--file=${files[0]}`, `--file=${files[1]}`]
+  ];
+  let expected;
+  for (const selection of selections) {
+    let output = '';
+    await run(['route', '--root', root, ...selection, '--budget', '16000'], { write: value => { output += value; } });
+    const packet = JSON.parse(output);
+    assert.deepEqual(packet.selection.files, files);
+    assert.deepEqual(packet.navigation.source.paths, files);
+    if (expected) assert.deepEqual(packet, expected);
+    else expected = packet;
+  }
+  for (const selection of [
+    ['--files'], ['--file'], ['--files', files[0], '--file', files[1]],
+    ['--files', files[0], '.env'], ['--files', files[0], '--files', files[1]]
+  ]) await assert.rejects(run(['route', '--root', root, ...selection], { write: () => assert.fail('Partial route output') }));
+  await assert.rejects(run(['route', '--root', root, '--files', ...files, '--budget', '1000'], { write: () => assert.fail('Partial budget output') }), /Context exceeds/);
+  assert.equal(fs.existsSync(path.join(root, '.scopeway')), false);
+});
+
+test('installed public commands carry explicit preferences into briefs and change sets and preserve them through lifecycle changes', t => {
+  const root = fixture(t), target = 'src/View.tsx', other = 'src/Other.tsx';
+  write(root, 'package.json', { name: 'installed-preferences', type: 'module' });
+  write(root, target, 'export const View = () => null;');
+  write(root, other, 'export const Other = () => null;');
+  applyInstall(root);
+  const invoke = (...args) => {
+    const result = spawnSync(process.execPath, ['tools/scopeway.mjs', ...args], {
+      cwd: root, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1048576
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const item = { id: 'product-labels', kind: 'prefer', area: 'copy', instruction: 'Use concrete room labels.', source: 'Explicit fixture user preference', targetFiles: [target] };
+  write(root, '.work/preference.json', item);
+  assert.deepEqual(invoke('design', 'preferences', 'list').preferences, []);
+  assert.equal(invoke('design', 'preferences', 'add', '.work/preference.json').recorded, true);
+  assert.equal(invoke('design', 'preferences', 'add', '.work/preference.json').recorded, false);
+  assert.deepEqual(invoke('design', 'preferences', 'list').preferences, [item]);
+  assert.deepEqual(invoke('route', '--files', target, other, '--budget', '20000').recordedPreferences, [item]);
+  assert.equal(invoke('route', '--file', other, '--budget', '20000').recordedPreferences, undefined);
+  assert.equal(invoke('design', 'brief').recordedPreferences, undefined);
+  const spec = {
+    schemaVersion: 1, audience: 'Library visitors', question: 'Which room has a seat?', primaryAction: 'Find seats',
+    returnPath: 'Return to rooms', direction: 'Existing library identity', facts: ['Availability is fixture data'],
+    constraints: ['Do not imply a live reservation'], targetFiles: [target],
+    interactions: [{ id: 'room', action: 'Choose a room', expected: 'Show available seats', failure: 'A full room reports no seats' }]
+  };
+  write(root, '.work/brief.json', spec);
+  const brief = invoke('design', 'brief', '.work/brief.json');
+  assert.deepEqual(brief.recordedPreferences, [item]);
+  assert.deepEqual(brief.brief.targetFiles, [target]);
+  const store = path.join(root, '.scopeway/design-preferences.json'), before = fs.readFileSync(store);
+  applyUpgrade(root);
+  assert.deepEqual(fs.readFileSync(store), before);
+  const invalid = { ...item, instruction: 'A conflicting replacement' };
+  write(root, '.work/invalid-preference.json', invalid);
+  const refused = spawnSync(process.execPath, ['tools/scopeway.mjs', 'design', 'preferences', 'add', '.work/invalid-preference.json'], {
+    cwd: root, encoding: 'utf8', windowsHide: true, timeout: 30000
+  });
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stdout + refused.stderr, /already exists/);
+  assert.deepEqual(fs.readFileSync(store), before);
+  assert.equal(invoke('design', 'preferences', 'remove', item.id).removed, true);
+  assert.deepEqual(invoke('design', 'preferences', 'list').preferences, []);
+  assert.equal(invoke('design', 'preferences', 'add', '.work/preference.json').recorded, true);
+  const retained = fs.readFileSync(store);
+  applyRemove(root);
+  assert.deepEqual(fs.readFileSync(store), retained);
+  assert.equal(fs.existsSync(path.join(root, '.scopeway/runtime')), false);
+});
+
+test('mixed change sets keep both new composition and existing UI inspection guidance', async t => {
+  const root = fixture(t);
+  write(root, 'src/server.mjs', 'export const ready = true;');
+  const newPage = await route(root, { files: ['src/server.mjs', 'site/new.html'], compact: true, budget: 16000 });
+  assert(newPage.rules.some(rule => rule.id === 'DES-002'));
+  assert(!newPage.rules.some(rule => rule.id === 'DES-001'));
+  write(root, 'site/current.html', '<main>Existing journey</main>');
+  const mixedUI = await route(root, { files: ['site/current.html', 'site/new.html'], compact: true, budget: 16000 });
+  assert(mixedUI.rules.some(rule => rule.id === 'DES-001'));
+  assert(mixedUI.rules.some(rule => rule.id === 'DES-002'));
+  assert.equal(new Set(mixedUI.rules.map(rule => rule.id)).size, mixedUI.rules.length);
 });
 
 test('literal search preserves packages and reports bounded results without executing input', t => {

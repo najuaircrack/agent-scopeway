@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {designBrief} from '../src/design.mjs';
 import {run} from '../src/cli.mjs';
+import {recordDesignPreference, removeDesignPreference} from '../src/preferences.mjs';
 
 const brief = () => ({schemaVersion:1,audience:'First-time library visitors',question:'Is a seat available?',primaryAction:'Find available seats',returnPath:'Return to the catalogue',direction:'Existing public-library visual identity',facts:['Availability is a local fixture'],constraints:['Do not imply live reservations'],interactions:[{id:'seats',action:'Choose a room',expected:'The room capacity and availability update together',failure:'A room with no seats reports no availability without claiming a reservation'}]});
 
@@ -83,4 +84,48 @@ test('the unfamiliar governed example retains every requirement inside the defau
   const packet=designBrief('.',spec);
   assert.deepEqual(packet.taskCriteria.map(item=>item.id),spec.requirements.map(item=>item.id));
   assert(Buffer.byteLength(JSON.stringify(packet,null,2)+'\n')<=10000);
+});
+
+const preference = overrides => ({id:'concise-labels',kind:'prefer',area:'copy',instruction:'Use concise labels that name the available action.',source:'Explicit user decision in the project design review',...overrides});
+
+test('design briefs carry only project-wide and exact target preferences with their provenance',t=>{
+  const root=fixture(t),project=preference(),scoped=preference({id:'quiet-seat-map',kind:'avoid',area:'visual',instruction:'Avoid animated decoration around seat availability.',targetFiles:['site/seat-map.tsx']}),other=preference({id:'admin-density',instruction:'Use compact rows in the management table.',targetFiles:['site/admin.tsx']});
+  for(const item of [project,scoped,other])recordDesignPreference(root,item);
+  assert.deepEqual(designBrief(root).recordedPreferences,[project]);
+  assert.deepEqual(designBrief(root,brief()).recordedPreferences,[project]);
+  const spec={...governedBrief(),targetFiles:['site/seat-map.tsx','site/style.css']},before=structuredClone(spec),packet=designBrief(root,spec);
+  assert.deepEqual(packet.recordedPreferences,[project,scoped]);
+  assert.deepEqual(packet.brief.targetFiles,spec.targetFiles);
+  assert.deepEqual(packet.brief.requirements,before.requirements.map(item=>({...item,required:true})));
+  assert.deepEqual(spec,before);
+  assert.equal(packet.preferences,designBrief(fixture(t)).preferences);
+  assert.deepEqual(designBrief(root,{...brief(),targetFiles:['site/seat-map.tsx.backup']}).recordedPreferences,[project]);
+  removeDesignPreference(root,'concise-labels');
+  assert.equal(designBrief(root).recordedPreferences,undefined);
+  assert.deepEqual(designBrief(root,spec).recordedPreferences,[scoped]);
+});
+
+test('brief target validation applies without storage and preserves the supported list boundary',t=>{
+  const root=fixture(t),targetFiles=Array.from({length:100},(_,index)=>`site/view-${index}.tsx`);
+  assert.deepEqual(designBrief(root,{...brief(),targetFiles}).brief.targetFiles,targetFiles);
+  assert.deepEqual(designBrief(root,{...brief(),targetFiles:[]}).brief.targetFiles,[]);
+  for(const targets of [null,'site/view.tsx',[false],['../outside.tsx'],['site/'],['site/*.tsx'],['./site/view.tsx'],['site/view.tsx','site/view.tsx'],[...targetFiles,'site/overflow.tsx']])assert.throws(()=>designBrief(root,{...brief(),targetFiles:targets}));
+  assert.equal(fs.existsSync(path.join(root,'.scopeway')),false);
+});
+
+test('a malformed preference store cannot masquerade as a brief with no recorded decisions',t=>{
+  const root=fixture(t);
+  fs.mkdirSync(path.join(root,'.scopeway'));
+  fs.writeFileSync(path.join(root,'.scopeway/design-preferences.json'),'{broken');
+  assert.throws(()=>designBrief(root));
+  assert.throws(()=>designBrief(root,brief()));
+});
+
+test('the public brief command retains applicable preferences and refuses to truncate their instructions',async t=>{
+  const root=fixture(t),scoped=preference({targetFiles:['site/seat-map.tsx']}),spec={...brief(),targetFiles:['site/seat-map.tsx']},output=[];
+  recordDesignPreference(root,scoped);
+  fs.writeFileSync(path.join(root,'brief.json'),JSON.stringify(spec));
+  await run(['design','brief','brief.json','--root',root],{write:value=>output.push(value)});
+  assert.deepEqual(JSON.parse(output.join('')).recordedPreferences,[scoped]);
+  await assert.rejects(run(['design','brief','brief.json','--root',root,'--budget','1000'],{write:()=>assert.fail('Partial preference output')}),/Context exceeds/);
 });

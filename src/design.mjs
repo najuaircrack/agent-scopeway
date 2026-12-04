@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assert } from './lib.mjs';
+import { readDesignPreferences } from './preferences.mjs';
 
 const text = (value, label, maximum = 1200) => {
   assert(typeof value === 'string' && value.trim() && value.length <= maximum && !/[\x00-\x1f\x7f]/.test(value), `Invalid design ${label}`);
@@ -101,13 +102,18 @@ export function designBrief(root, spec) {
       'Try swapping in an unrelated product name and image. If the composition works unchanged, revise the hierarchy, grouping, or next action and inspect the new render.'
     ]
   };
-  if (spec === undefined) return result;
+  if (spec === undefined) {
+    const { preferences } = readDesignPreferences(root);
+    return { ...result, ...(preferences.length ? { recordedPreferences: preferences } : {}) };
+  }
   assert(spec !== null && typeof spec === 'object' && !Array.isArray(spec), 'Design brief must be an object');
-  const allowed = ['schemaVersion', 'audience', 'question', 'primaryAction', 'returnPath', 'direction', 'facts', 'constraints', 'interactions', 'requirements', 'system', 'references', 'data'];
+  const allowed = ['schemaVersion', 'audience', 'question', 'primaryAction', 'returnPath', 'direction', 'facts', 'constraints', 'interactions', 'requirements', 'system', 'references', 'data', 'targetFiles'];
   assert(Object.keys(spec).every(key => allowed.includes(key)), 'Design brief has unsupported fields');
   assert(Buffer.byteLength(JSON.stringify(spec)) <= 32768, 'Design brief exceeds its byte budget');
   assert(spec.schemaVersion === 1, 'Unsupported design brief version');
+  const { preferences } = readDesignPreferences(root, { targetFiles: spec.targetFiles === undefined ? [] : spec.targetFiles });
   const brief = { schemaVersion: 1 };
+  if (spec.targetFiles !== undefined) brief.targetFiles = [...spec.targetFiles];
   for (const key of ['audience', 'question', 'primaryAction', 'returnPath', 'direction']) brief[key] = text(spec[key], key);
   brief.facts = list(spec.facts, 'facts');
   brief.constraints = list(spec.constraints, 'constraints');
@@ -125,6 +131,7 @@ export function designBrief(root, spec) {
   if (spec.data !== undefined) brief.data = dataList(spec.data, brief.requirements ?? []);
   return {
     ...result, brief,
+    ...(preferences.length ? { recordedPreferences: preferences } : {}),
     ...(brief.requirements ? { taskCriteria: brief.requirements.map(({ id, instruction, required, proof }) => ({ id, outcome: instruction, required, proof })) } : {}),
     acceptance: [
       { id: 'decision', outcome: `A new visitor can answer: ${brief.question}` },

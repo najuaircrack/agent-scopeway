@@ -19,6 +19,7 @@ task claim|complete ID --actor A --expect N
 task verify ID                       inspect required executed proof, read-only
 task note|submit|amend|handoff|block|pause|cancel|recover ID INPUT_JSON --actor A --expect N
 route [--file FILE|--module ID|--query TEXT|--task ID] [--phase inspect|implement|verify|review]
+route --files FILE...                complete routing for up to 100 changed files
 search --path PATH --text LITERAL    bounded authorized source search
 rules list|verify|show ID|route --tag TAGS
 skills list [--all] [--full] [--category design]
@@ -35,16 +36,47 @@ quality check CONTRACT_JSON EVIDENCE_JSON
 pr run CONTRACT_JSON --out .work/EVIDENCE_JSON
 pr check CONTRACT_JSON [EVIDENCE_JSON] [--base SHA] [--format markdown] [--require]
 design brief [BRIEF_JSON]           compact design, interaction and review plan
+design preferences add SPEC_JSON|list|remove ID
+                                    explicit project preferences with provenance
 bench plan|run|report                controlled local agent comparisons
 
 JSON input paths are repository-relative; '-' reads stdin. No saved command executes on resume.
 `;
 
+function commandFlags(args) {
+  if (!args.includes('route')) return parseFlags(args);
+  // Collect route file selectors before the general parser rejects repeated flags.
+  const remaining = [], files = [];
+  let singles = 0, lists = 0;
+  for (let index = 0; index < args.length; index++) {
+    const match = /^--(file|files)(?:=(.*))?$/.exec(args[index]);
+    if (!match) { remaining.push(args[index]); continue; }
+    if (match[1] === 'file') singles++; else lists++;
+    if (match[2] !== undefined) files.push(match[2]);
+    else {
+      const start = files.length;
+      while (index + 1 < args.length && !args[index + 1].startsWith('--')) {
+        files.push(args[++index]);
+        if (match[1] === 'file') break;
+      }
+      assert(files.length > start, `Route --${match[1]} requires a file`);
+    }
+  }
+  const parsed = parseFlags(remaining);
+  if (parsed.positionals[0] !== 'route') return parseFlags(args);
+  assert(!singles || !lists, 'Use either --file or --files for routing');
+  assert(lists <= 1, 'Duplicate option: --files');
+  assert(parsed.positionals.length === 1, 'Use route --file FILE or --files FILE...');
+  if (singles === 1) parsed.flags.file = files[0];
+  else if (singles || lists) parsed.flags.files = files;
+  return parsed;
+}
+
 export async function run(args, io = {}) {
   const write = io.write ?? (value => process.stdout.write(value));
   const separator = args.indexOf('--');
   const extra = separator < 0 ? [] : args.slice(separator+1);
-  const {flags,positionals} = parseFlags(separator < 0 ? args : args.slice(0,separator));
+  const {flags,positionals} = commandFlags(separator < 0 ? args : args.slice(0,separator));
   const [command,subcommand,...rest] = positionals;
   const root = rootOf(flags.root);
   const options = Object.fromEntries(Object.entries(flags).map(([key,value])=>[key.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase()),value]));
@@ -157,6 +189,14 @@ export async function run(args, io = {}) {
   } else if(command === 'design' && subcommand==='brief') {
     result=(await import('./design.mjs')).designBrief(root,rest[0] ? input(rest[0]) : undefined);
     write(bounded(result,budget));return result;
+  } else if(command === 'design' && subcommand==='preferences') {
+    const preferences = await import('./preferences.mjs');
+    const [action, value, ...unused] = rest;
+    assert(!unused.length && (action === 'list' && value === undefined || ['add', 'remove'].includes(action) && typeof value === 'string'), 'Use design preferences add SPEC_JSON, list or remove ID');
+    result = action === 'list' ? preferences.listDesignPreferences(root)
+      : action === 'add' ? preferences.recordDesignPreference(root, input(value))
+      : preferences.removeDesignPreference(root, value);
+    write(bounded(result,flags.budget ? budget : Math.max(budget,64000)));return result;
   }
   else if(command === 'bench') {const benchmark=await import('./bench.mjs');result=subcommand==='run'?await benchmark.runBenchmark(root,options):subcommand==='report'?benchmark.benchmarkReport(root,options):benchmark.benchmarkPlan(options);}
   else throw new Error(`Unknown command: ${command}; run scopeway help`);

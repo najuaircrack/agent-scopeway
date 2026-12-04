@@ -4,6 +4,7 @@ import { assert, bounded, digest, finiteInteger, overlaps, readJson, safePath, w
 import { loadConfig } from './config.mjs';
 import { ancestorMetadata, discover, inventory, readSource, sourcePolicy } from './discovery.mjs';
 import { designPrinciplesPath } from './design.mjs';
+import { readDesignPreferences } from './preferences.mjs';
 
 const sourceExtensions = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
 const graphEngine = 'scopeway-relative-imports-v1';
@@ -181,12 +182,25 @@ export async function route(root, options = {}) {
   const budget = budgetFor(config, options.budget);
   const limit = finiteInteger(options.limit ?? 5, 'route limit', 1, 50);
   assert(options.query === undefined || typeof options.query === 'string' && options.query.length <= 500, 'Route query must be at most 500 characters');
-  let file = options.file ? slash(options.file).replace(/^\.\//, '') : null;
-  if (file) { safePath(root, file); file = path.posix.normalize(file); assert(!sourcePolicy(root, config).reason(file), 'Route path is protected, generated, historical or unsupported'); }
+  const changeSet = options.files !== undefined;
+  assert(!changeSet || options.file === undefined, 'Use either file or files for routing');
+  assert(!changeSet || Array.isArray(options.files) && options.files.length > 0 && options.files.length <= 100, 'Route files needs 1..100 exact files');
+  const policy = sourcePolicy(root, config);
+  const files = [...new Map((changeSet ? options.files : options.file === undefined ? [] : [options.file]).map(value => {
+    assert(typeof value === 'string' && value.length > 0 && value.trim() === value && !value.endsWith('/') && !value.endsWith('\\'), 'Route file must be an exact repository-relative file');
+    const relative = slash(value).replace(/^\.\//, '');
+    const absolute = safePath(root, relative);
+    const normalized = path.posix.normalize(relative);
+    assert(!policy.reason(normalized), 'Route path is protected, generated, historical or unsupported');
+    assert(!fs.existsSync(absolute) || fs.lstatSync(absolute).isFile(), 'Route file must be an ordinary file');
+    return [fold(normalized), normalized];
+  })).values()];
+  const file = changeSet ? null : files[0] ?? null;
   const discovered = discover(root, { config });
   const modules = config.modules.length ? config.modules : discovered.modules;
   for (const module of modules) { assert(typeof module.id === 'string' && typeof module.path === 'string', 'Invalid configured module'); safePath(root, module.path, { allowRoot: true }); }
   if (options.module) assert(modules.some(module => module.id === options.module), 'Unknown module; inspect discovery or correct the module id');
+  if (changeSet && options.module) assert(files.every(selectedFile => inside(modules.find(module => module.id === options.module).path, selectedFile)), 'Selected module does not cover every route file');
   const state = await taskRecords(root, options.task);
   const taskQuery = options.query ?? state.task?.title;
   const query = words(taskQuery);
@@ -195,8 +209,8 @@ export async function route(root, options = {}) {
     const reasons = [];
     let score = 0;
     if (options.module) { if (module.id !== options.module) return null; score += 1000; reasons.push('exact module'); }
-    if (file) { if (!inside(module.path, file)) return null; score += 100 + module.path.split('/').length * 5; reasons.push('selected file is within module'); }
-    if (!file && !options.module && taskClaims.length) {
+    if (files.length) { if (!files.some(selectedFile => inside(module.path, selectedFile))) return null; score += 100 + module.path.split('/').length * 5; reasons.push(changeSet ? 'selected files overlap module' : 'selected file is within module'); }
+    if (!files.length && !options.module && taskClaims.length) {
       if (taskClaims.some(claim => module.path === '.' || inside(module.path, claim.replace(/\/$/, '')) || inside(claim.replace(/\/$/, ''), module.path))) { score += 50; reasons.push('overlaps task ownership'); }
     }
     const corpus = [module.id, module.path, module.language, ...(module.keywords ?? [])].join(' ').toLowerCase();
@@ -205,41 +219,55 @@ export async function route(root, options = {}) {
     if (query.length && score) reasons.push('matching metadata');
     return { ...module, score, reasons };
   }).filter(Boolean).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-  const selected = matched.slice(0, limit);
-  const claims = file ? [file] : options.task ? taskClaims : selected.map(module => module.path === '.' ? '.' : module.path.replace(/\/$/, '') + '/');
+  const selected = changeSet ? matched : matched.slice(0, limit);
+  const claims = files.length ? files : options.task ? taskClaims : selected.map(module => module.path === '.' ? '.' : module.path.replace(/\/$/, '') + '/');
   const owners = ownersFor(state.tasks, claims);
-  const tags = applicableTags(selected, file, taskQuery, phase);
-  const rules = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, taskQuery, Boolean(file && fs.existsSync(safePath(root,file))));
+  const fileTags = files.map(selectedFile => ({ file: selectedFile, tags: applicableTags(selected.filter(module => inside(module.path, selectedFile)), selectedFile, taskQuery, phase), exists: fs.existsSync(safePath(root, selectedFile)) }));
+  const tags = changeSet ? [...new Set(fileTags.flatMap(entry => entry.tags))] : applicableTags(selected, file, taskQuery, phase);
+  const existingUI = fileTags.some(entry => entry.exists && entry.tags.includes('frontend'));
+  const newUI = fileTags.some(entry => !entry.exists && entry.tags.includes('frontend'));
+  const rules = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, taskQuery, changeSet ? existingUI : Boolean(file && fs.existsSync(safePath(root,file))));
+  if (changeSet && existingUI && newUI && ['inspect', 'implement'].includes(phase)) {
+    const composition = await ruleSuggestions(root, tags, compact ? 3 : 6, compact, phase, taskQuery, false);
+    rules.rules = [...new Map([...rules.rules, ...composition.rules].map(rule => [rule.id, rule])).values()];
+    rules.priority = [...new Set([...rules.priority, ...composition.priority])];
+  }
   const skills = await skillSuggestions(root, tags, 4, taskQuery);
-  const scopes = file ? [file] : !options.module && taskClaims.length ? taskClaims : selected.map(module => module.path + '/');
+  const scopes = files.length ? files : !options.module && taskClaims.length ? taskClaims : selected.map(module => module.path + '/');
   const selectedSources = scopes.map(scope => scope.endsWith('/') ? scope.replace(/^\.\//, '') + '__route_source__' : scope);
-  const verification = verificationCommands(config, scopes.map(scope => scope.replace(/\/$/, '')), state.task, compact ? 3 : limit);
+  const verification = verificationCommands(config, scopes.map(scope => scope.replace(/\/$/, '')), state.task, changeSet ? Infinity : compact ? 3 : limit);
+  const preferenceTargets = files.length ? files : options.task ? taskClaims.filter(claim => !claim.endsWith('/') && !policy.reason(claim, true)) : [];
+  const applicablePreferences = new Map();
+  // Task claims may exceed the public per-call file bound; keep every exact match.
+  for (let offset = 0; offset < Math.max(1, preferenceTargets.length); offset += 100) {
+    for (const preference of readDesignPreferences(root, { targetFiles: preferenceTargets.slice(offset, offset + 100) }).preferences) applicablePreferences.set(preference.id, preference);
+  }
   const warnings = [...discovered.warnings];
   if (skills.warning) warnings.push(skills.warning);
-  const mapped = file ? modules.filter(module => module.path !== '.' && inside(module.path, file)) : [];
   const hasRootModule = modules.some(module => module.path === '.' && (module.manifests?.length || module.observed === false));
-  const unmapped = file && !mapped.length && !hasRootModule ? [file] : [];
+  const unmapped = hasRootModule ? [] : files.filter(selectedFile => !modules.some(module => module.path !== '.' && inside(module.path, selectedFile)));
   if (unmapped.length) warnings.push('Selected file has no module mapping; current instruction and ownership checks still apply.');
   if (!state.complete) warnings.push('Complete ownership inventory is unavailable; do not assume the selected path is unowned.');
-  if (file && !fs.existsSync(safePath(root, file))) warnings.push('Selected source does not exist yet; routing describes its declared boundary.');
+  if (files.some(selectedFile => !fs.existsSync(safePath(root, selectedFile)))) warnings.push('Selected source does not exist yet; routing describes its declared boundary.');
   const coverage = compact ? { complete: discovered.coverage.complete, sourceFiles: discovered.coverage.sourceFiles, manifests: discovered.coverage.manifests, skipped: discovered.coverage.skipped } : discovered.coverage;
   const design = tags.includes('frontend') && config.rules?.selected?.includes('design') ? {
     principles: designPrinciplesPath(root),
     command: 'node tools/scopeway.mjs design brief',
     when: 'New or substantially redesigned UI'
   } : null;
-  const packet = { schemaVersion: 1, kind: 'context-route', phase, rulePriority: rules.priority, ...(compact ? { view: 'brief', expand: 'Use route --full with the same selectors for complete routing metadata.' } : {}), selection: { ...(file ? { file } : {}), ...(options.module ? { module: options.module } : {}), ...(options.task ? { task: options.task } : {}), query: options.query ?? null },
+  const packet = { schemaVersion: 1, kind: 'context-route', phase, rulePriority: rules.priority, ...(compact ? { view: 'brief', expand: 'Use route --full with the same selectors for complete routing metadata.' } : {}), selection: { ...(changeSet ? { files } : file ? { file } : {}), ...(options.module ? { module: options.module } : {}), ...(options.task ? { task: options.task } : {}), query: options.query ?? null },
     modules: compact ? selected.map(({ id, path: modulePath, language, reasons }) => ({ id, path: modulePath, language, reasons })) : selected, instructions: instructionPaths(root, selectedSources, config),
     ...(compact ? {} : { instructionDiscovery: 'Explicit toolkit routing with nearer overrides; verify host-native discovery separately.' }),
     ...(state.task ? { task: taskContract(state.task) } : {}),
     ...(design ? { design } : {}),
+    ...(applicablePreferences.size ? { recordedPreferences: [...applicablePreferences.values()] } : {}),
     owners, ownership: { complete: state.complete, matchedOwners: owners.length, note: 'Cooperative claims are not authenticated identity or a distributed lock.' },
     unmapped, rules: rules.rules, skills: compact ? skills.skills.map(({ id, matchedTags, reference }) => ({ id, matchedTags, reference })) : skills.skills, tags,
     commands: verification.commands, ...(verification.unregistered.length ? { unregisteredProofCommands: verification.unregistered } : {}),
-    navigation: { graph: 'scopeway graph status', source: { paths: file ? [file] : selected.map(module => module.path), command: 'scopeway search --path <path> --text <literal>' }, note: 'Graph indexing is explicit. Missing or stale graphs permit source search.' },
+    navigation: { graph: 'scopeway graph status', source: { paths: files.length ? files : selected.map(module => module.path), command: 'scopeway search --path <path> --text <literal>' }, note: 'Graph indexing is explicit. Missing or stale graphs permit source search.' },
     coverage, warnings, omitted: { modules: matched.length - selected.length, rules: rules.count - rules.rules.length, skills: skills.count - skills.skills.length, commands: verification.omitted },
     nextAction: state.task?.nextAction ?? 'Inspect selected instructions, current source and complete acceptance before editing.' };
-  return finish(packet, budget, compact ? ['skills', 'modules', 'commands'] : ['rules', 'skills', 'modules', 'commands']);
+  return finish(packet, budget, changeSet ? compact ? ['skills'] : ['rules', 'skills'] : compact ? ['skills', 'modules', 'commands'] : ['rules', 'skills', 'modules', 'commands']);
 }
 
 export function search(root, options = {}) {
