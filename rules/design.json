@@ -796,8 +796,8 @@
         "hierarchy"
       ],
       "when": "Choosing density, cards, or page composition.",
-      "instruction": "Lead with the evidence and action the user needs. Use product-specific labels and content, align comparable records, and reserve boundaries for coherent tools or records. Choose density from real content and states.",
-      "verify": "Locate the next action and its evidence in the rendered view. Check an unfamiliar record or longer label and remove decorative grouping or copy that competes with the task.",
+      "instruction": "Choose the real product object that should organize the layout or navigation. Compare two compositions for a new visual direction and bring the action and its evidence into reach on a narrow viewport. Use the established pattern for a scoped fix.",
+      "verify": "Find the first useful record and action in the render. Swap in a different product mentally and identify which structural choice needs to change. Check a longer label or unfamiliar record.",
       "sources": [
         "scopeway-design"
       ]
@@ -1020,7 +1020,7 @@
         "review"
       ],
       "when": "Completing a visual change.",
-      "instruction": "Inspect the actual rendered journey and states affected by the change. Check that real product content makes the next decision and action findable. Exercise a viewport that exposes layout issues and inspect the user's recovery path. Repeat an affected check after correcting a defect.",
+      "instruction": "Inspect the actual rendered journey, first useful action and recovery state. For new composition and redesign work, revise interchangeable hierarchy or visual filler, then inspect the affected view again. Record observed and unobserved checks.",
       "verify": "Record route, state, viewport, check, observed outcome, input identity, and limits.",
       "sources": [
         "scopeway-plan",

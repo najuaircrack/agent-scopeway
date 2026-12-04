@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "id": "scopeway-use-case-and-design",
+  "title": "Verify Scopeway handoff evidence and default design guidance",
+  "objective": "Verify Scopeway handoff evidence and default design guidance",
+  "authorization": "User requested a cleaner benchmark, a concrete Scopeway use case, refreshed marketing and more distinctive default design guidance.",
+  "parentObjective": null,
+  "parentTask": null,
+  "scope": "Repository-local design routing and guidance, public evidence index and reproducible handoff controls.",
+  "currentMilestone": null,
+  "releaseOrder": [],
+  "nextParentMilestone": null,
+  "mode": "solo",
+  "state": "done",
+  "revision": 4,
+  "owner": null,
+  "owns": [
+    "README.md",
+    "package.json",
+    "src/",
+    "rules/",
+    "skills/",
+    "tests/",
+    "bench/",
+    "docs/design/",
+    "docs/benchmarks/",
+    "docs/setup/",
+    "docs/workflows/"
+  ],
+  "resources": [],
+  "dependsOn": [],
+  "criteria": [
+    {
+      "id": "Design",
+      "outcome": "Fresh installations and substantial visual routes expose the product-specific composition and rendered review guidance while ordinary backend routes stay on their normal path.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "design-defaults-check"
+        ],
+        "inputs": [
+          "src/design.mjs",
+          "src/context.mjs",
+          "src/install.mjs",
+          "src/skills.mjs",
+          "rules/design.json",
+          "docs/design/principles.md",
+          "tests/context.test.mjs",
+          "tests/design.test.mjs",
+          "tests/toolkit.test.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "The installed route links to the composition principles, the brief retains the rendered review, and an adjacent backend request leaves design guidance out."
+    },
+    {
+      "id": "Handoff",
+      "outcome": "The real installed CLI carries an exact requirement across a handoff, refuses missing, unrelated or stale proof and accepts a rerun on current inputs.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "handoff-control"
+        ],
+        "inputs": [
+          "bench/proof-handoff.mjs",
+          "src/tasks.mjs",
+          "src/commands.mjs",
+          "src/install.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "The installed CLI passed six controls for exact resume, current evidence, missing and unrelated proof, stale policy data and recovery."
+    },
+    {
+      "id": "Package",
+      "outcome": "The release package contains the usable benchmark and its documentation while the installed runtime omits archived detailed reports.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "design-defaults-check"
+        ],
+        "inputs": [
+          "package.json",
+          "src/install.mjs",
+          "docs/benchmarks/README.md",
+          "docs/benchmarks/proof-handoff.md",
+          "tests/toolkit.test.mjs",
+          "tests/verify.test.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "The release inventory contains the runnable handoff benchmark and documentation. The installed runtime contains the benchmark index and omits the archived pilot."
+    }
+  ],
+  "nextAction": "Inspect task verify and complete the local release record.",
+  "acceptanceIdentity": "87f1d52fbf7400161558640197d68c684c98d2c3b0ff219339d7c51c40755b8a",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": {
+    "actor": "release-owner",
+    "at": "2026-12-04T11:57:56.770Z",
+    "summary": "Verified the installed design guidance, cleaned benchmark entry point and runnable handoff controls.",
+    "changedFiles": [
+      "README.md",
+      "src/design.mjs",
+      "src/context.mjs",
+      "src/install.mjs",
+      "src/skills.mjs",
+      "rules/design.json",
+      "docs/design/principles.md",
+      "tests/context.test.mjs",
+      "tests/design.test.mjs",
+      "tests/toolkit.test.mjs",
+      "bench/proof-handoff.mjs",
+      "src/tasks.mjs",
+      "src/commands.mjs",
+      "package.json",
+      "docs/benchmarks/README.md",
+      "docs/benchmarks/proof-handoff.md",
+      "tests/verify.test.mjs"
+    ],
+    "criteria": [
+      {
+        "id": "Design",
+        "status": "passed",
+        "evidence": "The installed route links to the composition principles, the brief retains the rendered review, and an adjacent backend request leaves design guidance out."
+      },
+      {
+        "id": "Handoff",
+        "status": "passed",
+        "evidence": "The installed CLI passed six controls for exact resume, current evidence, missing and unrelated proof, stale policy data and recovery."
+      },
+      {
+        "id": "Package",
+        "status": "passed",
+        "evidence": "The release inventory contains the runnable handoff benchmark and documentation. The installed runtime contains the benchmark index and omits the archived pilot."
+      }
+    ],
+    "checks": [
+      {
+        "command": "design-defaults-check",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "The installed route links to the composition principles, the brief retains the rendered review, and an adjacent backend request leaves design guidance out. The release inventory contains the runnable handoff benchmark and documentation. The installed runtime contains the benchmark index and omits the archived pilot.",
+        "criteria": [
+          "Design",
+          "Package"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null,
+        "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json"
+      },
+      {
+        "command": "handoff-control",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "The installed CLI passed six controls for exact resume, current evidence, missing and unrelated proof, stale policy data and recovery.",
+        "criteria": [
+          "Handoff"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null,
+        "receipt": ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json"
+      }
+    ],
+    "proofs": [
+      {
+        "criterion": "Design",
+        "commandId": "design-defaults-check",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+        "inputs": [
+          ".scopeway/config.json",
+          "package.json",
+          "README.md",
+          "src/cli.mjs",
+          "src/design.mjs",
+          "src/context.mjs",
+          "src/config.mjs",
+          "src/install.mjs",
+          "src/skills.mjs",
+          "src/discovery.mjs",
+          "src/lib.mjs",
+          "src/rules.mjs",
+          "src/verify.mjs",
+          "rules/design.json",
+          "skills/catalog.json",
+          "skills/design-preferences/SKILL.md",
+          "docs/design/principles.md",
+          "docs/workflows/design.md",
+          "docs/setup/README.md",
+          "docs/benchmarks/README.md",
+          "docs/benchmarks/proof-handoff.md",
+          "docs/benchmarks/design-results.md",
+          "docs/benchmarks/history.md",
+          "examples/instruction-conformance/brief.json",
+          "tests/context.test.mjs",
+          "tests/design.test.mjs",
+          "tests/toolkit.test.mjs",
+          "tests/verify.test.mjs"
+        ]
+      },
+      {
+        "criterion": "Handoff",
+        "commandId": "handoff-control",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json",
+        "inputs": [
+          ".scopeway/config.json",
+          "package.json",
+          "bench/proof-handoff.mjs",
+          "bin/scopeway.mjs",
+          "src/cli.mjs",
+          "src/commands.mjs",
+          "src/config.mjs",
+          "src/discovery.mjs",
+          "src/install.mjs",
+          "src/lib.mjs",
+          "src/tasks.mjs"
+        ]
+      },
+      {
+        "criterion": "Package",
+        "commandId": "design-defaults-check",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+        "inputs": [
+          ".scopeway/config.json",
+          "package.json",
+          "README.md",
+          "src/cli.mjs",
+          "src/design.mjs",
+          "src/context.mjs",
+          "src/config.mjs",
+          "src/install.mjs",
+          "src/skills.mjs",
+          "src/discovery.mjs",
+          "src/lib.mjs",
+          "src/rules.mjs",
+          "src/verify.mjs",
+          "rules/design.json",
+          "skills/catalog.json",
+          "skills/design-preferences/SKILL.md",
+          "docs/design/principles.md",
+          "docs/workflows/design.md",
+          "docs/setup/README.md",
+          "docs/benchmarks/README.md",
+          "docs/benchmarks/proof-handoff.md",
+          "docs/benchmarks/design-results.md",
+          "docs/benchmarks/history.md",
+          "examples/instruction-conformance/brief.json",
+          "tests/context.test.mjs",
+          "tests/design.test.mjs",
+          "tests/toolkit.test.mjs",
+          "tests/verify.test.mjs"
+        ]
+      }
+    ],
+    "review": {
+      "actor": "release-owner",
+      "method": "local",
+      "evidence": "Reviewed the recorded CLI controls, matched design measurements and active benchmark links."
+    },
+    "limitations": [
+      "The new default design guidance is verified through installed routing. A fresh matched visual study of the revised guidance is pending."
+    ],
+    "nextAction": "Inspect task verify and complete the local release record.",
+    "integrationEvidence": null,
+    "acceptanceIdentity": "87f1d52fbf7400161558640197d68c684c98d2c3b0ff219339d7c51c40755b8a",
+    "snapshots": {
+      "README.md": "924478aa236a44c25925f3e624f6c813b19dd8a79b0ceabd2f7988c233b9785b",
+      "src/design.mjs": "a950795568b78662e390c34f46390dacbbcae57c6ca2acdbce11b0a959229521",
+      "src/context.mjs": "0d593e64afa5d9c9a18962ccaf235c416162d9c0fc6431e116e7f0d05176e716",
+      "src/install.mjs": "a05c4f9b4754550a24d13e78eb91cb034a315c2f4b4cac250f5bfb21520dd392",
+      "src/skills.mjs": "e4559178b2e95db7249f54d0d5599db8ef9c2841b313f3d9b99962b07e79810e",
+      "rules/design.json": "232d433bfa2fd540ed4d37425e849b05a29d736fb33c029c8459b554fe2a1796",
+      "docs/design/principles.md": "f70b0917f8a6976929baed183ed199c38afa215b64651781ffb937ef0467eee5",
+      "tests/context.test.mjs": "c2b6791baf05b16019a6040ad910d71921e2a1e329ebc4fd589e3452fee4c698",
+      "tests/design.test.mjs": "97bda197ab989b5d341f7fb69c4b59ab860eac2c1c63d6c751ddfde7402c54e3",
+      "tests/toolkit.test.mjs": "71c4ce941a08651a8a4e6c1e3c8bf8be7e1e1f25ea97c3dfdf208f1bbb132fee",
+      "bench/proof-handoff.mjs": "59da6197ec8f8306c751b7075f1eb38cf4cba353a556456960e9035f92325962",
+      "src/tasks.mjs": "2f55cf582d32f43c63016bf69353e4a12013b9325fcff0e43eb950264ae66a2a",
+      "src/commands.mjs": "79b05e5d1d397d200e23ab0986ee6c3b59957eef8f7dec46b84917074af7dd53",
+      "package.json": "a4efdb3db76158268a604518214d4d9a15b09ff67a0d6de57eef6224ca1b5428",
+      "docs/benchmarks/README.md": "02a3c23a69c3687ae0ab33c8839bc5fa315a34c9901fef34f5afdfa9fe370d85",
+      "docs/benchmarks/proof-handoff.md": "03e9b1b5aa3815b3565b27f84d96cd37f02619191bb9f3a4b8d110a770de1225",
+      "tests/verify.test.mjs": "d311d6d7da38f034d9d49c64beb520ecacfda8863b663c4c1e707b8d1acd5435"
+    },
+    "evidenceInputs": [
+      ".scopeway/config.json",
+      "src/design.mjs",
+      "src/context.mjs",
+      "src/install.mjs",
+      "src/skills.mjs",
+      "rules/design.json",
+      "docs/design/principles.md",
+      "tests/context.test.mjs",
+      "tests/design.test.mjs",
+      "tests/toolkit.test.mjs",
+      "bench/proof-handoff.mjs",
+      "src/tasks.mjs",
+      "src/commands.mjs",
+      "package.json",
+      "docs/benchmarks/README.md",
+      "docs/benchmarks/proof-handoff.md",
+      "tests/verify.test.mjs",
+      "README.md",
+      "src/cli.mjs",
+      "src/config.mjs",
+      "src/discovery.mjs",
+      "src/lib.mjs",
+      "src/rules.mjs",
+      "src/verify.mjs",
+      "skills/catalog.json",
+      "skills/design-preferences/SKILL.md",
+      "docs/workflows/design.md",
+      "docs/setup/README.md",
+      "docs/benchmarks/design-results.md",
+      "docs/benchmarks/history.md",
+      "examples/instruction-conformance/brief.json",
+      ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+      "bin/scopeway.mjs",
+      ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json"
+    ],
+    "inputSnapshots": {
+      ".scopeway/config.json": "43b549f501122ca19dc3cc3080c234b7b4310f3816d41fa295c661647b76afe2",
+      "src/design.mjs": "a950795568b78662e390c34f46390dacbbcae57c6ca2acdbce11b0a959229521",
+      "src/context.mjs": "0d593e64afa5d9c9a18962ccaf235c416162d9c0fc6431e116e7f0d05176e716",
+      "src/install.mjs": "a05c4f9b4754550a24d13e78eb91cb034a315c2f4b4cac250f5bfb21520dd392",
+      "src/skills.mjs": "e4559178b2e95db7249f54d0d5599db8ef9c2841b313f3d9b99962b07e79810e",
+      "rules/design.json": "232d433bfa2fd540ed4d37425e849b05a29d736fb33c029c8459b554fe2a1796",
+      "docs/design/principles.md": "f70b0917f8a6976929baed183ed199c38afa215b64651781ffb937ef0467eee5",
+      "tests/context.test.mjs": "c2b6791baf05b16019a6040ad910d71921e2a1e329ebc4fd589e3452fee4c698",
+      "tests/design.test.mjs": "97bda197ab989b5d341f7fb69c4b59ab860eac2c1c63d6c751ddfde7402c54e3",
+      "tests/toolkit.test.mjs": "71c4ce941a08651a8a4e6c1e3c8bf8be7e1e1f25ea97c3dfdf208f1bbb132fee",
+      "bench/proof-handoff.mjs": "59da6197ec8f8306c751b7075f1eb38cf4cba353a556456960e9035f92325962",
+      "src/tasks.mjs": "2f55cf582d32f43c63016bf69353e4a12013b9325fcff0e43eb950264ae66a2a",
+      "src/commands.mjs": "79b05e5d1d397d200e23ab0986ee6c3b59957eef8f7dec46b84917074af7dd53",
+      "package.json": "a4efdb3db76158268a604518214d4d9a15b09ff67a0d6de57eef6224ca1b5428",
+      "docs/benchmarks/README.md": "02a3c23a69c3687ae0ab33c8839bc5fa315a34c9901fef34f5afdfa9fe370d85",
+      "docs/benchmarks/proof-handoff.md": "03e9b1b5aa3815b3565b27f84d96cd37f02619191bb9f3a4b8d110a770de1225",
+      "tests/verify.test.mjs": "d311d6d7da38f034d9d49c64beb520ecacfda8863b663c4c1e707b8d1acd5435",
+      "README.md": "924478aa236a44c25925f3e624f6c813b19dd8a79b0ceabd2f7988c233b9785b",
+      "src/cli.mjs": "f0f6cfd5175e36d5871ed5b6a2357c32c968bd6b4263cc6e55ac1129acc1ad12",
+      "src/config.mjs": "aaee98d19970b6d91daa160ccc3f1cddcd73a3df1dc11b4d24680ff59ea9ec71",
+      "src/discovery.mjs": "bff0c7ad90929ca55fe1baff322da7144c547b427a3eb329ff88e20e6e6cc03b",
+      "src/lib.mjs": "d929d90b5526f44df3985eb359adce1e96445577022809fac70423225a97ff94",
+      "src/rules.mjs": "d58552ca7521422d5037d347b83a5dd829da904944848a45c47e5b7e7a22c5e0",
+      "src/verify.mjs": "87bea5e654e51769d00671c6e80c6197e806b85f01e35c52fa16d6390ac12832",
+      "skills/catalog.json": "2bef46e082d0bc04392acf2911abc81a177acf57a8f412d4a56386a82e87729d",
+      "skills/design-preferences/SKILL.md": "16f9e8c36c6d0f01493af2a2345e096d0d7fe51e3ff19c3d14b59f642d64fda7",
+      "docs/workflows/design.md": "6863b0dcebe6f43de0396136e8f2c5a2d8fe8548f23c534f22fecee1b9d1bc0c",
+      "docs/setup/README.md": "cd155ced8569ca41a97e273d04bca2b36bd3d113e18a8bba7d37859dd1978ba3",
+      "docs/benchmarks/design-results.md": "b115c2abac19ff41bc79980bf3945b54fc86f4a4472af823020cdb79ab4ae84e",
+      "docs/benchmarks/history.md": "912c2209ef5b82f79f6856a12c81de909648a0d7baaf18ebb75415d826f8a840",
+      "examples/instruction-conformance/brief.json": "3afaafe8bfabcf49db9d4e0a54c29df4db3561d406be8d819c3d875fad37789c",
+      ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json": "0daf626cb603c0651bfef2a4957e47c96a30e793aa9224199dcb35db248eaa21",
+      "bin/scopeway.mjs": "f14e373541b9573993d92be36bc66eafeb9810b0c77a0c6adcd0b6b5a83b775c",
+      ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json": "ed598bcb44382ad93bd1a4872195c12f142480ac38d136df4777e4e025fce24a"
+    }
+  },
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T11:53:54.883Z",
+      "actor": "release-owner",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Run the registered design defaults and handoff checks, then inspect their receipts.",
+      "details": {
+        "contract": {
+          "title": "Verify Scopeway handoff evidence and default design guidance",
+          "objective": "Verify Scopeway handoff evidence and default design guidance",
+          "authorization": "User requested a cleaner benchmark, a concrete Scopeway use case, refreshed marketing and more distinctive default design guidance.",
+          "parentObjective": null,
+          "parentTask": null,
+          "scope": "Repository-local design routing and guidance, public evidence index and reproducible handoff controls.",
+          "currentMilestone": null,
+          "releaseOrder": [],
+          "nextParentMilestone": null,
+          "mode": "solo",
+          "owns": [
+            "README.md",
+            "package.json",
+            "src/",
+            "rules/",
+            "skills/",
+            "tests/",
+            "bench/",
+            "docs/design/",
+            "docs/benchmarks/",
+            "docs/setup/",
+            "docs/workflows/"
+          ],
+          "resources": [],
+          "dependsOn": [],
+          "criteria": [
+            {
+              "id": "Design",
+              "outcome": "Fresh installations and substantial visual routes expose the product-specific composition and rendered review guidance while ordinary backend routes stay on their normal path.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "design-defaults-check"
+                ],
+                "inputs": [
+                  "src/design.mjs",
+                  "src/context.mjs",
+                  "src/install.mjs",
+                  "src/skills.mjs",
+                  "rules/design.json",
+                  "docs/design/principles.md",
+                  "tests/context.test.mjs",
+                  "tests/design.test.mjs",
+                  "tests/toolkit.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "Handoff",
+              "outcome": "The real installed CLI carries an exact requirement across a handoff, refuses missing, unrelated or stale proof and accepts a rerun on current inputs.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "handoff-control"
+                ],
+                "inputs": [
+                  "bench/proof-handoff.mjs",
+                  "src/tasks.mjs",
+                  "src/commands.mjs",
+                  "src/install.mjs"
+                ]
+              }
+            },
+            {
+              "id": "Package",
+              "outcome": "The release package contains the usable benchmark and its documentation while the installed runtime omits archived detailed reports.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "design-defaults-check"
+                ],
+                "inputs": [
+                  "package.json",
+                  "src/install.mjs",
+                  "docs/benchmarks/README.md",
+                  "docs/benchmarks/proof-handoff.md",
+                  "tests/toolkit.test.mjs",
+                  "tests/verify.test.mjs"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T11:53:55.026Z",
+      "actor": "release-owner",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Run the registered design defaults and handoff checks, then inspect their receipts.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T11:57:56.816Z",
+      "actor": "release-owner",
+      "action": "submit",
+      "summary": "Verified the installed design guidance, cleaned benchmark entry point and runnable handoff controls.",
+      "nextAction": "Inspect task verify and complete the local release record.",
+      "details": {
+        "submission": {
+          "actor": "release-owner",
+          "at": "2026-12-04T11:57:56.770Z",
+          "summary": "Verified the installed design guidance, cleaned benchmark entry point and runnable handoff controls.",
+          "changedFiles": [
+            "README.md",
+            "src/design.mjs",
+            "src/context.mjs",
+            "src/install.mjs",
+            "src/skills.mjs",
+            "rules/design.json",
+            "docs/design/principles.md",
+            "tests/context.test.mjs",
+            "tests/design.test.mjs",
+            "tests/toolkit.test.mjs",
+            "bench/proof-handoff.mjs",
+            "src/tasks.mjs",
+            "src/commands.mjs",
+            "package.json",
+            "docs/benchmarks/README.md",
+            "docs/benchmarks/proof-handoff.md",
+            "tests/verify.test.mjs"
+          ],
+          "criteria": [
+            {
+              "id": "Design",
+              "status": "passed",
+              "evidence": "The installed route links to the composition principles, the brief retains the rendered review, and an adjacent backend request leaves design guidance out."
+            },
+            {
+              "id": "Handoff",
+              "status": "passed",
+              "evidence": "The installed CLI passed six controls for exact resume, current evidence, missing and unrelated proof, stale policy data and recovery."
+            },
+            {
+              "id": "Package",
+              "status": "passed",
+              "evidence": "The release inventory contains the runnable handoff benchmark and documentation. The installed runtime contains the benchmark index and omits the archived pilot."
+            }
+          ],
+          "checks": [
+            {
+              "command": "design-defaults-check",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "The installed route links to the composition principles, the brief retains the rendered review, and an adjacent backend request leaves design guidance out. The release inventory contains the runnable handoff benchmark and documentation. The installed runtime contains the benchmark index and omits the archived pilot.",
+              "criteria": [
+                "Design",
+                "Package"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null,
+              "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json"
+            },
+            {
+              "command": "handoff-control",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "The installed CLI passed six controls for exact resume, current evidence, missing and unrelated proof, stale policy data and recovery.",
+              "criteria": [
+                "Handoff"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null,
+              "receipt": ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json"
+            }
+          ],
+          "proofs": [
+            {
+              "criterion": "Design",
+              "commandId": "design-defaults-check",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+              "inputs": [
+                ".scopeway/config.json",
+                "package.json",
+                "README.md",
+                "src/cli.mjs",
+                "src/design.mjs",
+                "src/context.mjs",
+                "src/config.mjs",
+                "src/install.mjs",
+                "src/skills.mjs",
+                "src/discovery.mjs",
+                "src/lib.mjs",
+                "src/rules.mjs",
+                "src/verify.mjs",
+                "rules/design.json",
+                "skills/catalog.json",
+                "skills/design-preferences/SKILL.md",
+                "docs/design/principles.md",
+                "docs/workflows/design.md",
+                "docs/setup/README.md",
+                "docs/benchmarks/README.md",
+                "docs/benchmarks/proof-handoff.md",
+                "docs/benchmarks/design-results.md",
+                "docs/benchmarks/history.md",
+                "examples/instruction-conformance/brief.json",
+                "tests/context.test.mjs",
+                "tests/design.test.mjs",
+                "tests/toolkit.test.mjs",
+                "tests/verify.test.mjs"
+              ]
+            },
+            {
+              "criterion": "Handoff",
+              "commandId": "handoff-control",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json",
+              "inputs": [
+                ".scopeway/config.json",
+                "package.json",
+                "bench/proof-handoff.mjs",
+                "bin/scopeway.mjs",
+                "src/cli.mjs",
+                "src/commands.mjs",
+                "src/config.mjs",
+                "src/discovery.mjs",
+                "src/install.mjs",
+                "src/lib.mjs",
+                "src/tasks.mjs"
+              ]
+            },
+            {
+              "criterion": "Package",
+              "commandId": "design-defaults-check",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+              "inputs": [
+                ".scopeway/config.json",
+                "package.json",
+                "README.md",
+                "src/cli.mjs",
+                "src/design.mjs",
+                "src/context.mjs",
+                "src/config.mjs",
+                "src/install.mjs",
+                "src/skills.mjs",
+                "src/discovery.mjs",
+                "src/lib.mjs",
+                "src/rules.mjs",
+                "src/verify.mjs",
+                "rules/design.json",
+                "skills/catalog.json",
+                "skills/design-preferences/SKILL.md",
+                "docs/design/principles.md",
+                "docs/workflows/design.md",
+                "docs/setup/README.md",
+                "docs/benchmarks/README.md",
+                "docs/benchmarks/proof-handoff.md",
+                "docs/benchmarks/design-results.md",
+                "docs/benchmarks/history.md",
+                "examples/instruction-conformance/brief.json",
+                "tests/context.test.mjs",
+                "tests/design.test.mjs",
+                "tests/toolkit.test.mjs",
+                "tests/verify.test.mjs"
+              ]
+            }
+          ],
+          "review": {
+            "actor": "release-owner",
+            "method": "local",
+            "evidence": "Reviewed the recorded CLI controls, matched design measurements and active benchmark links."
+          },
+          "limitations": [
+            "The new default design guidance is verified through installed routing. A fresh matched visual study of the revised guidance is pending."
+          ],
+          "nextAction": "Inspect task verify and complete the local release record.",
+          "integrationEvidence": null,
+          "acceptanceIdentity": "87f1d52fbf7400161558640197d68c684c98d2c3b0ff219339d7c51c40755b8a",
+          "snapshots": {
+            "README.md": "924478aa236a44c25925f3e624f6c813b19dd8a79b0ceabd2f7988c233b9785b",
+            "src/design.mjs": "a950795568b78662e390c34f46390dacbbcae57c6ca2acdbce11b0a959229521",
+            "src/context.mjs": "0d593e64afa5d9c9a18962ccaf235c416162d9c0fc6431e116e7f0d05176e716",
+            "src/install.mjs": "a05c4f9b4754550a24d13e78eb91cb034a315c2f4b4cac250f5bfb21520dd392",
+            "src/skills.mjs": "e4559178b2e95db7249f54d0d5599db8ef9c2841b313f3d9b99962b07e79810e",
+            "rules/design.json": "232d433bfa2fd540ed4d37425e849b05a29d736fb33c029c8459b554fe2a1796",
+            "docs/design/principles.md": "f70b0917f8a6976929baed183ed199c38afa215b64651781ffb937ef0467eee5",
+            "tests/context.test.mjs": "c2b6791baf05b16019a6040ad910d71921e2a1e329ebc4fd589e3452fee4c698",
+            "tests/design.test.mjs": "97bda197ab989b5d341f7fb69c4b59ab860eac2c1c63d6c751ddfde7402c54e3",
+            "tests/toolkit.test.mjs": "71c4ce941a08651a8a4e6c1e3c8bf8be7e1e1f25ea97c3dfdf208f1bbb132fee",
+            "bench/proof-handoff.mjs": "59da6197ec8f8306c751b7075f1eb38cf4cba353a556456960e9035f92325962",
+            "src/tasks.mjs": "2f55cf582d32f43c63016bf69353e4a12013b9325fcff0e43eb950264ae66a2a",
+            "src/commands.mjs": "79b05e5d1d397d200e23ab0986ee6c3b59957eef8f7dec46b84917074af7dd53",
+            "package.json": "a4efdb3db76158268a604518214d4d9a15b09ff67a0d6de57eef6224ca1b5428",
+            "docs/benchmarks/README.md": "02a3c23a69c3687ae0ab33c8839bc5fa315a34c9901fef34f5afdfa9fe370d85",
+            "docs/benchmarks/proof-handoff.md": "03e9b1b5aa3815b3565b27f84d96cd37f02619191bb9f3a4b8d110a770de1225",
+            "tests/verify.test.mjs": "d311d6d7da38f034d9d49c64beb520ecacfda8863b663c4c1e707b8d1acd5435"
+          },
+          "evidenceInputs": [
+            ".scopeway/config.json",
+            "src/design.mjs",
+            "src/context.mjs",
+            "src/install.mjs",
+            "src/skills.mjs",
+            "rules/design.json",
+            "docs/design/principles.md",
+            "tests/context.test.mjs",
+            "tests/design.test.mjs",
+            "tests/toolkit.test.mjs",
+            "bench/proof-handoff.mjs",
+            "src/tasks.mjs",
+            "src/commands.mjs",
+            "package.json",
+            "docs/benchmarks/README.md",
+            "docs/benchmarks/proof-handoff.md",
+            "tests/verify.test.mjs",
+            "README.md",
+            "src/cli.mjs",
+            "src/config.mjs",
+            "src/discovery.mjs",
+            "src/lib.mjs",
+            "src/rules.mjs",
+            "src/verify.mjs",
+            "skills/catalog.json",
+            "skills/design-preferences/SKILL.md",
+            "docs/workflows/design.md",
+            "docs/setup/README.md",
+            "docs/benchmarks/design-results.md",
+            "docs/benchmarks/history.md",
+            "examples/instruction-conformance/brief.json",
+            ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json",
+            "bin/scopeway.mjs",
+            ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json"
+          ],
+          "inputSnapshots": {
+            ".scopeway/config.json": "43b549f501122ca19dc3cc3080c234b7b4310f3816d41fa295c661647b76afe2",
+            "src/design.mjs": "a950795568b78662e390c34f46390dacbbcae57c6ca2acdbce11b0a959229521",
+            "src/context.mjs": "0d593e64afa5d9c9a18962ccaf235c416162d9c0fc6431e116e7f0d05176e716",
+            "src/install.mjs": "a05c4f9b4754550a24d13e78eb91cb034a315c2f4b4cac250f5bfb21520dd392",
+            "src/skills.mjs": "e4559178b2e95db7249f54d0d5599db8ef9c2841b313f3d9b99962b07e79810e",
+            "rules/design.json": "232d433bfa2fd540ed4d37425e849b05a29d736fb33c029c8459b554fe2a1796",
+            "docs/design/principles.md": "f70b0917f8a6976929baed183ed199c38afa215b64651781ffb937ef0467eee5",
+            "tests/context.test.mjs": "c2b6791baf05b16019a6040ad910d71921e2a1e329ebc4fd589e3452fee4c698",
+            "tests/design.test.mjs": "97bda197ab989b5d341f7fb69c4b59ab860eac2c1c63d6c751ddfde7402c54e3",
+            "tests/toolkit.test.mjs": "71c4ce941a08651a8a4e6c1e3c8bf8be7e1e1f25ea97c3dfdf208f1bbb132fee",
+            "bench/proof-handoff.mjs": "59da6197ec8f8306c751b7075f1eb38cf4cba353a556456960e9035f92325962",
+            "src/tasks.mjs": "2f55cf582d32f43c63016bf69353e4a12013b9325fcff0e43eb950264ae66a2a",
+            "src/commands.mjs": "79b05e5d1d397d200e23ab0986ee6c3b59957eef8f7dec46b84917074af7dd53",
+            "package.json": "a4efdb3db76158268a604518214d4d9a15b09ff67a0d6de57eef6224ca1b5428",
+            "docs/benchmarks/README.md": "02a3c23a69c3687ae0ab33c8839bc5fa315a34c9901fef34f5afdfa9fe370d85",
+            "docs/benchmarks/proof-handoff.md": "03e9b1b5aa3815b3565b27f84d96cd37f02619191bb9f3a4b8d110a770de1225",
+            "tests/verify.test.mjs": "d311d6d7da38f034d9d49c64beb520ecacfda8863b663c4c1e707b8d1acd5435",
+            "README.md": "924478aa236a44c25925f3e624f6c813b19dd8a79b0ceabd2f7988c233b9785b",
+            "src/cli.mjs": "f0f6cfd5175e36d5871ed5b6a2357c32c968bd6b4263cc6e55ac1129acc1ad12",
+            "src/config.mjs": "aaee98d19970b6d91daa160ccc3f1cddcd73a3df1dc11b4d24680ff59ea9ec71",
+            "src/discovery.mjs": "bff0c7ad90929ca55fe1baff322da7144c547b427a3eb329ff88e20e6e6cc03b",
+            "src/lib.mjs": "d929d90b5526f44df3985eb359adce1e96445577022809fac70423225a97ff94",
+            "src/rules.mjs": "d58552ca7521422d5037d347b83a5dd829da904944848a45c47e5b7e7a22c5e0",
+            "src/verify.mjs": "87bea5e654e51769d00671c6e80c6197e806b85f01e35c52fa16d6390ac12832",
+            "skills/catalog.json": "2bef46e082d0bc04392acf2911abc81a177acf57a8f412d4a56386a82e87729d",
+            "skills/design-preferences/SKILL.md": "16f9e8c36c6d0f01493af2a2345e096d0d7fe51e3ff19c3d14b59f642d64fda7",
+            "docs/workflows/design.md": "6863b0dcebe6f43de0396136e8f2c5a2d8fe8548f23c534f22fecee1b9d1bc0c",
+            "docs/setup/README.md": "cd155ced8569ca41a97e273d04bca2b36bd3d113e18a8bba7d37859dd1978ba3",
+            "docs/benchmarks/design-results.md": "b115c2abac19ff41bc79980bf3945b54fc86f4a4472af823020cdb79ab4ae84e",
+            "docs/benchmarks/history.md": "912c2209ef5b82f79f6856a12c81de909648a0d7baaf18ebb75415d826f8a840",
+            "examples/instruction-conformance/brief.json": "3afaafe8bfabcf49db9d4e0a54c29df4db3561d406be8d819c3d875fad37789c",
+            ".work/scopeway/runs/run-1796385235098-f1f2bbe3/receipt.json": "0daf626cb603c0651bfef2a4957e47c96a30e793aa9224199dcb35db248eaa21",
+            "bin/scopeway.mjs": "f14e373541b9573993d92be36bc66eafeb9810b0c77a0c6adcd0b6b5a83b775c",
+            ".work/scopeway/runs/run-1796385248573-9e27c351/receipt.json": "ed598bcb44382ad93bd1a4872195c12f142480ac38d136df4777e4e025fce24a"
+          }
+        }
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T11:57:57.386Z",
+      "actor": "release-owner",
+      "action": "complete",
+      "summary": "Verified the installed design guidance, cleaned benchmark entry point and runnable handoff controls.",
+      "nextAction": "Inspect task verify and complete the local release record.",
+      "details": {
+        "acceptanceIdentity": "87f1d52fbf7400161558640197d68c684c98d2c3b0ff219339d7c51c40755b8a",
+        "submissionAt": "2026-12-04T11:57:56.770Z"
+      }
+    }
+  ],
+  "createdAt": "2026-12-04T11:53:54.871Z",
+  "updatedAt": "2026-12-04T11:57:57.386Z"
+}

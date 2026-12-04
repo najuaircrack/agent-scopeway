@@ -3,6 +3,7 @@ import path from 'node:path';
 import { assert, bounded, digest, finiteInteger, overlaps, readJson, safePath, writeAtomic } from './lib.mjs';
 import { loadConfig } from './config.mjs';
 import { ancestorMetadata, discover, inventory, readSource, sourcePolicy } from './discovery.mjs';
+import { designPrinciplesPath } from './design.mjs';
 
 const sourceExtensions = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
 const graphEngine = 'scopeway-relative-imports-v1';
@@ -98,8 +99,11 @@ function applicableTags(modules, file, query, phase) {
   if (phase === 'verify' || phase === 'review') for (const tag of ['testing', 'verification']) tags.add(tag);
   if (phase === 'review') tags.add('review');
   for (const term of terms) if (term !== 'design') tags.add(term);
-  const uiSignal = /^(frontend|ui|interface|react|vue|svelte|tsx|jsx|html|css|scss|shadcn|boardui|kanban)$/;
-  if (terms.some(term => term.split(/[._-]/).some(part => uiSignal.test(part)))) for (const tag of ['frontend', 'ui', 'design', 'accessibility']) tags.add(tag);
+  const uiSignal = /^(frontend|ui|react|vue|svelte|tsx|jsx|html|css|scss|shadcn|boardui|kanban)$/;
+  const visualRequest = /\b(?:landing page|marketing site|design system|responsive layout|visual regression|user interface)\b/i;
+  if (visualRequest.test(query ?? '') || terms.some(term => term.split(/[._-]/).some(part => uiSignal.test(part)))) {
+    for (const tag of ['frontend', 'ui', 'design', 'accessibility']) tags.add(tag);
+  }
   if (terms.some(term => /backend|api|server|database|php/.test(term))) for (const tag of ['backend', 'api', 'security']) tags.add(tag);
   if (terms.some(term => /auth|permission|tenant|payment|billing|migration|recovery/.test(term))) tags.add('security');
   return [...tags].slice(0, 80);
@@ -219,10 +223,16 @@ export async function route(root, options = {}) {
   if (!state.complete) warnings.push('Complete ownership inventory is unavailable; do not assume the selected path is unowned.');
   if (file && !fs.existsSync(safePath(root, file))) warnings.push('Selected source does not exist yet; routing describes its declared boundary.');
   const coverage = compact ? { complete: discovered.coverage.complete, sourceFiles: discovered.coverage.sourceFiles, manifests: discovered.coverage.manifests, skipped: discovered.coverage.skipped } : discovered.coverage;
+  const design = tags.includes('frontend') && config.rules?.selected?.includes('design') ? {
+    principles: designPrinciplesPath(root),
+    command: 'node tools/scopeway.mjs design brief',
+    when: 'New or substantially redesigned UI'
+  } : null;
   const packet = { schemaVersion: 1, kind: 'context-route', phase, rulePriority: rules.priority, ...(compact ? { view: 'brief', expand: 'Use route --full with the same selectors for complete routing metadata.' } : {}), selection: { ...(file ? { file } : {}), ...(options.module ? { module: options.module } : {}), ...(options.task ? { task: options.task } : {}), query: options.query ?? null },
     modules: compact ? selected.map(({ id, path: modulePath, language, reasons }) => ({ id, path: modulePath, language, reasons })) : selected, instructions: instructionPaths(root, selectedSources, config),
     ...(compact ? {} : { instructionDiscovery: 'Explicit toolkit routing with nearer overrides; verify host-native discovery separately.' }),
     ...(state.task ? { task: taskContract(state.task) } : {}),
+    ...(design ? { design } : {}),
     owners, ownership: { complete: state.complete, matchedOwners: owners.length, note: 'Cooperative claims are not authenticated identity or a distributed lock.' },
     unmapped, rules: rules.rules, skills: compact ? skills.skills.map(({ id, matchedTags, reference }) => ({ id, matchedTags, reference })) : skills.skills, tags,
     commands: verification.commands, ...(verification.unregistered.length ? { unregisteredProofCommands: verification.unregistered } : {}),

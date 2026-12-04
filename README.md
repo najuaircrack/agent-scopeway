@@ -4,7 +4,7 @@
 
 <h1 align="center">Agent Scopeway</h1>
 
-<p align="center"><strong>Keep your coding agent on scope, across changes and sessions.</strong></p>
+<p align="center"><strong>Carry a coding task from request to verified handoff.</strong></p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
@@ -14,7 +14,9 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Scopeway adds a versioned workflow to an existing repository. It helps agents find the applicable instructions and checks, carry the user's exact requirements through interruptions, and attach executed evidence before closing consequential work. The CLI runs locally on Node.js 22+ and installs 54 skills by default, including 30 for design. Instructions load on demand.
+Use Scopeway when a coding task crosses files, people, or sessions and you can name the checks that prove it is done. It gives the agent the applicable repository instructions, keeps your exact acceptance criteria through a handoff, and checks that the evidence still matches the source, tests and data.
+
+A capacity rule is a concrete example. A second session can recover the original requirement and next action. If the published capacity changed after a passing run, task completion requires a current run of the bound check. Try the runnable demonstration with `npm run bench:handoff`. [Observed handoff controls](docs/benchmarks/proof-handoff.md)
 
 ## Quickstart
 
@@ -32,7 +34,7 @@ node tools/scopeway.mjs route --file src/example.js --phase verify
 node tools/scopeway.mjs run test
 ```
 
-Version 0.1.0 is a release candidate. Use this checkout or build a local tarball with `npm pack`. The installer adds a pinned local CLI and leaves application dependencies, lockfiles, and host permissions under the project's control. [Setup and upgrades](docs/setup/README.md)
+Version 0.1.0 is a release candidate for Node.js 22+. Use this checkout or build a local tarball with `npm pack`. The installer adds a pinned local CLI and keeps application dependencies, lockfiles, and host permissions under the project's control. [Setup and upgrades](docs/setup/README.md)
 
 ## How it works
 
@@ -44,11 +46,13 @@ Version 0.1.0 is a release candidate. Use this checkout or build a local tarball
 
 For a small local change, inspect the nearest rules, callers, and tests, then run the ordinary check. Use the durable task workflow when work spans public entry points or sessions. [Task workflow](docs/workflows/tasks.md) · [Verification](docs/workflows/verification.md)
 
-The skill library covers engineering, design, review and task continuity. Design guidance includes pinned adaptations of the official BoardUI and shadcn/ui skills, plus Scopeway-authored guides for dashboards, icons, interaction, and visual systems. One compact discovery entry serves the default Codex adapter. Repository guidance adapters are also available for Claude Code, Cursor, and GitHub Copilot. [Skill library](docs/skills/toolkit.md) · [Design principles](docs/design/principles.md) · [Design skills](docs/skills/design.md) · [Adapters](docs/adapters/README.md)
+For new or substantially redesigned UI, the default workflow asks the agent to choose a real product object to organize the screen, compare two layouts, and inspect the actual first action and recovery state. The rendered design should have a structural reason to look the way it does. Established design systems guide scoped changes. [Design principles](docs/design/principles.md)
+
+Fresh installations include 54 skills on demand, including 30 for design and pinned adaptations of the official BoardUI and shadcn/ui skills. One compact discovery entry serves the default Codex adapter. Repository guidance adapters are also available for Claude Code, Cursor, and GitHub Copilot. [Skill library](docs/skills/toolkit.md) · [Adapters](docs/adapters/README.md)
 
 ## Benchmark evidence
 
-Benchmarks report delivered behavior, test coverage, session completion and resource use separately. The benchmark index lists observed results, retired prototypes, and requirements for future comparisons. [Benchmark evidence](docs/benchmarks/README.md)
+Start with the installed handoff experiment. The benchmark index also records matched coding and design results, including ties, incomplete runs and tradeoffs. [Benchmark evidence](docs/benchmarks/README.md)
 
 ## Contributing
 

@@ -16,8 +16,8 @@ const emptyState = () => ({ hash: null, content: null });
 const sourceDirectories = ['bin', 'src', 'schemas'];
 const documentationDirectories = ['docs/architecture', 'docs/setup', 'docs/workflows', 'docs/design', 'docs/skills', 'docs/adapters'];
 const sourceFiles = ['package.json', 'LICENSE', 'NOTICE', 'README.md', 'assets/scopeway.svg', 'docs/implementation-plan.md',
-  'CONTRIBUTING.md', 'SECURITY.md', 'docs/benchmarks/pilot.md', 'docs/benchmarks/methodology.md', 'docs/research/coverage-map.md',
-  'docs/research/engineering-quality.md', 'docs/research/agent-workflow.md', 'docs/research/security-and-delivery.md', 'docs/research/design-and-skills.md', 'docs/research/apple-conformance.md', 'docs/benchmarks/general-purpose.md', 'docs/benchmarks/evidence/general-contract-20261204/results.json'];
+  'CONTRIBUTING.md', 'SECURITY.md', 'docs/benchmarks/README.md', 'docs/benchmarks/methodology.md', 'docs/research/coverage-map.md',
+  'docs/research/engineering-quality.md', 'docs/research/agent-workflow.md', 'docs/research/security-and-delivery.md', 'docs/research/design-and-skills.md', 'docs/research/apple-conformance.md'];
 const permittedExtensions = new Set(['.mjs', '.js', '.cjs', '.json', '.md', '.txt', '.py', '.sh', '.ps1', '.yaml', '.yml']);
 const excludedNames = new Set(['.git', '.work', 'node_modules', 'private', 'secrets', 'credentials', 'keys', 'sessions', 'transcripts', 'research', 'archive', 'archives', 'tasks', 'logs', 'fixtures', 'benchmarks']);
 const rootMarkers = { start: '<!-- scopeway:begin -->', end: '<!-- scopeway:end -->' };
@@ -37,6 +37,8 @@ Host and current user authority prevail. Preserve this repository's existing sco
 For substantial new work, such as a change spanning public entry points or changing a state contract, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use the scoped instructions, relevant skills and registered checks it returns. For a known small local change, inspect the nearest instructions, diff, affected source, callers and tests, then run the ordinary check. Use \`status\` to find unfinished work and \`resume <id>\` to restore its current acceptance.
 
 Implement behavior in readable working code and meaningful checks. Comments must not replace implementation or narrate obvious statements; preserve required directives, attribution and brief non-obvious reasons. Keep substantial rationale in owning documentation.
+
+For new or substantially redesigned UI, open \`node tools/scopeway.mjs design brief\` and read its design principles before choosing a composition. Let a real product object organize the screen, and review the rendered first action and a recovery state. Revise the structure if a different product could reuse the page by swapping the brand and image. Use existing project tokens and conventions for scoped fixes.
 
 For new substantial code, UI or data acceptance, preserve exact instructions as proof-bound criteria with registered command IDs and source/test/data inputs. Attach returned run receipts to submission checks and use \`node tools/scopeway.mjs task verify <id>\` before completion. Every required criterion in a proof-bound task needs current executed evidence; an unrelated green command or a passing claim cannot replace it. Preserve approved project tokens and distinguish measured fidelity from visual judgment.
 

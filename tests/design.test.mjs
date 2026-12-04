@@ -19,6 +19,8 @@ test('a compact design packet preserves an unfamiliar brief and leaves browser e
   assert.deepEqual(spec,before);
   assert.deepEqual(packet.brief,spec);
   assert.equal(packet.acceptance.find(item=>item.id==='interaction.seats').negativeControl,spec.interactions[0].failure);
+  assert.match(packet.acceptance.find(item=>item.id==='composition').outcome,/structural mismatch/);
+  assert(packet.workflow.some(instruction=>/compare two layouts with real content/.test(instruction)));
   assert.equal(packet.evidence.rendered,'not-observed');
   assert.equal(packet.evidence.interactions,'not-observed');
   assert(Buffer.byteLength(JSON.stringify(packet))<6000);

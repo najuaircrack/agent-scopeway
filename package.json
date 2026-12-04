@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "check": "node bin/scopeway.mjs verify",
-    "bench:plan": "node bin/scopeway.mjs bench plan"
+    "bench:plan": "node bin/scopeway.mjs bench plan",
+    "bench:handoff": "node bench/proof-handoff.mjs"
   },
   "files": [
     "bin", "src", "schemas", "skills", "profiles", "rules", "bench", "examples", "assets/scopeway.svg",
