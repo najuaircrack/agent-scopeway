@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "bench-room-booking-20261204",
+  "title": "Clean old benchmark scratch and run a matched room-booking comparison",
+  "objective": "Provide a new same-task baseline and Scopeway study with independent quality and comparable-effort analytics.",
+  "authorization": "User requested a new paired benchmark and cleanup of old benchmark artifacts. Use the same previously selected AgentRouter profile for the authorized pair.",
+  "parentObjective": null,
+  "parentTask": "user-outcome-workflow-20261204",
+  "scope": "Provide a new same-task baseline and Scopeway study with independent quality and comparable-effort analytics.",
+  "currentMilestone": null,
+  "releaseOrder": [],
+  "nextParentMilestone": null,
+  "mode": "solo",
+  "state": "active",
+  "revision": 2,
+  "owner": "coordinator",
+  "owns": [
+    "README.md",
+    "tests/bench.test.mjs",
+    "bench/paired-report.mjs",
+    "docs/benchmarks/room-booking-results.md",
+    "docs/benchmarks/evidence/room-booking-agentrouter-20261204/"
+  ],
+  "resources": [],
+  "dependsOn": [
+    "user-outcome-workflow-20261204"
+  ],
+  "criteria": [
+    {
+      "id": "Controls",
+      "outcome": "Freeze one shared task and validate the independent reference, original defect and selected semantic faults.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "room-booking-controls"
+        ],
+        "inputs": [
+          "docs/benchmarks/room-booking.md",
+          "bench/scenarios.json",
+          "bench/fixtures/room-booking/README.md",
+          "bench/quality/booking.mjs",
+          "bench/quality/probe-booking.mjs",
+          "src/bench.mjs",
+          "tests/bench.test.mjs",
+          "tests/quality-benchmark.test.mjs"
+        ]
+      },
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "Pair",
+      "outcome": "Observe plain and Scopeway-assisted sessions on the same task and settings and retain actual execution and behavior.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "room-booking-evidence"
+        ],
+        "inputs": [
+          "bench/paired-report.mjs",
+          "docs/benchmarks/room-booking-results.md",
+          "docs/benchmarks/room-booking.md",
+          "docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json"
+        ]
+      },
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "Report",
+      "outcome": "Report observed analytics and uncertainty, review delivered patches, and preserve older evidence after cleaning active scratch.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "room-booking-evidence"
+        ],
+        "inputs": [
+          "bench/paired-report.mjs",
+          "docs/benchmarks/room-booking-results.md",
+          "docs/benchmarks/room-booking.md",
+          "docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json"
+        ]
+      },
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "nextAction": "Observe the active room-booking-agentrouter-20261204 run, then grade both deliveries with bench/paired-report.mjs.",
+  "acceptanceIdentity": "b4c87125b287efaf205729a442958916929464ea48305f46772bae5f7ef52038",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": null,
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T09:33:02.761Z",
+      "actor": "coordinator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Observe the active room-booking-agentrouter-20261204 run, then grade both deliveries with bench/paired-report.mjs.",
+      "details": {
+        "contract": {
+          "title": "Clean old benchmark scratch and run a matched room-booking comparison",
+          "objective": "Provide a new same-task baseline and Scopeway study with independent quality and comparable-effort analytics.",
+          "authorization": "User requested a new paired benchmark and cleanup of old benchmark artifacts. Use the same previously selected AgentRouter profile for the authorized pair.",
+          "parentObjective": null,
+          "parentTask": "user-outcome-workflow-20261204",
+          "scope": "Provide a new same-task baseline and Scopeway study with independent quality and comparable-effort analytics.",
+          "currentMilestone": null,
+          "releaseOrder": [],
+          "nextParentMilestone": null,
+          "mode": "solo",
+          "owns": [
+            "README.md",
+            "tests/bench.test.mjs",
+            "bench/paired-report.mjs",
+            "docs/benchmarks/room-booking-results.md",
+            "docs/benchmarks/evidence/room-booking-agentrouter-20261204/"
+          ],
+          "resources": [],
+          "dependsOn": [
+            "user-outcome-workflow-20261204"
+          ],
+          "criteria": [
+            {
+              "id": "Controls",
+              "outcome": "Freeze one shared task and validate the independent reference, original defect and selected semantic faults.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "room-booking-controls"
+                ],
+                "inputs": [
+                  "docs/benchmarks/room-booking.md",
+                  "bench/scenarios.json",
+                  "bench/fixtures/room-booking/README.md",
+                  "bench/quality/booking.mjs",
+                  "bench/quality/probe-booking.mjs",
+                  "src/bench.mjs",
+                  "tests/bench.test.mjs",
+                  "tests/quality-benchmark.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "Pair",
+              "outcome": "Observe plain and Scopeway-assisted sessions on the same task and settings and retain actual execution and behavior.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "room-booking-evidence"
+                ],
+                "inputs": [
+                  "bench/paired-report.mjs",
+                  "docs/benchmarks/room-booking-results.md",
+                  "docs/benchmarks/room-booking.md",
+                  "docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json"
+                ]
+              }
+            },
+            {
+              "id": "Report",
+              "outcome": "Report observed analytics and uncertainty, review delivered patches, and preserve older evidence after cleaning active scratch.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "room-booking-evidence"
+                ],
+                "inputs": [
+                  "bench/paired-report.mjs",
+                  "docs/benchmarks/room-booking-results.md",
+                  "docs/benchmarks/room-booking.md",
+                  "docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T09:33:02.877Z",
+      "actor": "coordinator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Observe the active room-booking-agentrouter-20261204 run, then grade both deliveries with bench/paired-report.mjs.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    }
+  ],
+  "createdAt": "2026-12-04T09:33:02.750Z",
+  "updatedAt": "2026-12-04T09:33:02.877Z"
+}

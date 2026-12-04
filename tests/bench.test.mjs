@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {runBenchmark} from '../src/bench.mjs';
+import {pairedAnalytics} from '../bench/paired-report.mjs';
 import {digest,packageRoot,safePath} from '../src/lib.mjs';
 import {execute as executeProcess} from '../src/commands.mjs';
 
@@ -20,6 +21,19 @@ function workspace(t) {
 }
 
 const result = overrides => ({exitCode:0,signal:null,timedOut:false,elapsedMs:10,output:'synthetic client 1.0',errorOutput:'',outputBytes:12,processTreeTermination:null,...overrides});
+
+test('paired analytics only calculates deltas for comparable observed results', () => {
+  const baseline={execution:'completed',normalTest:{passed:true},behavior:{accepted:true},agentElapsedMs:100,
+    usage:{total:1000,uncached:300},commands:{attempts:10}};
+  const treatment={...baseline,agentElapsedMs:90,usage:{total:null,uncached:null},commands:{attempts:12}};
+  assert.deepEqual(pairedAnalytics({baseline,treatment}),{
+    completeAcceptedPair:true,agentElapsedMs:{difference:-10,percent:-10},totalTokens:null,uncachedInputTokens:null,
+    commandAttempts:{difference:2,percent:20}
+  });
+  assert.deepEqual(pairedAnalytics({baseline,treatment:{...treatment,execution:'timed-out'}}),{
+    completeAcceptedPair:false,agentElapsedMs:null,totalTokens:null,uncachedInputTokens:null,commandAttempts:null
+  });
+});
 
 test('both matched workspaces and all treatment setup finish before timed execution', async t => {
   const root = workspace(t);

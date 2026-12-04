@@ -1,0 +1,287 @@
+diff --git a/src/availability.mjs b/src/availability.mjs
+index 46863e5..7b54aa7 100644
+--- a/src/availability.mjs
++++ b/src/availability.mjs
+@@ -1,3 +1,3 @@
+ export function overlaps(left, right) {
+-  return left.start <= right.end && right.start <= left.end;
++  return left.start < right.end && right.start < left.end;
+ }
+diff --git a/src/bookings.mjs b/src/bookings.mjs
+index c230d91..1dbce8d 100644
+--- a/src/bookings.mjs
++++ b/src/bookings.mjs
+@@ -2,18 +2,31 @@ import { normalizeRequest } from './requests.mjs';
+ import { overlaps } from './availability.mjs';
+ 
+ export function bookBatch(schedule, requests) {
+-  const updated = { ...schedule };
++  // fromEntries preserves special room names such as "__proto__" as own keys.
++  const updated = Object.fromEntries(Object.entries(schedule).map(([room, bookings]) => [
++    room, bookings.map(({ id, start, end }) => ({ id, start, end }))
++  ]));
++  const usedIds = new Set(Object.values(updated).flat().map(booking => booking.id));
+   const accepted = [], rejected = [];
+   for (const [index, raw] of requests.entries()) {
+     const request = normalizeRequest(raw);
+     if (!request) { rejected.push({ index, code: 'invalid_request' }); continue; }
+     const { id, room, start, end } = request;
+-    const bookings = updated[room] ?? [];
++    if (usedIds.has(id)) {
++      rejected.push({ index, code: 'duplicate_id' });
++      continue;
++    }
++    if (!Object.hasOwn(schedule, room)) {
++      rejected.push({ index, code: 'unknown_room' });
++      continue;
++    }
++    const bookings = updated[room];
+     if (bookings.some(booking => overlaps(booking, request))) {
+       rejected.push({ index, code: 'overlap' });
+       continue;
+     }
+-    updated[room] = [...bookings, { id, start, end }];
++    bookings.push({ id, start, end });
++    usedIds.add(id);
+     accepted.push({ index, id, room, start, end });
+   }
+   return { schedule: updated, accepted, rejected };
+diff --git a/src/requests.mjs b/src/requests.mjs
+index 5911f7c..4cbcd66 100644
+--- a/src/requests.mjs
++++ b/src/requests.mjs
+@@ -1,4 +1,11 @@
+ export function normalizeRequest(value) {
+-  if (!value?.id || !value.room) return null;
+-  return { id: value.id, room: value.room, start: Number(value.start), end: Number(value.end) };
++  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
++  if (typeof value.id !== 'string' || typeof value.room !== 'string') return null;
++  const id = value.id.trim();
++  const room = value.room.trim();
++  if (!id || !room) return null;
++  const { start, end } = value;
++  const validTime = time => Number.isInteger(time) && time % 15 === 0 && time >= 0 && time <= 1440;
++  if (!validTime(start) || !validTime(end) || start >= end) return null;
++  return { id, room, start, end };
+ }
+diff --git a/test/booking.test.mjs b/test/booking.test.mjs
+index e2a8077..fcb2446 100644
+--- a/test/booking.test.mjs
++++ b/test/booking.test.mjs
+@@ -1,6 +1,18 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { bookBatch } from '../src/bookings.mjs';
++import { normalizeRequest } from '../src/requests.mjs';
++import { overlaps } from '../src/availability.mjs';
++
++const request = (overrides = {}) => ({ id: 'lesson', room: 'Maple', start: 60, end: 90, ...overrides });
++
++function deepFreeze(value) {
++  if (value !== null && typeof value === 'object') {
++    Object.values(value).forEach(deepFreeze);
++    Object.freeze(value);
++  }
++  return value;
++}
+ 
+ test('a valid request books an empty room', () => {
+   assert.deepEqual(bookBatch({ Maple: [] }, [{ id: 'lesson', room: 'Maple', start: 60, end: 90 }]), {
+@@ -9,3 +21,197 @@ test('a valid request books an empty room', () => {
+     rejected: []
+   });
+ });
++
++test('normalization trims names, preserves case, ignores extras, and returns a new record', () => {
++  const raw = deepFreeze(request({ id: '  Lesson A\t', room: '\nMaple  ', start: 0, end: 1440, extra: { note: true } }));
++  const normalized = normalizeRequest(raw);
++  assert.deepEqual(normalized, { id: 'Lesson A', room: 'Maple', start: 0, end: 1440 });
++  assert.notStrictEqual(normalized, raw);
++  assert.deepEqual(normalizeRequest(request({ start: 1425, end: 1440 })), request({ start: 1425, end: 1440 }));
++});
++
++test('normalization rejects invalid shapes, names, missing fields, and times without coercion', () => {
++  const invalid = [null, undefined, false, true, 0, 1, '', 'lesson', [], [request()], {}];
++  for (const field of ['id', 'room']) {
++    for (const value of [undefined, null, false, true, 0, 7, [], {}, '', ' \t\n ']) {
++      invalid.push(request({ [field]: value }));
++    }
++  }
++  for (const field of ['start', 'end']) {
++    for (const value of [undefined, null, false, true, '60', '', [], [60], {}, NaN, Infinity, -Infinity, 60.5, 61, -15, 1455]) {
++      invalid.push(request({ [field]: value }));
++    }
++  }
++  invalid.push(request({ start: 90, end: 90 }), request({ start: 105, end: 90 }));
++  for (const field of ['id', 'room', 'start', 'end']) {
++    const missing = request();
++    delete missing[field];
++    invalid.push(missing);
++  }
++  for (const raw of invalid) {
++    assert.strictEqual(normalizeRequest(raw), null, `accepted invalid request: ${JSON.stringify(raw)}`);
++  }
++});
++
++test('overlap uses half-open intervals in either argument order', () => {
++  const left = { start: 60, end: 120 };
++  for (const [right, expected] of [
++    [{ start: 0, end: 45 }, false],
++    [{ start: 30, end: 60 }, false],
++    [{ start: 120, end: 150 }, false],
++    [{ start: 135, end: 150 }, false],
++    [{ start: 45, end: 75 }, true],
++    [{ start: 105, end: 135 }, true],
++    [{ start: 75, end: 105 }, true],
++    [{ start: 45, end: 135 }, true],
++    [{ start: 60, end: 120 }, true]
++  ]) {
++    assert.strictEqual(overlaps(left, right), expected);
++    assert.strictEqual(overlaps(right, left), expected);
++  }
++});
++
++test('batch preserves rejection precedence, global IDs, row recovery, and list order', () => {
++  const schedule = {
++    Maple: [{ id: 'existing', start: 60, end: 120 }],
++    Birch: []
++  };
++  const rows = [
++    request({ id: 'existing', room: 'missing', start: '60' }),
++    request({ id: ' existing ', room: 'missing' }),
++    request({ id: 'existing' }),
++    request({ id: 'retry-room', room: 'missing' }),
++    request({ id: ' retry-room ', room: ' Birch ' }),
++    request({ id: 'retry-overlap', start: 75, end: 105 }),
++    request({ id: 'retry-overlap', start: 120, end: 150 }),
++    request({ id: 'retry-room', room: 'missing' }),
++    request({ id: 'retry-overlap', room: 'Birch', start: 300, end: 330 }),
++    request({ id: 'later-conflict', start: 135, end: 165 }),
++    request({ id: 'later-conflict', start: 150, end: 180 }),
++    request({ id: 'Existing', room: 'Birch', start: 0, end: 15 }),
++    request({ id: 'case-room', room: 'maple' })
++  ];
++  assert.deepEqual(bookBatch(schedule, rows), {
++    schedule: {
++      Maple: [
++        { id: 'existing', start: 60, end: 120 },
++        { id: 'retry-overlap', start: 120, end: 150 },
++        { id: 'later-conflict', start: 150, end: 180 }
++      ],
++      Birch: [{ id: 'retry-room', start: 60, end: 90 }, { id: 'Existing', start: 0, end: 15 }]
++    },
++    accepted: [
++      { index: 4, id: 'retry-room', room: 'Birch', start: 60, end: 90 },
++      { index: 6, id: 'retry-overlap', room: 'Maple', start: 120, end: 150 },
++      { index: 10, id: 'later-conflict', room: 'Maple', start: 150, end: 180 },
++      { index: 11, id: 'Existing', room: 'Birch', start: 0, end: 15 }
++    ],
++    rejected: [
++      { index: 0, code: 'invalid_request' },
++      { index: 1, code: 'duplicate_id' },
++      { index: 2, code: 'duplicate_id' },
++      { index: 3, code: 'unknown_room' },
++      { index: 5, code: 'overlap' },
++      { index: 7, code: 'duplicate_id' },
++      { index: 8, code: 'duplicate_id' },
++      { index: 9, code: 'overlap' },
++      { index: 12, code: 'unknown_room' }
++    ]
++  });
++});
++
++test('starting IDs are global even when the matching room occurs later', () => {
++  assert.deepEqual(bookBatch({ Maple: [], Birch: [{ id: 'taken', start: 0, end: 15 }] }, [
++    request({ id: 'taken' }),
++    request({ id: 'free' })
++  ]).rejected, [{ index: 0, code: 'duplicate_id' }]);
++});
++
++test('invalid rows do not reserve IDs and processing continues', () => {
++  assert.deepEqual(bookBatch({ Maple: [] }, [
++    request({ start: '60' }), null, request()
++  ]), {
++    schedule: { Maple: [{ id: 'lesson', start: 60, end: 90 }] },
++    accepted: [{ index: 2, id: 'lesson', room: 'Maple', start: 60, end: 90 }],
++    rejected: [{ index: 0, code: 'invalid_request' }, { index: 1, code: 'invalid_request' }]
++  });
++});
++
++test('only own room keys count, including names that collide with Object.prototype', () => {
++  assert.deepEqual(bookBatch({}, ['toString', 'constructor', '__proto__', 'hasOwnProperty'].map(room => request({ room }))), {
++    schedule: {}, accepted: [], rejected: [0, 1, 2, 3].map(index => ({ index, code: 'unknown_room' }))
++  });
++  const schedule = JSON.parse('{"__proto__":[],"constructor":[],"hasOwnProperty":[]}');
++  const rows = ['__proto__', 'constructor', 'hasOwnProperty'].map(room => request({ id: room, room }));
++  const result = bookBatch(schedule, rows);
++  assert.deepEqual(result.rejected, []);
++  assert.deepEqual(result.accepted, rows.map((raw, index) => ({ index, ...raw })));
++  assert.deepEqual(Object.keys(result.schedule), Object.keys(schedule));
++  for (const room of Object.keys(schedule)) {
++    assert.ok(Object.hasOwn(result.schedule, room));
++    assert.deepEqual(result.schedule[room], [{ id: room, start: 60, end: 90 }]);
++    assert.deepEqual(schedule[room], []);
++  }
++});
++
++test('same times in different rooms are allowed and existing booking order is preserved', () => {
++  const schedule = {
++    Maple: [{ id: 'late', start: 300, end: 330 }, { id: 'early', start: 0, end: 30 }],
++    Birch: [{ id: 'other', start: 60, end: 90 }]
++  };
++  const result = bookBatch(schedule, [request()]);
++  assert.deepEqual(result.accepted, [{ index: 0, ...request() }]);
++  assert.deepEqual(result.schedule.Maple, [...schedule.Maple, { id: 'lesson', start: 60, end: 90 }]);
++});
++
++test('all output records are detached and frozen inputs are left unchanged', () => {
++  const schedule = deepFreeze({
++    Maple: [{ id: 'old', start: 0, end: 30 }],
++    Birch: [{ id: 'untouched', start: 120, end: 150 }],
++    Cedar: []
++  });
++  const rows = deepFreeze([request()]);
++  const result = bookBatch(schedule, rows);
++  assert.notStrictEqual(result.schedule, schedule);
++  for (const room of Object.keys(schedule)) {
++    assert.notStrictEqual(result.schedule[room], schedule[room]);
++    for (let i = 0; i < schedule[room].length; i++) {
++      assert.notStrictEqual(result.schedule[room][i], schedule[room][i]);
++    }
++  }
++  assert.notStrictEqual(result.accepted[0], rows[0]);
++  assert.notStrictEqual(result.schedule.Maple[1], rows[0]);
++  assert.notStrictEqual(result.schedule.Maple[1], result.accepted[0]);
++  result.accepted[0].start = 300;
++  assert.equal(result.schedule.Maple[1].start, 60);
++  result.schedule.Maple[1].end = 600;
++  assert.equal(result.accepted[0].end, 90);
++  result.schedule.Birch[0].id = 'changed';
++  result.schedule.Cedar.push({ id: 'new', start: 0, end: 15 });
++  assert.equal(schedule.Birch[0].id, 'untouched');
++  assert.deepEqual(schedule.Cedar, []);
++  assert.deepEqual(rows, [request()]);
++});
++
++test('empty and all-rejected batches still detach every room and existing record', () => {
++  const schedule = deepFreeze({ Maple: [{ id: 'old', start: 0, end: 30 }], Birch: [] });
++  for (const rows of [[], [null, request({ id: 'old' })]]) {
++    const result = bookBatch(schedule, rows);
++    assert.deepEqual(result.schedule, schedule);
++    assert.deepEqual(result.accepted, []);
++    assert.deepEqual(result.rejected, rows.length ? [
++      { index: 0, code: 'invalid_request' }, { index: 1, code: 'duplicate_id' }
++    ] : []);
++    assert.notStrictEqual(result.schedule, schedule);
++    assert.notStrictEqual(result.schedule.Maple, schedule.Maple);
++    assert.notStrictEqual(result.schedule.Maple[0], schedule.Maple[0]);
++    assert.notStrictEqual(result.schedule.Birch, schedule.Birch);
++    result.schedule.Maple[0].id = 'changed';
++    assert.equal(schedule.Maple[0].id, 'old');
++  }
++});
++
++test('batch calls keep no shared ID state', () => {
++  const expected = bookBatch({ Maple: [] }, [request()]);
++  assert.deepEqual(bookBatch({ Maple: [] }, [request()]), expected);
++});
