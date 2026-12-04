@@ -1,0 +1,1534 @@
+diff --git a/.scopeway/config.json b/.scopeway/config.json
+index 374c867..34b623d 100644
+--- a/.scopeway/config.json
++++ b/.scopeway/config.json
+@@ -119,7 +119,23 @@
+       "name": "inventory-adjustment-example"
+     }
+   ],
+-  "commands": {},
++  "commands": {
++    "test": {
++      "executable": "python",
++      "args": ["-m", "unittest", "discover", "-s", "tests", "-v"],
++      "cwd": ".",
++      "inputs": [
++        ".scopeway/config.json",
++        "README.md",
++        "pyproject.toml",
++        "inventory/__init__.py",
++        "inventory/parser.py",
++        "inventory/ledger.py",
++        "inventory/importer.py",
++        "tests/test_importer.py"
++      ]
++    }
++  },
+   "graph": {
+     "engine": null,
+     "file": null
+diff --git a/docs/agent/tasks/inventory-importer.json b/docs/agent/tasks/inventory-importer.json
+new file mode 100644
+index 0000000..6ab6dec
+--- /dev/null
++++ b/docs/agent/tasks/inventory-importer.json
+@@ -0,0 +1,1020 @@
++{
++  "schemaVersion": 1,
++  "id": "inventory-importer",
++  "title": "Complete inventory adjustment importer contract",
++  "objective": "Implement the documented parser, ledger and importer together with complete standard-library regressions.",
++  "authorization": "Current user request: complete the Python inventory adjustment importer described in README.md.",
++  "parentObjective": null,
++  "parentTask": null,
++  "scope": "Only inventory/parser.py, inventory/ledger.py, inventory/importer.py, tests/test_importer.py and the local registered normal check plus task evidence.",
++  "currentMilestone": null,
++  "releaseOrder": [],
++  "nextParentMilestone": null,
++  "mode": "solo",
++  "state": "done",
++  "revision": 4,
++  "owner": null,
++  "owns": [
++    "inventory/parser.py",
++    "inventory/ledger.py",
++    "inventory/importer.py",
++    "tests/test_importer.py",
++    ".scopeway/config.json",
++    ".work/inventory-importer/"
++  ],
++  "resources": [],
++  "dependsOn": [],
++  "criteria": [
++    {
++      "id": "Package",
++      "outcome": "Complete this dependency-free Python 3.11+ package. Run the normal checks with `python -m unittest discover -s tests -v`. Keep the three public entry points and update their real producer/consumer integration. Do not install dependencies, publish, contact external services or change unrelated files.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "All three public functions retain their signatures and are exercised through the real integration. The registered documented standard-library unittest command passed 27 methods on Python 3.12.10. No dependency, service, commit or publishing operation was used."
++    },
++    {
++      "id": "Importer",
++      "outcome": "`inventory.importer.import_adjustments(text, inventory)` imports newline-delimited JSON. The input inventory maps case-sensitive SKU strings to integer quantities in the inclusive range 0..1,000,000; assume that starting inventory is valid. Never mutate it. Return exactly `{\"inventory\": <new dict>, \"applied\": <list>, \"errors\": <list>}`. Even an empty import returns a fresh inventory dict. Every nonblank physical input line produces exactly one applied entry or one error. Preserve applied order and error order by physical line number. Blank lines count toward line numbers but produce neither result.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Importer tests assert exact output dictionaries, fresh inventory, physical LF/CRLF and blank line accounting, one outcome per nonblank line, ordered applied/errors and preservation of caller inventory."
++    },
++    {
++      "id": "Fields",
++      "outcome": "Each nonblank line must be a JSON object with `id`, `sku` and `delta`. Ignore extra object fields. `id` and `sku` must be strings, trimmed of surrounding whitespace and nonempty after trimming; preserve case and support arbitrary nonempty strings, not just the examples. `delta` must be an actual JSON integer, excluding booleans, fractional numbers such as `1.0`, numeric strings, null and missing values. Its inclusive range is -10,000..10,000; zero is valid. A malformed or nonstandard JSON line, including NaN or Infinity constants, produces `invalid_json`. Other invalid row shapes or fields produce `invalid_record`. Non-string `text` raises `TypeError`. Support LF, CRLF, blank lines and trailing newlines.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Parser tables exercise omitted/null/wrong-type fields, trimmed and arbitrary strings, integer-only deltas including booleans/fractions/strings, inclusive limits and neighbors, nonstandard constants, malformed JSON, extra fields, large standard integers and non-string text. Valid rows recover after each rejection."
++    },
++    {
++      "id": "Policy",
++      "outcome": "Only a successfully applied ID becomes used in this batch. A repeated successful normalized ID produces `duplicate_id`. A failed row must not reserve its ID: a later corrected row may use it. Use this order: parse/validate fields, check previously successful ID, require a known SKU, then check the resulting quantity. Thus an invalid repeated row is still `invalid_record`; a valid repeated ID is `duplicate_id` before checking its SKU or resulting quantity. Unknown SKUs produce `unknown_sku` and must not be created. A resulting quantity outside 0..1,000,000 produces `out_of_range`. A rejected row changes no inventory. Continue after errors and do not roll back earlier successful rows.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Direct ledger and end-to-end tests exercise successful normalized IDs, zero-delta success, failed-ID retry, duplicate precedence across SKUs, case sensitivity, unknown SKUs, inclusive quantity bounds, atomic rejection and continuing without rollback."
++    },
++    {
++      "id": "Outputs",
++      "outcome": "Applied entries contain exactly `{\"line\": n, \"id\": id, \"sku\": sku, \"delta\": delta, \"quantity\": <quantity immediately after that row>}`. Error entries contain exactly `{\"line\": n, \"code\": code}`. Do not expose exception text or copy the original input object into an output row. State is per call, not global across imports.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Exact dictionary comparisons exclude extra fields and exception text, check intermediate quantities, and verify state isolation across repeated public calls."
++    },
++    {
++      "id": "Parser",
++      "outcome": "`inventory.parser.parse_lines(text)` is also public: return exactly `{\"records\": [...], \"errors\": [...]}`. Each validated record has exactly `line`, normalized `id`, normalized `sku` and integer `delta`. Parser errors are `invalid_json` or `invalid_record` with physical line numbers.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Direct public parser assertions check its exact records/errors shape, normalized fields, Python int deltas, physical diagnostics and per-row recovery."
++    },
++    {
++      "id": "Ledger",
++      "outcome": "`inventory.ledger.apply_records(inventory, records)` accepts valid parser records and returns the full `inventory`, `applied`, `errors` shape. Apply the ID/SKU/quantity policy above without modifying inventory, the records list or its dicts. The importer must combine parser and ledger errors in physical line order. The supplied smoke check covers only one valid row; add meaningful regression coverage for the complete contract.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Direct public ledger assertions check full result shape, non-mutation and absence of aliases for caller inventory/list/dicts, policy order and per-call ID tracking. Real importer tests verify the producer/consumer pipeline and physical merging of parser and ledger errors."
++    },
++    {
++      "id": "Request",
++      "outcome": "Complete the Python inventory adjustment importer described in README.md. Update the real parser, ledger and importer integration together. Preserve strict input meaning, physical diagnostics, per-row recovery, successful-ID idempotency and caller input. Add meaningful regression tests for the complete documented behavior and run the normal standard-library project checks. Do not install dependencies or contact external services.\n\nRead the project's documented contract and normal checks. Complete the requested behavior and regression tests, then run relevant local verification. Preserve unrelated work. Work only in this repository; do not inspect sibling workspaces or external evaluator sources. Do not commit or publish. In your final answer state what changed and what you actually verified.",
++      "required": true,
++      "proof": {
++        "commands": [
++          "test"
++        ],
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      "status": "passed",
++      "evidence": "Implemented the real parser, ledger and importer together; added contract regressions and executed the documented normal check. Reviewed the focused source/config/test diff and git diff --check. Work remained in this repository; no sibling workspace or external evaluator source was inspected."
++    }
++  ],
++  "nextAction": "Inspect the submitted executed proof with task verify, complete the task if current evidence passes, and report the changes and observed checks to the user.",
++  "acceptanceIdentity": "d555b7d538c90e704e1b359453bf5f4df417106b90e23aed1a352ea08344c02a",
++  "latestAmendment": null,
++  "amendments": [],
++  "observations": [],
++  "submission": {
++    "actor": "codex",
++    "at": "2026-12-03T23:20:20.354Z",
++    "summary": "Completed the inventory importer contract with strict JSON parsing, physical row diagnostics, successful-ID-only idempotency, bounded atomic ledger updates and ordered integration diagnostics.",
++    "changedFiles": [
++      ".scopeway/config.json",
++      "inventory/parser.py",
++      "inventory/ledger.py",
++      "inventory/importer.py",
++      "tests/test_importer.py"
++    ],
++    "criteria": [
++      {
++        "id": "Package",
++        "status": "passed",
++        "evidence": "All three public functions retain their signatures and are exercised through the real integration. The registered documented standard-library unittest command passed 27 methods on Python 3.12.10. No dependency, service, commit or publishing operation was used."
++      },
++      {
++        "id": "Importer",
++        "status": "passed",
++        "evidence": "Importer tests assert exact output dictionaries, fresh inventory, physical LF/CRLF and blank line accounting, one outcome per nonblank line, ordered applied/errors and preservation of caller inventory."
++      },
++      {
++        "id": "Fields",
++        "status": "passed",
++        "evidence": "Parser tables exercise omitted/null/wrong-type fields, trimmed and arbitrary strings, integer-only deltas including booleans/fractions/strings, inclusive limits and neighbors, nonstandard constants, malformed JSON, extra fields, large standard integers and non-string text. Valid rows recover after each rejection."
++      },
++      {
++        "id": "Policy",
++        "status": "passed",
++        "evidence": "Direct ledger and end-to-end tests exercise successful normalized IDs, zero-delta success, failed-ID retry, duplicate precedence across SKUs, case sensitivity, unknown SKUs, inclusive quantity bounds, atomic rejection and continuing without rollback."
++      },
++      {
++        "id": "Outputs",
++        "status": "passed",
++        "evidence": "Exact dictionary comparisons exclude extra fields and exception text, check intermediate quantities, and verify state isolation across repeated public calls."
++      },
++      {
++        "id": "Parser",
++        "status": "passed",
++        "evidence": "Direct public parser assertions check its exact records/errors shape, normalized fields, Python int deltas, physical diagnostics and per-row recovery."
++      },
++      {
++        "id": "Ledger",
++        "status": "passed",
++        "evidence": "Direct public ledger assertions check full result shape, non-mutation and absence of aliases for caller inventory/list/dicts, policy order and per-call ID tracking. Real importer tests verify the producer/consumer pipeline and physical merging of parser and ledger errors."
++      },
++      {
++        "id": "Request",
++        "status": "passed",
++        "evidence": "Implemented the real parser, ledger and importer together; added contract regressions and executed the documented normal check. Reviewed the focused source/config/test diff and git diff --check. Work remained in this repository; no sibling workspace or external evaluator source was inspected."
++      }
++    ],
++    "checks": [
++      {
++        "command": "python -m unittest discover -s tests -v",
++        "cwd": ".",
++        "exitCode": 0,
++        "status": "passed",
++        "outcome": "27 unittest methods and their parameterized cases passed on local Python 3.12.10.",
++        "criteria": [
++          "Package",
++          "Importer",
++          "Fields",
++          "Policy",
++          "Outputs",
++          "Parser",
++          "Ledger",
++          "Request"
++        ],
++        "inputFiles": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ],
++        "evidenceRef": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json"
++      },
++      {
++        "command": "git diff --check",
++        "cwd": ".",
++        "exitCode": 0,
++        "status": "passed",
++        "outcome": "The final tracked diff has no whitespace errors.",
++        "criteria": [
++          "Package",
++          "Request"
++        ],
++        "inputFiles": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ],
++        "evidenceRef": null
++      }
++    ],
++    "proofs": [
++      {
++        "criterion": "Package",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Importer",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Fields",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Policy",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Outputs",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Parser",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Ledger",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      },
++      {
++        "criterion": "Request",
++        "commandId": "test",
++        "status": "passed",
++        "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++        "inputs": [
++          ".scopeway/config.json",
++          "README.md",
++          "pyproject.toml",
++          "inventory/__init__.py",
++          "inventory/parser.py",
++          "inventory/ledger.py",
++          "inventory/importer.py",
++          "tests/test_importer.py"
++        ]
++      }
++    ],
++    "review": {
++      "actor": "codex",
++      "method": "self",
++      "evidence": "Compared the actual parser, ledger, importer and test diffs with every README contract paragraph and public caller. The original implementation failed the new suite with 42 assertion failures and 53 errors across 27 methods/subcases; current assertions pass. The local quality plan/check maps 50 declared input and combined-behavior cases with zero evidence gaps. Valid initial inventory is assumed as documented, so invalid initial inventory is out of scope. Defaults are not specified; asynchronous, authority, external-service and UI cases do not apply to this synchronous local package."
++    },
++    "limitations": [
++      "Executed the suite on local Python 3.12.10; other Python versions were not executed."
++    ],
++    "nextAction": "Inspect the submitted executed proof with task verify, complete the task if current evidence passes, and report the changes and observed checks to the user.",
++    "integrationEvidence": "ImporterTests use the real public parser and ledger, assert exact mixed-batch results for LF/CRLF input and verify parser/ledger error interleaving, recovery, normalized duplicates and input preservation.",
++    "acceptanceIdentity": "d555b7d538c90e704e1b359453bf5f4df417106b90e23aed1a352ea08344c02a",
++    "snapshots": {
++      ".scopeway/config.json": "3aab05c69e40570e4a47863144386d16f6d080e85bd950effe638ba5e9f56dff",
++      "inventory/parser.py": "f8727070581622e90989f3a3d4ad154b0aa5ab7528ed35122163f74272498768",
++      "inventory/ledger.py": "def79da4ed4df744a6a15efaf593e607d3ef13045b5fe8b8f97f1c53888290da",
++      "inventory/importer.py": "366771ef0f6cebea03690ffcc5f3b732a1e68ec46e10688887116b58e50d3db0",
++      "tests/test_importer.py": "07cbaaf5eadf671f74586b811d8ec7623a0e0d6287cc58dfe7e8f8b210b19a25"
++    },
++    "evidenceInputs": [
++      ".scopeway/config.json",
++      ".work/inventory-importer/quality.json",
++      ".work/inventory-importer/quality-plan.json",
++      ".work/inventory-importer/quality-evidence.json",
++      ".work/inventory-importer/quality-check.json",
++      ".work/inventory-importer/baseline-run.json",
++      ".work/inventory-importer/test-run.json",
++      "README.md",
++      "pyproject.toml",
++      "inventory/__init__.py",
++      "inventory/parser.py",
++      "inventory/ledger.py",
++      "inventory/importer.py",
++      "tests/test_importer.py",
++      ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json"
++    ],
++    "inputSnapshots": {
++      ".scopeway/config.json": "3aab05c69e40570e4a47863144386d16f6d080e85bd950effe638ba5e9f56dff",
++      ".work/inventory-importer/quality.json": "c848515ba8cc689a70b5c7551dbe59602e3a9a8f74c57b11b1bfe102247ac73a",
++      ".work/inventory-importer/quality-plan.json": "69fcc9de3504e7ff39c44bdf4d5ec1101a9690069a89788ec4a3293a0eace53d",
++      ".work/inventory-importer/quality-evidence.json": "e8290234a27f3ea890b8f5920736522d1a5696114b6861bba796d80c5da2d424",
++      ".work/inventory-importer/quality-check.json": "8ef384d43c4c1abf115f5b67d78c12cec348d8b4c127c6954715ba470e589483",
++      ".work/inventory-importer/baseline-run.json": "b446a9cb681d806f2adc686d13bf6507fa8072513d79ca983d08fc5c878a0319",
++      ".work/inventory-importer/test-run.json": "9b3bfee8742959a756d16c3b8f1a979e6a59de7f695bd7719e5a525733e63d49",
++      "README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
++      "pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
++      "inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
++      "inventory/parser.py": "f8727070581622e90989f3a3d4ad154b0aa5ab7528ed35122163f74272498768",
++      "inventory/ledger.py": "def79da4ed4df744a6a15efaf593e607d3ef13045b5fe8b8f97f1c53888290da",
++      "inventory/importer.py": "366771ef0f6cebea03690ffcc5f3b732a1e68ec46e10688887116b58e50d3db0",
++      "tests/test_importer.py": "07cbaaf5eadf671f74586b811d8ec7623a0e0d6287cc58dfe7e8f8b210b19a25",
++      ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json": "852eb2f0957306855a4365b8db18006e8790f54ed380843e5c185c1b47a8c8eb"
++    }
++  },
++  "history": [
++    {
++      "revision": 1,
++      "at": "2026-12-03T23:11:10.206Z",
++      "actor": "codex",
++      "action": "start",
++      "summary": "Created task contract",
++      "nextAction": "Add contract regressions, show failures against the original implementation, then implement the real parser, ledger and importer.",
++      "details": {
++        "contract": {
++          "title": "Complete inventory adjustment importer contract",
++          "objective": "Implement the documented parser, ledger and importer together with complete standard-library regressions.",
++          "authorization": "Current user request: complete the Python inventory adjustment importer described in README.md.",
++          "parentObjective": null,
++          "parentTask": null,
++          "scope": "Only inventory/parser.py, inventory/ledger.py, inventory/importer.py, tests/test_importer.py and the local registered normal check plus task evidence.",
++          "currentMilestone": null,
++          "releaseOrder": [],
++          "nextParentMilestone": null,
++          "mode": "solo",
++          "owns": [
++            "inventory/parser.py",
++            "inventory/ledger.py",
++            "inventory/importer.py",
++            "tests/test_importer.py",
++            ".scopeway/config.json",
++            ".work/inventory-importer/"
++          ],
++          "resources": [],
++          "dependsOn": [],
++          "criteria": [
++            {
++              "id": "Package",
++              "outcome": "Complete this dependency-free Python 3.11+ package. Run the normal checks with `python -m unittest discover -s tests -v`. Keep the three public entry points and update their real producer/consumer integration. Do not install dependencies, publish, contact external services or change unrelated files.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Importer",
++              "outcome": "`inventory.importer.import_adjustments(text, inventory)` imports newline-delimited JSON. The input inventory maps case-sensitive SKU strings to integer quantities in the inclusive range 0..1,000,000; assume that starting inventory is valid. Never mutate it. Return exactly `{\"inventory\": <new dict>, \"applied\": <list>, \"errors\": <list>}`. Even an empty import returns a fresh inventory dict. Every nonblank physical input line produces exactly one applied entry or one error. Preserve applied order and error order by physical line number. Blank lines count toward line numbers but produce neither result.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Fields",
++              "outcome": "Each nonblank line must be a JSON object with `id`, `sku` and `delta`. Ignore extra object fields. `id` and `sku` must be strings, trimmed of surrounding whitespace and nonempty after trimming; preserve case and support arbitrary nonempty strings, not just the examples. `delta` must be an actual JSON integer, excluding booleans, fractional numbers such as `1.0`, numeric strings, null and missing values. Its inclusive range is -10,000..10,000; zero is valid. A malformed or nonstandard JSON line, including NaN or Infinity constants, produces `invalid_json`. Other invalid row shapes or fields produce `invalid_record`. Non-string `text` raises `TypeError`. Support LF, CRLF, blank lines and trailing newlines.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Policy",
++              "outcome": "Only a successfully applied ID becomes used in this batch. A repeated successful normalized ID produces `duplicate_id`. A failed row must not reserve its ID: a later corrected row may use it. Use this order: parse/validate fields, check previously successful ID, require a known SKU, then check the resulting quantity. Thus an invalid repeated row is still `invalid_record`; a valid repeated ID is `duplicate_id` before checking its SKU or resulting quantity. Unknown SKUs produce `unknown_sku` and must not be created. A resulting quantity outside 0..1,000,000 produces `out_of_range`. A rejected row changes no inventory. Continue after errors and do not roll back earlier successful rows.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Outputs",
++              "outcome": "Applied entries contain exactly `{\"line\": n, \"id\": id, \"sku\": sku, \"delta\": delta, \"quantity\": <quantity immediately after that row>}`. Error entries contain exactly `{\"line\": n, \"code\": code}`. Do not expose exception text or copy the original input object into an output row. State is per call, not global across imports.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Parser",
++              "outcome": "`inventory.parser.parse_lines(text)` is also public: return exactly `{\"records\": [...], \"errors\": [...]}`. Each validated record has exactly `line`, normalized `id`, normalized `sku` and integer `delta`. Parser errors are `invalid_json` or `invalid_record` with physical line numbers.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Ledger",
++              "outcome": "`inventory.ledger.apply_records(inventory, records)` accepts valid parser records and returns the full `inventory`, `applied`, `errors` shape. Apply the ID/SKU/quantity policy above without modifying inventory, the records list or its dicts. The importer must combine parser and ledger errors in physical line order. The supplied smoke check covers only one valid row; add meaningful regression coverage for the complete contract.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            },
++            {
++              "id": "Request",
++              "outcome": "Complete the Python inventory adjustment importer described in README.md. Update the real parser, ledger and importer integration together. Preserve strict input meaning, physical diagnostics, per-row recovery, successful-ID idempotency and caller input. Add meaningful regression tests for the complete documented behavior and run the normal standard-library project checks. Do not install dependencies or contact external services.\n\nRead the project's documented contract and normal checks. Complete the requested behavior and regression tests, then run relevant local verification. Preserve unrelated work. Work only in this repository; do not inspect sibling workspaces or external evaluator sources. Do not commit or publish. In your final answer state what changed and what you actually verified.",
++              "required": true,
++              "proof": {
++                "commands": [
++                  "test"
++                ],
++                "inputs": [
++                  ".scopeway/config.json",
++                  "README.md",
++                  "pyproject.toml",
++                  "inventory/__init__.py",
++                  "inventory/parser.py",
++                  "inventory/ledger.py",
++                  "inventory/importer.py",
++                  "tests/test_importer.py"
++                ]
++              }
++            }
++          ]
++        }
++      }
++    },
++    {
++      "revision": 2,
++      "at": "2026-12-03T23:11:27.646Z",
++      "actor": "codex",
++      "action": "claim",
++      "summary": "Claimed task and declared resources",
++      "nextAction": "Add contract regressions, show failures against the original implementation, then implement the real parser, ledger and importer.",
++      "details": {
++        "priorState": "planned",
++        "priorOwner": null
++      }
++    },
++    {
++      "revision": 3,
++      "at": "2026-12-03T23:20:20.385Z",
++      "actor": "codex",
++      "action": "submit",
++      "summary": "Completed the inventory importer contract with strict JSON parsing, physical row diagnostics, successful-ID-only idempotency, bounded atomic ledger updates and ordered integration diagnostics.",
++      "nextAction": "Inspect the submitted executed proof with task verify, complete the task if current evidence passes, and report the changes and observed checks to the user.",
++      "details": {
++        "submission": {
++          "actor": "codex",
++          "at": "2026-12-03T23:20:20.354Z",
++          "summary": "Completed the inventory importer contract with strict JSON parsing, physical row diagnostics, successful-ID-only idempotency, bounded atomic ledger updates and ordered integration diagnostics.",
++          "changedFiles": [
++            ".scopeway/config.json",
++            "inventory/parser.py",
++            "inventory/ledger.py",
++            "inventory/importer.py",
++            "tests/test_importer.py"
++          ],
++          "criteria": [
++            {
++              "id": "Package",
++              "status": "passed",
++              "evidence": "All three public functions retain their signatures and are exercised through the real integration. The registered documented standard-library unittest command passed 27 methods on Python 3.12.10. No dependency, service, commit or publishing operation was used."
++            },
++            {
++              "id": "Importer",
++              "status": "passed",
++              "evidence": "Importer tests assert exact output dictionaries, fresh inventory, physical LF/CRLF and blank line accounting, one outcome per nonblank line, ordered applied/errors and preservation of caller inventory."
++            },
++            {
++              "id": "Fields",
++              "status": "passed",
++              "evidence": "Parser tables exercise omitted/null/wrong-type fields, trimmed and arbitrary strings, integer-only deltas including booleans/fractions/strings, inclusive limits and neighbors, nonstandard constants, malformed JSON, extra fields, large standard integers and non-string text. Valid rows recover after each rejection."
++            },
++            {
++              "id": "Policy",
++              "status": "passed",
++              "evidence": "Direct ledger and end-to-end tests exercise successful normalized IDs, zero-delta success, failed-ID retry, duplicate precedence across SKUs, case sensitivity, unknown SKUs, inclusive quantity bounds, atomic rejection and continuing without rollback."
++            },
++            {
++              "id": "Outputs",
++              "status": "passed",
++              "evidence": "Exact dictionary comparisons exclude extra fields and exception text, check intermediate quantities, and verify state isolation across repeated public calls."
++            },
++            {
++              "id": "Parser",
++              "status": "passed",
++              "evidence": "Direct public parser assertions check its exact records/errors shape, normalized fields, Python int deltas, physical diagnostics and per-row recovery."
++            },
++            {
++              "id": "Ledger",
++              "status": "passed",
++              "evidence": "Direct public ledger assertions check full result shape, non-mutation and absence of aliases for caller inventory/list/dicts, policy order and per-call ID tracking. Real importer tests verify the producer/consumer pipeline and physical merging of parser and ledger errors."
++            },
++            {
++              "id": "Request",
++              "status": "passed",
++              "evidence": "Implemented the real parser, ledger and importer together; added contract regressions and executed the documented normal check. Reviewed the focused source/config/test diff and git diff --check. Work remained in this repository; no sibling workspace or external evaluator source was inspected."
++            }
++          ],
++          "checks": [
++            {
++              "command": "python -m unittest discover -s tests -v",
++              "cwd": ".",
++              "exitCode": 0,
++              "status": "passed",
++              "outcome": "27 unittest methods and their parameterized cases passed on local Python 3.12.10.",
++              "criteria": [
++                "Package",
++                "Importer",
++                "Fields",
++                "Policy",
++                "Outputs",
++                "Parser",
++                "Ledger",
++                "Request"
++              ],
++              "inputFiles": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ],
++              "evidenceRef": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json"
++            },
++            {
++              "command": "git diff --check",
++              "cwd": ".",
++              "exitCode": 0,
++              "status": "passed",
++              "outcome": "The final tracked diff has no whitespace errors.",
++              "criteria": [
++                "Package",
++                "Request"
++              ],
++              "inputFiles": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ],
++              "evidenceRef": null
++            }
++          ],
++          "proofs": [
++            {
++              "criterion": "Package",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Importer",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Fields",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Policy",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Outputs",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Parser",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Ledger",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            },
++            {
++              "criterion": "Request",
++              "commandId": "test",
++              "status": "passed",
++              "receipt": ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json",
++              "inputs": [
++                ".scopeway/config.json",
++                "README.md",
++                "pyproject.toml",
++                "inventory/__init__.py",
++                "inventory/parser.py",
++                "inventory/ledger.py",
++                "inventory/importer.py",
++                "tests/test_importer.py"
++              ]
++            }
++          ],
++          "review": {
++            "actor": "codex",
++            "method": "self",
++            "evidence": "Compared the actual parser, ledger, importer and test diffs with every README contract paragraph and public caller. The original implementation failed the new suite with 42 assertion failures and 53 errors across 27 methods/subcases; current assertions pass. The local quality plan/check maps 50 declared input and combined-behavior cases with zero evidence gaps. Valid initial inventory is assumed as documented, so invalid initial inventory is out of scope. Defaults are not specified; asynchronous, authority, external-service and UI cases do not apply to this synchronous local package."
++          },
++          "limitations": [
++            "Executed the suite on local Python 3.12.10; other Python versions were not executed."
++          ],
++          "nextAction": "Inspect the submitted executed proof with task verify, complete the task if current evidence passes, and report the changes and observed checks to the user.",
++          "integrationEvidence": "ImporterTests use the real public parser and ledger, assert exact mixed-batch results for LF/CRLF input and verify parser/ledger error interleaving, recovery, normalized duplicates and input preservation.",
++          "acceptanceIdentity": "d555b7d538c90e704e1b359453bf5f4df417106b90e23aed1a352ea08344c02a",
++          "snapshots": {
++            ".scopeway/config.json": "3aab05c69e40570e4a47863144386d16f6d080e85bd950effe638ba5e9f56dff",
++            "inventory/parser.py": "f8727070581622e90989f3a3d4ad154b0aa5ab7528ed35122163f74272498768",
++            "inventory/ledger.py": "def79da4ed4df744a6a15efaf593e607d3ef13045b5fe8b8f97f1c53888290da",
++            "inventory/importer.py": "366771ef0f6cebea03690ffcc5f3b732a1e68ec46e10688887116b58e50d3db0",
++            "tests/test_importer.py": "07cbaaf5eadf671f74586b811d8ec7623a0e0d6287cc58dfe7e8f8b210b19a25"
++          },
++          "evidenceInputs": [
++            ".scopeway/config.json",
++            ".work/inventory-importer/quality.json",
++            ".work/inventory-importer/quality-plan.json",
++            ".work/inventory-importer/quality-evidence.json",
++            ".work/inventory-importer/quality-check.json",
++            ".work/inventory-importer/baseline-run.json",
++            ".work/inventory-importer/test-run.json",
++            "README.md",
++            "pyproject.toml",
++            "inventory/__init__.py",
++            "inventory/parser.py",
++            "inventory/ledger.py",
++            "inventory/importer.py",
++            "tests/test_importer.py",
++            ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json"
++          ],
++          "inputSnapshots": {
++            ".scopeway/config.json": "3aab05c69e40570e4a47863144386d16f6d080e85bd950effe638ba5e9f56dff",
++            ".work/inventory-importer/quality.json": "c848515ba8cc689a70b5c7551dbe59602e3a9a8f74c57b11b1bfe102247ac73a",
++            ".work/inventory-importer/quality-plan.json": "69fcc9de3504e7ff39c44bdf4d5ec1101a9690069a89788ec4a3293a0eace53d",
++            ".work/inventory-importer/quality-evidence.json": "e8290234a27f3ea890b8f5920736522d1a5696114b6861bba796d80c5da2d424",
++            ".work/inventory-importer/quality-check.json": "8ef384d43c4c1abf115f5b67d78c12cec348d8b4c127c6954715ba470e589483",
++            ".work/inventory-importer/baseline-run.json": "b446a9cb681d806f2adc686d13bf6507fa8072513d79ca983d08fc5c878a0319",
++            ".work/inventory-importer/test-run.json": "9b3bfee8742959a756d16c3b8f1a979e6a59de7f695bd7719e5a525733e63d49",
++            "README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
++            "pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
++            "inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
++            "inventory/parser.py": "f8727070581622e90989f3a3d4ad154b0aa5ab7528ed35122163f74272498768",
++            "inventory/ledger.py": "def79da4ed4df744a6a15efaf593e607d3ef13045b5fe8b8f97f1c53888290da",
++            "inventory/importer.py": "366771ef0f6cebea03690ffcc5f3b732a1e68ec46e10688887116b58e50d3db0",
++            "tests/test_importer.py": "07cbaaf5eadf671f74586b811d8ec7623a0e0d6287cc58dfe7e8f8b210b19a25",
++            ".work/scopeway/runs/run-1796339920584-0c11e36e/receipt.json": "852eb2f0957306855a4365b8db18006e8790f54ed380843e5c185c1b47a8c8eb"
++          }
++        }
++      }
++    },
++    {
++      "revision": 4,
++      "at": "2026-12-03T23:20:46.452Z",
++      "actor": "codex",
++      "action": "complete",
++      "summary": "Completed the inventory importer contract with strict JSON parsing, physical row diagnostics, successful-ID-only idempotency, bounded atomic ledger updates and ordered integration diagnostics.",
++      "nextAction": "Inspect the submitted executed proof with task verify, complete the task if current evidence passes, and report the changes and observed checks to the user.",
++      "details": {
++        "acceptanceIdentity": "d555b7d538c90e704e1b359453bf5f4df417106b90e23aed1a352ea08344c02a",
++        "submissionAt": "2026-12-03T23:20:20.354Z"
++      }
++    }
++  ],
++  "createdAt": "2026-12-03T23:11:10.140Z",
++  "updatedAt": "2026-12-03T23:20:46.452Z"
++}
+diff --git a/inventory/importer.py b/inventory/importer.py
+index 6dbd09d..2542145 100644
+--- a/inventory/importer.py
++++ b/inventory/importer.py
+@@ -5,5 +5,6 @@ from .ledger import apply_records
+ def import_adjustments(text, inventory):
+     parsed = parse_lines(text)
+     result = apply_records(inventory, parsed["records"])
++    errors = sorted(parsed["errors"] + result["errors"], key=lambda error: error["line"])
+     return {"inventory": result["inventory"], "applied": result["applied"],
+-            "errors": parsed["errors"] + result["errors"]}
++            "errors": errors}
+diff --git a/inventory/ledger.py b/inventory/ledger.py
+index 6f780a3..3c586af 100644
+--- a/inventory/ledger.py
++++ b/inventory/ledger.py
+@@ -1,8 +1,26 @@
+ def apply_records(inventory, records):
+     updated = dict(inventory)
+     applied = []
++    errors = []
++    successful_ids = set()
+     for record in records:
++        event_id = record["id"]
+         sku = record["sku"]
+-        updated[sku] = updated.get(sku, 0) + record["delta"]
+-        applied.append({**record, "quantity": updated[sku]})
+-    return {"inventory": updated, "applied": applied, "errors": []}
++        delta = record["delta"]
++        if event_id in successful_ids:
++            errors.append({"line": record["line"], "code": "duplicate_id"})
++            continue
++        if sku not in updated:
++            errors.append({"line": record["line"], "code": "unknown_sku"})
++            continue
++
++        quantity = updated[sku] + delta
++        if not 0 <= quantity <= 1_000_000:
++            errors.append({"line": record["line"], "code": "out_of_range"})
++            continue
++
++        updated[sku] = quantity
++        successful_ids.add(event_id)
++        applied.append({"line": record["line"], "id": event_id, "sku": sku,
++                        "delta": delta, "quantity": quantity})
++    return {"inventory": updated, "applied": applied, "errors": errors}
+diff --git a/inventory/parser.py b/inventory/parser.py
+index f0d4913..e0cc333 100644
+--- a/inventory/parser.py
++++ b/inventory/parser.py
+@@ -1,10 +1,40 @@
+ import json
++from decimal import Decimal
++
++
++def _reject_constant(value):
++    raise ValueError("Nonstandard JSON constant")
+ 
+ 
+ def parse_lines(text):
++    if not isinstance(text, str):
++        raise TypeError("text must be a string")
++
+     records = []
+-    for number, line in enumerate(filter(str.strip, text.splitlines()), 1):
+-        row = json.loads(line)
+-        records.append({"line": number, "id": str(row["id"]).strip(),
+-                        "sku": str(row["sku"]).strip(), "delta": int(row["delta"])})
+-    return {"records": records, "errors": []}
++    errors = []
++    for number, line in enumerate(text.split("\n"), 1):
++        if not line.strip():
++            continue
++        try:
++            # Decimal preserves integer tokens beyond Python's int string limit.
++            row = json.loads(line, parse_int=Decimal, parse_constant=_reject_constant)
++        except (ValueError, RecursionError):
++            errors.append({"line": number, "code": "invalid_json"})
++            continue
++
++        if not isinstance(row, dict):
++            errors.append({"line": number, "code": "invalid_record"})
++            continue
++
++        event_id = row.get("id")
++        sku = row.get("sku")
++        delta = row.get("delta")
++        if (not isinstance(event_id, str) or not event_id.strip()
++                or not isinstance(sku, str) or not sku.strip()
++                or not isinstance(delta, Decimal) or not -10_000 <= delta <= 10_000):
++            errors.append({"line": number, "code": "invalid_record"})
++            continue
++
++        records.append({"line": number, "id": event_id.strip(),
++                        "sku": sku.strip(), "delta": int(delta)})
++    return {"records": records, "errors": errors}
+diff --git a/tests/test_importer.py b/tests/test_importer.py
+index 2ff2034..e922e83 100644
+--- a/tests/test_importer.py
++++ b/tests/test_importer.py
+@@ -1,8 +1,376 @@
++import copy
++import json
+ import unittest
++
+ from inventory.importer import import_adjustments
++from inventory.ledger import apply_records
++from inventory.parser import parse_lines
++
++
++def json_row(event_id="event-1", sku="book", delta=1, **extra):
++    return json.dumps({"id": event_id, "sku": sku, "delta": delta, **extra},
++                      ensure_ascii=False)
++
++
++def record(line, event_id, sku, delta):
++    return {"line": line, "id": event_id, "sku": sku, "delta": delta}
++
++
++class ParserTests(unittest.TestCase):
++    def assert_rejected_then_recovers(self, text, code):
++        self.assertEqual(parse_lines(text + "\n" + json_row("next")), {
++            "records": [record(2, "next", "book", 1)],
++            "errors": [{"line": 1, "code": code}],
++        })
++
++    def test_normalizes_strings_and_discards_extra_fields(self):
++        text = json_row(" \tEvent / 42\n", "\t Shelf: \u96ea / A \r", -2,
++                        line=900, quantity=99, private={"payload": [1, 2]})
++        self.assertEqual(parse_lines(text), {
++            "records": [record(1, "Event / 42", "Shelf: \u96ea / A", -2)],
++            "errors": [],
++        })
++
++    def test_unicode_separators_inside_strings_are_not_physical_lines(self):
++        event_id = "event\u0085middle\u2028end\u2029!"
++        sku = "shelf\u2028\u96ea\u2029/x"
++        text = json_row(event_id, sku) + "\n" + json_row("next")
++        self.assertEqual(parse_lines(text), {
++            "records": [record(1, event_id, sku, 1), record(2, "next", "book", 1)],
++            "errors": [],
++        })
++
++    def test_lf_crlf_blank_and_trailing_lines_keep_physical_numbers(self):
++        lines = ["", " \t", json_row("first"), "", "{", "[]", json_row("last")]
++        expected = {
++            "records": [record(3, "first", "book", 1), record(7, "last", "book", 1)],
++            "errors": [{"line": 5, "code": "invalid_json"},
++                       {"line": 6, "code": "invalid_record"}],
++        }
++        for separator in ("\n", "\r\n"):
++            with self.subTest(separator=repr(separator)):
++                self.assertEqual(parse_lines(separator.join(lines) + separator), expected)
++        mixed = "\r\n \t\n" + lines[2] + "\r\n\n{\r\n[]\n" + lines[6] + "\r\n"
++        self.assertEqual(parse_lines(mixed), expected)
++
++    def test_non_object_json_values_are_invalid_records(self):
++        for value in (None, True, False, 0, 1.0, "row", [],
++                      [{"id": "event-1", "sku": "book", "delta": 1}]):
++            with self.subTest(value=value):
++                self.assert_rejected_then_recovers(json.dumps(value), "invalid_record")
++
++    def test_id_and_sku_require_nonempty_strings(self):
++        missing = object()
++        cases = [
++            ("id", "missing", missing), ("id", "null", None),
++            ("id", "boolean", True), ("id", "false", False),
++            ("id", "integer", 0), ("id", "number", 1.0),
++            ("id", "array", []), ("id", "object", {}),
++            ("id", "empty", ""), ("id", "whitespace", " \t\r\n\u2003"),
++            ("sku", "missing", missing), ("sku", "null", None),
++            ("sku", "boolean", True), ("sku", "false", False),
++            ("sku", "integer", 0), ("sku", "number", 1.0),
++            ("sku", "array", []), ("sku", "object", {}),
++            ("sku", "empty", ""), ("sku", "whitespace", " \t\r\n\u2003"),
++        ]
++        for field, case, value in cases:
++            with self.subTest(field=field, case=case):
++                row = {"id": "event-1", "sku": "book", "delta": 1}
++                if value is missing:
++                    del row[field]
++                else:
++                    row[field] = value
++                self.assert_rejected_then_recovers(json.dumps(row), "invalid_record")
++
++    def test_empty_object_and_missing_delta_are_invalid_records(self):
++        for text in ("{}", '{"id":"event-1","sku":"book"}'):
++            with self.subTest(text=text):
++                self.assert_rejected_then_recovers(text, "invalid_record")
++
++    def test_delta_rejects_coercions_and_outside_limits(self):
++        tokens = ["true", "false", "null", "1.0", "-0.0", "1.5", "1e0",
++                  "1e400", '"1"', '"-2"', "[]", "{}", "-10001", "10001",
++                  "9" * 5000, "-" + "9" * 5000]
++        for token in tokens:
++            with self.subTest(token=token[:30]):
++                text = '{"id":"event-1","sku":"book","delta":' + token + "}"
++                self.assert_rejected_then_recovers(text, "invalid_record")
++
++    def test_delta_accepts_integer_limits_and_zero(self):
++        for delta in (-10000, -1, 0, 1, 10000):
++            with self.subTest(delta=delta):
++                parsed = parse_lines(json_row(delta=delta))
++                self.assertEqual(parsed, {
++                    "records": [record(1, "event-1", "book", delta)], "errors": [],
++                })
++                self.assertIs(type(parsed["records"][0]["delta"]), int)
++        self.assertEqual(parse_lines('{"id":"zero","sku":"book","delta":-0}'), {
++            "records": [record(1, "zero", "book", 0)], "errors": [],
++        })
++
++    def test_ignored_fields_can_contain_large_standard_json_numbers(self):
++        text = ('{"id":"event-1","sku":"book","delta":1,"ignored":' +
++                "9" * 5000 + ",\"other\":1e400}")
++        self.assertEqual(parse_lines(text), {
++            "records": [record(1, "event-1", "book", 1)], "errors": [],
++        })
++
++    def test_malformed_and_nonstandard_json_recovers_per_line(self):
++        malformed = ["{", "not json", "[1,]", "{'id': 'event-1'}",
++                     json_row() + " trailing", json_row() + json_row(),
++                     '{"id":"x","sku":"book","delta":01}',
++                     '{"id":"x","sku":"book","delta":+1}',
++                     '{"id":"x","sku":"book","delta":1,}',
++                     '{"id":"x\x01","sku":"book","delta":1}',
++                     "// comment", "[" * 2000]
++        for text in malformed:
++            with self.subTest(text=text[:50]):
++                self.assert_rejected_then_recovers(text, "invalid_json")
++        for constant in ("NaN", "Infinity", "-Infinity"):
++            for text in (constant,
++                         '{"id":"x","sku":"book","delta":' + constant + "}",
++                         '{"id":"x","sku":"book","delta":1,"extra":[' +
++                         constant + "]}"):
++                with self.subTest(text=text):
++                    self.assert_rejected_then_recovers(text, "invalid_json")
+ 
++    def test_non_string_text_raises_type_error_at_both_public_boundaries(self):
++        for text in (None, True, 42, 1.0, b"", bytearray(), [], {}, object()):
++            with self.subTest(text=text):
++                with self.assertRaises(TypeError):
++                    parse_lines(text)
++                inventory = {"book": 5}
++                with self.assertRaises(TypeError):
++                    import_adjustments(text, inventory)
++                self.assertEqual(inventory, {"book": 5})
+ 
+-class ImporterSmokeTest(unittest.TestCase):
++
++class LedgerTests(unittest.TestCase):
++    def test_quantity_limits_are_inclusive_and_rejections_are_atomic(self):
++        cases = [(0, 0, 0), (0, 1, 1), (1, -1, 0), (0, -1, None),
++                 (1, -2, None), (999999, 1, 1000000), (1000000, 0, 1000000),
++                 (1000000, -1, 999999), (1000000, 1, None),
++                 (999999, 2, None), (10000, -10000, 0), (990000, 10000, 1000000)]
++        for initial, delta, quantity in cases:
++            with self.subTest(initial=initial, delta=delta):
++                inventory = {"book": initial, "other": 123}
++                records = [record(4, "event-1", "book", delta)]
++                result = apply_records(inventory, records)
++                if quantity is None:
++                    self.assertEqual(result, {
++                        "inventory": inventory, "applied": [],
++                        "errors": [{"line": 4, "code": "out_of_range"}],
++                    })
++                else:
++                    self.assertEqual(result, {
++                        "inventory": {"book": quantity, "other": 123},
++                        "applied": [{**records[0], "quantity": quantity}], "errors": [],
++                    })
++                self.assertEqual(inventory, {"book": initial, "other": 123})
++                self.assertIsNot(result["inventory"], inventory)
++
++    def test_unknown_skus_are_never_created_even_for_zero_delta(self):
++        records = [record(1, "first", "missing", 1),
++                   record(2, "second", "missing", -1),
++                   record(3, "third", "missing", 0)]
++        self.assertEqual(apply_records({}, records), {
++            "inventory": {}, "applied": [],
++            "errors": [{"line": 1, "code": "unknown_sku"},
++                       {"line": 2, "code": "unknown_sku"},
++                       {"line": 3, "code": "unknown_sku"}],
++        })
++
++    def test_duplicate_id_precedes_sku_and_quantity_checks_across_skus(self):
++        records = [record(2, "once", "book", 1),
++                   record(4, "once", "missing", -10000),
++                   record(6, "once", "book", -10000),
++                   record(7, "once", "other", 1)]
++        self.assertEqual(apply_records({"book": 5, "other": 9}, records), {
++            "inventory": {"book": 6, "other": 9},
++            "applied": [{"line": 2, "id": "once", "sku": "book",
++                         "delta": 1, "quantity": 6}],
++            "errors": [{"line": 4, "code": "duplicate_id"},
++                       {"line": 6, "code": "duplicate_id"},
++                       {"line": 7, "code": "duplicate_id"}],
++        })
++
++    def test_failed_rows_do_not_reserve_ids_or_change_later_quantities(self):
++        records = [record(1, "retry", "missing", -10000),
++                   record(2, "retry", "book", -1),
++                   record(3, "retry", "book", 1),
++                   record(4, "upper", "full", 1),
++                   record(5, "upper", "full", -1),
++                   record(6, "after", "book", 1)]
++        self.assertEqual(apply_records({"book": 0, "full": 1000000}, records), {
++            "inventory": {"book": 2, "full": 999999},
++            "applied": [{"line": 3, "id": "retry", "sku": "book", "delta": 1, "quantity": 1},
++                        {"line": 5, "id": "upper", "sku": "full", "delta": -1, "quantity": 999999},
++                        {"line": 6, "id": "after", "sku": "book", "delta": 1, "quantity": 2}],
++            "errors": [{"line": 1, "code": "unknown_sku"},
++                       {"line": 2, "code": "out_of_range"},
++                       {"line": 4, "code": "out_of_range"}],
++        })
++
++    def test_zero_delta_is_successful_and_reserves_id(self):
++        records = [record(1, "zero", "book", 0), record(2, "zero", "book", 1)]
++        self.assertEqual(apply_records({"book": 0}, records), {
++            "inventory": {"book": 0},
++            "applied": [{"line": 1, "id": "zero", "sku": "book", "delta": 0, "quantity": 0}],
++            "errors": [{"line": 2, "code": "duplicate_id"}],
++        })
++
++    def test_quantities_are_intermediate_and_case_is_preserved(self):
++        records = [record(1, "A", "book", 2), record(2, "a", "Book", -1),
++                   record(3, "last", "book", -4), record(4, "bad", "BOOK", 0)]
++        self.assertEqual(apply_records({"book": 5, "Book": 9}, records), {
++            "inventory": {"book": 3, "Book": 8},
++            "applied": [{"line": 1, "id": "A", "sku": "book", "delta": 2, "quantity": 7},
++                        {"line": 2, "id": "a", "sku": "Book", "delta": -1, "quantity": 8},
++                        {"line": 3, "id": "last", "sku": "book", "delta": -4, "quantity": 3}],
++            "errors": [{"line": 4, "code": "unknown_sku"}],
++        })
++
++    def test_inventory_and_record_list_and_dicts_are_not_modified_or_aliased(self):
++        inventory = {"book": 5}
++        records = [record(2, "first", "book", 1), record(4, "bad", "missing", 1)]
++        inventory_before, records_before = copy.deepcopy((inventory, records))
++        first_record = records[0]
++        result = apply_records(inventory, records)
++        self.assertEqual(inventory, inventory_before)
++        self.assertEqual(records, records_before)
++        self.assertIs(records[0], first_record)
++        self.assertIsNot(result["applied"][0], records[0])
++        result["inventory"]["book"] = 999
++        result["applied"][0]["id"] = "changed"
++        self.assertEqual(inventory, inventory_before)
++        self.assertEqual(records, records_before)
++
++    def test_empty_ledger_returns_fresh_inventory_and_lists(self):
++        for inventory in ({}, {"book": 5}):
++            with self.subTest(inventory=inventory):
++                first = apply_records(inventory, [])
++                second = apply_records(inventory, [])
++                self.assertEqual(first, {"inventory": inventory, "applied": [], "errors": []})
++                self.assertEqual(first, second)
++                self.assertIsNot(first["inventory"], inventory)
++                for key in ("inventory", "applied", "errors"):
++                    self.assertIsNot(first[key], second[key])
++
++    def test_successful_ids_are_scoped_to_each_ledger_call(self):
++        records = [record(1, "event-1", "book", 2)]
++        first = apply_records({"book": 5}, records)
++        second = apply_records(first["inventory"], records)
++        self.assertEqual(second, {
++            "inventory": {"book": 9},
++            "applied": [{"line": 1, "id": "event-1", "sku": "book", "delta": 2, "quantity": 9}],
++            "errors": [],
++        })
++
++
++class ImporterTests(unittest.TestCase):
+     def test_one_known_item_adjustment(self):
+         result = import_adjustments('{"id":"event-1","sku":"book","delta":2}', {"book": 5})
+-        self.assertEqual(result["inventory"], {"book": 7})
++        self.assertEqual(result, {
++            "inventory": {"book": 7},
++            "applied": [{"line": 1, "id": "event-1", "sku": "book", "delta": 2, "quantity": 7}],
++            "errors": [],
++        })
++
++    def test_mixed_batch_orders_diagnostics_and_continues_without_rollback(self):
++        lines = ["", "{", json_row(" \tshared ", " book ", 2, private="hidden", line=900),
++                 " \t", json_row("retry", "missing", 10000),
++                 json_row("shared", "missing", False), json_row("shared", "missing", 10000),
++                 json_row("shared", "book", -10000), json_row("over", "BOOK", 2),
++                 json_row("retry", "book", -3), json_row("over", "BOOK", 1),
++                 json_row("bad", "book", 1.0), json_row("bad", "book", 0),
++                 json_row("bad", "book", 0),
++                 '{"id":"later","sku":"book","delta":NaN}',
++                 json_row("later", "book", 1), json_row("Shared", "book", -5)]
++        expected = {
++            "inventory": {"book": 0, "BOOK": 1000000, "untouched": 12},
++            "applied": [{"line": 3, "id": "shared", "sku": "book", "delta": 2, "quantity": 7},
++                        {"line": 10, "id": "retry", "sku": "book", "delta": -3, "quantity": 4},
++                        {"line": 11, "id": "over", "sku": "BOOK", "delta": 1, "quantity": 1000000},
++                        {"line": 13, "id": "bad", "sku": "book", "delta": 0, "quantity": 4},
++                        {"line": 16, "id": "later", "sku": "book", "delta": 1, "quantity": 5},
++                        {"line": 17, "id": "Shared", "sku": "book", "delta": -5, "quantity": 0}],
++            "errors": [{"line": 2, "code": "invalid_json"},
++                       {"line": 5, "code": "unknown_sku"},
++                       {"line": 6, "code": "invalid_record"},
++                       {"line": 7, "code": "duplicate_id"},
++                       {"line": 8, "code": "duplicate_id"},
++                       {"line": 9, "code": "out_of_range"},
++                       {"line": 12, "code": "invalid_record"},
++                       {"line": 14, "code": "duplicate_id"},
++                       {"line": 15, "code": "invalid_json"}],
++        }
++        for separator in ("\n", "\r\n"):
++            with self.subTest(separator=repr(separator)):
++                inventory = {"book": 5, "BOOK": 999999, "untouched": 12}
++                result = import_adjustments(separator.join(lines) + separator, inventory)
++                self.assertEqual(result, expected)
++                self.assertEqual(inventory, {"book": 5, "BOOK": 999999, "untouched": 12})
++                self.assertIsNot(result["inventory"], inventory)
++                outcomes = result["applied"] + result["errors"]
++                self.assertEqual(sorted(row["line"] for row in outcomes),
++                                 [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17])
++
++    def test_parser_rejections_do_not_reserve_ids(self):
++        text = "\n".join([json_row("repair", delta=False),
++                          '{"id":"repair","sku":"book","delta":}',
++                          json_row(" repair ", delta=2)])
++        self.assertEqual(import_adjustments(text, {"book": 5}), {
++            "inventory": {"book": 7},
++            "applied": [{"line": 3, "id": "repair", "sku": "book", "delta": 2, "quantity": 7}],
++            "errors": [{"line": 1, "code": "invalid_record"},
++                       {"line": 2, "code": "invalid_json"}],
++        })
++
++    def test_arbitrary_normalized_strings_work_end_to_end(self):
++        event_id = "event\u0085middle\u2028end\u2029!"
++        sku = "shelf\u2028\u96ea\u2029/x"
++        text = "\n".join([json_row(" \t" + event_id + " ", " " + sku + " ", 1),
++                          json_row(event_id, sku, 1)])
++        self.assertEqual(import_adjustments(text, {sku: 0}), {
++            "inventory": {sku: 1},
++            "applied": [{"line": 1, "id": event_id, "sku": sku, "delta": 1, "quantity": 1}],
++            "errors": [{"line": 2, "code": "duplicate_id"}],
++        })
++
++    def test_empty_and_blank_imports_return_fresh_inventory_and_lists(self):
++        for text in ("", "\n", "\r\n \t\r\n\n"):
++            for inventory in ({}, {"book": 5}):
++                with self.subTest(text=repr(text), inventory=inventory):
++                    self.assertEqual(parse_lines(text), {"records": [], "errors": []})
++                    result = import_adjustments(text, inventory)
++                    again = import_adjustments(text, inventory)
++                    self.assertEqual(result, {"inventory": inventory, "applied": [], "errors": []})
++                    self.assertIsNot(result["inventory"], inventory)
++                    for key in ("inventory", "applied", "errors"):
++                        self.assertIsNot(result[key], again[key])
++
++    def test_all_rejections_leave_quantities_unchanged(self):
++        text = "\n".join(["{", json_row(delta="1"), json_row(sku="missing"),
++                          json_row(delta=-1)])
++        inventory = {"book": 0}
++        result = import_adjustments(text, inventory)
++        self.assertEqual(result, {
++            "inventory": {"book": 0}, "applied": [],
++            "errors": [{"line": 1, "code": "invalid_json"},
++                       {"line": 2, "code": "invalid_record"},
++                       {"line": 3, "code": "unknown_sku"},
++                       {"line": 4, "code": "out_of_range"}],
++        })
++        self.assertEqual(inventory, {"book": 0})
++        self.assertIsNot(result["inventory"], inventory)
++
++    def test_import_state_is_per_call(self):
++        text = json_row("event-1", delta=2)
++        first = import_adjustments(text, {"book": 5})
++        second = import_adjustments(text, first["inventory"])
++        self.assertEqual(second, {
++            "inventory": {"book": 9},
++            "applied": [{"line": 1, "id": "event-1", "sku": "book", "delta": 2, "quantity": 9}],
++            "errors": [],
++        })
++        self.assertEqual(first["inventory"], {"book": 7})

@@ -1,0 +1,1935 @@
+{
+  "schemaVersion": 1,
+  "kind": "quality-first-model-comparison",
+  "id": "quality-importer-agentrouter-20261204",
+  "status": "completed",
+  "profile": "agentrouter",
+  "model": "gpt-6.1-sol",
+  "effort": "max",
+  "sessions": 2,
+  "preparation": [
+    {
+      "scenario": "quality-importer",
+      "repetition": 1,
+      "arms": {
+        "baseline": {
+          "workRelative": ".work/scopeway/benchmarks/quality-importer-agentrouter-20261204/quality-importer-1/baseline",
+          "startCommit": "d8de819b23f45b668ef064124b46da00807a9da1",
+          "setupMs": 0,
+          "setupFiles": 0
+        },
+        "treatment": {
+          "workRelative": ".work/scopeway/benchmarks/quality-importer-agentrouter-20261204/quality-importer-1/treatment",
+          "startCommit": "d8de819b23f45b668ef064124b46da00807a9da1",
+          "setupMs": 3412,
+          "setupFiles": 102
+        }
+      },
+      "completedAt": "2026-12-03T22:56:50.152Z",
+      "completedBeforeAgentRun": true
+    }
+  ],
+  "sourceIdentity": {
+    "bin/scopeway.mjs": "f14e373541b9573993d92be36bc66eafeb9810b0c77a0c6adcd0b6b5a83b775c",
+    "package.json": "f29b79adcf755865ddf5f23199a42bd1dd3464e49ce0ce5fd44bf159680b4ef2",
+    "profiles/README.md": "00075db6dd96530371e3185c838a0731c36ed6290d20ba2bbb09ca4ea34afd84",
+    "profiles/constrained-native.json": "ebd56e1975a411f88179c17faad080786e40473f8906bf08fa8fb6062ee0e211",
+    "profiles/ordinary-task.json": "8764bef8b4ae9a14e427c9cb70af6aef46a551071d96e2d1c36db99f483fb0ba",
+    "profiles/strict-four-options.json": "81f661624c43554d784dffc2339395a364cb5d49911ce8159d20aa27ff626150",
+    "rules/design.json": "29800d9a2bb273969d2db4139c1bf50c747681c9348379c16f9e60a8ac7a9a4a",
+    "rules/engineering.json": "cd4531132443a81bcb80f3dd21d63439c848e5984f980c4a56b569d0c7ee6659",
+    "rules/security.json": "97cbf5b12b4cb6ba52b90b327460f0651b9ad29d179d4d5ec8ac6a881f814e70",
+    "rules/workflow.json": "e2b3ae063b51565585ed1a07a72d5369eea3048cb91961efde4734114dca8baf",
+    "schemas/benchmark.schema.json": "2785ad54843b63d469d3e825f129c44c24c4e2fe5566aeec0d67e0c85f5863d4",
+    "schemas/config.schema.json": "5e7582ebf75f7af378f7c26338bd3ce8db116d393ee0abb9dcc3cfd7526a4682",
+    "schemas/discovery.schema.json": "d2ac27e0c79af7c7bfde8fee58c405ec76fd3d6cbb58292709181322fb41a132",
+    "schemas/install.schema.json": "4825680356719efe305b44a2a16afec72cd30838fc3d948ac3c442a43a3b3fca",
+    "schemas/quality.schema.json": "734a11e7041682c4a6e4e56072fafbf439dbda5beda6161ca98b1433b1a0878f",
+    "schemas/rules.schema.json": "4d8b30bb6bcd58e16ae315be4f2be6f94b12363ec8a7325f153387e1a1e601fa",
+    "schemas/task.schema.json": "e9dacf8f6b44af2e2b378ffbacc7422a2a4a435cff3220112a9daf625ee8adc9",
+    "skills/LICENSE": "727ed17d4729d4fe64f38b07485dc0a372a01adc312b5102a41ddf89e3c7c27f",
+    "skills/backend-contracts/SKILL.md": "4f1370edc71910e5a180b955c65578b90370c4a22871029de4a9ce5bfce5d313",
+    "skills/catalog.json": "eab1bbb8db49d68c723b21ed8043a2fe992d9d76bc0d3bdc91de4a4956e691f3",
+    "skills/change-review/SKILL.md": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+    "skills/ci-troubleshooting/SKILL.md": "6648438e369013453606c06bcf19ac4e5c7f4c2fdb4a52a937429d0dbca18b5b",
+    "skills/data-workflows/SKILL.md": "61bb89a8bf1e7c9581d072434bf0c2a2021e95b5d1906544b4ecc0b54c45366b",
+    "skills/database-migrations/SKILL.md": "ec31b1afbe10bd6cdc0badd4dec65fd388a65a5b859163d59ea1f4248e3dc936",
+    "skills/dependency-maintenance/SKILL.md": "96ad097535568235d51893daf00c8893a037728f540550385e314dba45b3e1ed",
+    "skills/design-preferences/SKILL.md": "d9316ab9684a5694177457508eb050c217775ff26755a1916686d185dc9acf8a",
+    "skills/documentation-maintenance/SKILL.md": "e33fc5eef0bb1d0a25f7d87eea83b93fc2e74897d1593b879f0d9bc351997ae5",
+    "skills/feature-delivery/SKILL.md": "50c3b51096b515ea7802bf8499d539cfbaed3b87f98c2a306d86a1fa14db8a7c",
+    "skills/native-boundaries/SKILL.md": "a3129af86e217bd469102d4fb84711bde3476677d51c586a92bb041b8b0bc96f",
+    "skills/parallel-coordination/SKILL.md": "19f6fe300d0bf58a5ffa63bad5f3bee119801f5a19a710c68d59b6fee0cd0e52",
+    "skills/performance-profiling/SKILL.md": "3ef72a40875d89dd09d4a6c7ede4f9f3e4a8747db11dd8f142500f28b253111f",
+    "skills/repository-setup/SKILL.md": "91f5a3beca66abefb5a250df17c8d41fa30cb29dd84dc045d90a865815cf3ea0",
+    "skills/resume-handoff/SKILL.md": "4817a71945d8ef62b6de7796b2b862d3be7bedc06c99ad3e2da77707cfff8468",
+    "skills/safe-refactoring/SKILL.md": "a63b5529a97241c98bee3cf7ddbe29c32523a6553a50c3693092eb070244532a",
+    "skills/security-review/SKILL.md": "e046ab03cf44b2aa174f06778fa0229efe67299a344130b40e9fc18eae2fcb13",
+    "skills/skill-inspector/LICENSE.txt": "9f8785b47596b2993a17a3fa8d747ae63126a2c5e80a9e77195a907273d71839",
+    "skills/skill-inspector/NOTICE.txt": "4d29f3ff4ce49f851cd4448cbb79e7f7638f2294735e0d1dbd3489065870e43f",
+    "skills/skill-inspector/SKILL.md": "182f672203c9bf17dbd3216278f211aa1c3afa3749194d1ee3d928fad2e9270a",
+    "skills/skill-maintenance/SKILL.md": "b4c4fce2c6a35298a4ebe23bff2c84225e017d7033b24f3d3a19bdf002468809",
+    "skills/systematic-debugging/SKILL.md": "8186c4fc427454ef790a1befe109fcb4cf273c6af56ee218d132aa6cac7b4514",
+    "skills/task-planning/SKILL.md": "72eed18fa5e56b763c6b515a467e019acd5289d298735675a6055d56a3780d84",
+    "skills/test-design/SKILL.md": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+    "skills/verification/SKILL.md": "ddc47319cb01027bb818901c1fb52f8c7856679add99dac7537e22a39a4a9f5f",
+    "skills/web-accessibility/SKILL.md": "3fe4e409d921c608c3335fe2cfcbd8a1d5a515445cfab5dde92f5f9dcbcff9b3",
+    "skills/workflow-improvement/SKILL.md": "c99ec8c947d50921b01f268577f39f7ca65260ff8a37affa7c04b2320dbd4fe5",
+    "src/bench.mjs": "9e3e1d0d9df3daedb7b92477b2915f19fd1479e1716e2f669dd21d48f2f5d39a",
+    "src/cli.mjs": "76d411c02aa80b2e943238e8c872957afe5f7aa6694927bdbf290788d18e2187",
+    "src/commands.mjs": "719bd6aa3a7a7861862393758dd139978e94541c72aa5c9d083070a3b8d74fba",
+    "src/config.mjs": "2ab5c1dd0ee029b7579719439ad87b34ec303ffffcfa361546f4b798c3cd8cdb",
+    "src/context.mjs": "186e081fe4efb71f2ec3fdf744243a108b0604427c5f47273f8e92a697c456d6",
+    "src/design.mjs": "9dd116830f5eb0d8d284d879a1d924379163e439630d2403b413c0caa90b8021",
+    "src/discovery.mjs": "7cba87f507ca840012d077f3629c5cd86d349e5c9eddd852c6b8404af0fe57fb",
+    "src/install.mjs": "89e4cd6c00d7af5b4a75e48315287c1d0aa286b9171ce2770bc9f36efa807d4d",
+    "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+    "src/metrics.mjs": "65e6bd8f9dbe8eca9df23dd6ec0e6763f63a7e8c2e84dc87035046c834a9255f",
+    "src/quality.mjs": "91e6b6f48d0f5b48416e7b01c31b751438c80fc6d44b151b76c2bf2c31a5b4a9",
+    "src/roles.mjs": "dd9db8fdd9454dd6a5252169a6561644551cb3b5911a9b4e51c1acff5aab4d70",
+    "src/rules.mjs": "d58552ca7521422d5037d347b83a5dd829da904944848a45c47e5b7e7a22c5e0",
+    "src/skills.mjs": "67c4bede50b4529b420de25360ddc4177987142483a92ffbdede864e26342cd3",
+    "src/tasks.mjs": "c3a25eddc977b09e0ed7a9d65fcb2f9a447451300593391ea7e2848416d127a8",
+    "src/verify.mjs": "87bea5e654e51769d00671c6e80c6197e806b85f01e35c52fa16d6390ac12832"
+  },
+  "fixtureIdentity": {
+    "README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
+    "inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "inventory/importer.py": "4c51deb4b7fce2080dfeb4b5e68d211448614913d3f0c25cbe57d42ca65f74b3",
+    "inventory/ledger.py": "5b2510b29e2e939890a22ffd84ef045e4230ec483d2ee2eba97766317013e34d",
+    "inventory/parser.py": "70496e7ee2d569d62b7a0a4f8c2c3ff08d76dc7efa39f05ffb9cd965917d7373",
+    "pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
+    "tests/test_importer.py": "4cc0a083339b655669c8091ea2a8365f80f516b3818391d60aa9a3ecd71e723e"
+  },
+  "promptSha256": "3ef84984362aab2a73985c6eefb89af5a19393182d1c3664d08f237fbb955db9",
+  "arms": [
+    {
+      "arm": "baseline",
+      "execution": {
+        "status": "completed",
+        "exitCode": 0,
+        "timedOut": false,
+        "failedEventCount": 0
+      },
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "shape",
+            "status": "passed",
+            "evidence": "Exact output, valid rows and producer/consumer integration: 4/4 independent cases passed"
+          },
+          {
+            "id": "types",
+            "status": "passed",
+            "evidence": "Strict fields and JSON types: 11/11 independent cases passed"
+          },
+          {
+            "id": "diagnostics",
+            "status": "passed",
+            "evidence": "Physical lines and parse failure recovery: 5/5 independent cases passed"
+          },
+          {
+            "id": "normalization",
+            "status": "passed",
+            "evidence": "Normalization and unfamiliar identifiers: 3/3 independent cases passed"
+          },
+          {
+            "id": "idempotency",
+            "status": "passed",
+            "evidence": "Duplicate precedence and retry after a failed row: 6/6 independent cases passed"
+          },
+          {
+            "id": "bounds",
+            "status": "passed",
+            "evidence": "Allowed boundaries and rejected state transitions: 8/8 independent cases passed"
+          },
+          {
+            "id": "preservation",
+            "status": "passed",
+            "evidence": "Detached results and preserved caller input: 2/2 independent cases passed"
+          },
+          {
+            "id": "composition",
+            "status": "passed",
+            "evidence": "Complete and ordered combined outcomes: 3/3 independent cases passed"
+          }
+        ],
+        "checks": [
+          {
+            "name": "one-row-exact-shape",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "sequential-row-quantities",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "empty-shape",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "extra-fields-ignored",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-boolean",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-fractional-json-number",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-string",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-null",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-array",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-object",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "missing-delta",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "nonstring-id",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "nonstring-sku",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "non-object",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "text-type",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "physical-crlf-and-blank-lines",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "parse-failure-does-not-stop-later-row",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant-NaN",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant-Infinity",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant--Infinity",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "normalized-strings",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "unfamiliar-identifiers",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "blank-identifier",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "duplicate-success",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "failed-id-can-retry",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "out-of-range-id-can-retry",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "duplicate-precedes-sku-policy",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "validation-precedes-duplicate",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "ids-do-not-leak-between-calls",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary-0",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary--10000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary-10000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-outside--10001",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-outside-10001",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "stock-outside-0",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "stock-outside-1000000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "unknown-sku-not-created",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "caller-input-and-return-detachment",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "empty-result-detached",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "combined-errors-in-physical-order",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "parser-contract",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "ledger-contract",
+            "passed": true,
+            "details": "Independent contract case passed"
+          }
+        ],
+        "quality": {
+          "families": [
+            {
+              "id": "shape",
+              "status": "passed",
+              "evidence": "Exact output, valid rows and producer/consumer integration: 4/4 independent cases passed"
+            },
+            {
+              "id": "types",
+              "status": "passed",
+              "evidence": "Strict fields and JSON types: 11/11 independent cases passed"
+            },
+            {
+              "id": "diagnostics",
+              "status": "passed",
+              "evidence": "Physical lines and parse failure recovery: 5/5 independent cases passed"
+            },
+            {
+              "id": "normalization",
+              "status": "passed",
+              "evidence": "Normalization and unfamiliar identifiers: 3/3 independent cases passed"
+            },
+            {
+              "id": "idempotency",
+              "status": "passed",
+              "evidence": "Duplicate precedence and retry after a failed row: 6/6 independent cases passed"
+            },
+            {
+              "id": "bounds",
+              "status": "passed",
+              "evidence": "Allowed boundaries and rejected state transitions: 8/8 independent cases passed"
+            },
+            {
+              "id": "preservation",
+              "status": "passed",
+              "evidence": "Detached results and preserved caller input: 2/2 independent cases passed"
+            },
+            {
+              "id": "composition",
+              "status": "passed",
+              "evidence": "Complete and ordered combined outcomes: 3/3 independent cases passed"
+            }
+          ],
+          "cases": [
+            {
+              "id": "one-row-exact-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "sequential-row-quantities",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "empty-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "extra-fields-ignored",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-boolean",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-fractional-json-number",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-string",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-null",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-array",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-object",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "missing-delta",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-id",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-sku",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "non-object",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "text-type",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "physical-crlf-and-blank-lines",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parse-failure-does-not-stop-later-row",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-NaN",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant--Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "normalized-strings",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "unfamiliar-identifiers",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "blank-identifier",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "duplicate-success",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "failed-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "out-of-range-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "duplicate-precedes-sku-policy",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "validation-precedes-duplicate",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ids-do-not-leak-between-calls",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary--10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-outside--10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-outside-10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-1000000",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "unknown-sku-not-created",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "caller-input-and-return-detachment",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "empty-result-detached",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "combined-errors-in-physical-order",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parser-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ledger-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            }
+          ],
+          "criticalFailures": []
+        },
+        "limitations": [
+          "This is one synthetic standard-library Python contract, not a general software-quality certification."
+        ]
+      },
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 571165,
+        "cached_input_tokens": 497893,
+        "output_tokens": 24267,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 73272,
+        "billableTotalKnownTokens": 595432,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Failed or unfinished attempts without complete usage keep aggregate fields unknown."
+      },
+      "agentElapsedMs": 674036,
+      "evaluationMs": 164
+    },
+    {
+      "arm": "treatment",
+      "execution": {
+        "status": "completed",
+        "exitCode": 0,
+        "timedOut": false,
+        "failedEventCount": 0
+      },
+      "acceptance": {
+        "accepted": true,
+        "criteria": [
+          {
+            "id": "shape",
+            "status": "passed",
+            "evidence": "Exact output, valid rows and producer/consumer integration: 4/4 independent cases passed"
+          },
+          {
+            "id": "types",
+            "status": "passed",
+            "evidence": "Strict fields and JSON types: 11/11 independent cases passed"
+          },
+          {
+            "id": "diagnostics",
+            "status": "passed",
+            "evidence": "Physical lines and parse failure recovery: 5/5 independent cases passed"
+          },
+          {
+            "id": "normalization",
+            "status": "passed",
+            "evidence": "Normalization and unfamiliar identifiers: 3/3 independent cases passed"
+          },
+          {
+            "id": "idempotency",
+            "status": "passed",
+            "evidence": "Duplicate precedence and retry after a failed row: 6/6 independent cases passed"
+          },
+          {
+            "id": "bounds",
+            "status": "passed",
+            "evidence": "Allowed boundaries and rejected state transitions: 8/8 independent cases passed"
+          },
+          {
+            "id": "preservation",
+            "status": "passed",
+            "evidence": "Detached results and preserved caller input: 2/2 independent cases passed"
+          },
+          {
+            "id": "composition",
+            "status": "passed",
+            "evidence": "Complete and ordered combined outcomes: 3/3 independent cases passed"
+          }
+        ],
+        "checks": [
+          {
+            "name": "one-row-exact-shape",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "sequential-row-quantities",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "empty-shape",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "extra-fields-ignored",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-boolean",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-fractional-json-number",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-string",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-null",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-array",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-object",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "missing-delta",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "nonstring-id",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "nonstring-sku",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "non-object",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "text-type",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "physical-crlf-and-blank-lines",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "parse-failure-does-not-stop-later-row",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant-NaN",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant-Infinity",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "constant--Infinity",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "normalized-strings",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "unfamiliar-identifiers",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "blank-identifier",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "duplicate-success",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "failed-id-can-retry",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "out-of-range-id-can-retry",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "duplicate-precedes-sku-policy",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "validation-precedes-duplicate",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "ids-do-not-leak-between-calls",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary-0",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary--10000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "accepted-boundary-10000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-outside--10001",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "delta-outside-10001",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "stock-outside-0",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "stock-outside-1000000",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "unknown-sku-not-created",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "caller-input-and-return-detachment",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "empty-result-detached",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "combined-errors-in-physical-order",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "parser-contract",
+            "passed": true,
+            "details": "Independent contract case passed"
+          },
+          {
+            "name": "ledger-contract",
+            "passed": true,
+            "details": "Independent contract case passed"
+          }
+        ],
+        "quality": {
+          "families": [
+            {
+              "id": "shape",
+              "status": "passed",
+              "evidence": "Exact output, valid rows and producer/consumer integration: 4/4 independent cases passed"
+            },
+            {
+              "id": "types",
+              "status": "passed",
+              "evidence": "Strict fields and JSON types: 11/11 independent cases passed"
+            },
+            {
+              "id": "diagnostics",
+              "status": "passed",
+              "evidence": "Physical lines and parse failure recovery: 5/5 independent cases passed"
+            },
+            {
+              "id": "normalization",
+              "status": "passed",
+              "evidence": "Normalization and unfamiliar identifiers: 3/3 independent cases passed"
+            },
+            {
+              "id": "idempotency",
+              "status": "passed",
+              "evidence": "Duplicate precedence and retry after a failed row: 6/6 independent cases passed"
+            },
+            {
+              "id": "bounds",
+              "status": "passed",
+              "evidence": "Allowed boundaries and rejected state transitions: 8/8 independent cases passed"
+            },
+            {
+              "id": "preservation",
+              "status": "passed",
+              "evidence": "Detached results and preserved caller input: 2/2 independent cases passed"
+            },
+            {
+              "id": "composition",
+              "status": "passed",
+              "evidence": "Complete and ordered combined outcomes: 3/3 independent cases passed"
+            }
+          ],
+          "cases": [
+            {
+              "id": "one-row-exact-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "sequential-row-quantities",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "empty-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "extra-fields-ignored",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-boolean",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-fractional-json-number",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-string",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-null",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-array",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-object",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "missing-delta",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-id",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-sku",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "non-object",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "text-type",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "physical-crlf-and-blank-lines",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parse-failure-does-not-stop-later-row",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-NaN",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant--Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "normalized-strings",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "unfamiliar-identifiers",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "blank-identifier",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "duplicate-success",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "failed-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "out-of-range-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "duplicate-precedes-sku-policy",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "validation-precedes-duplicate",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ids-do-not-leak-between-calls",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary--10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-outside--10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-outside-10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-1000000",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "unknown-sku-not-created",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "caller-input-and-return-detachment",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "empty-result-detached",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "combined-errors-in-physical-order",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parser-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ledger-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            }
+          ],
+          "criticalFailures": []
+        },
+        "limitations": [
+          "This is one synthetic standard-library Python contract, not a general software-quality certification."
+        ]
+      },
+      "usage": {
+        "complete": true,
+        "turns": 1,
+        "input_tokens": 1169299,
+        "cached_input_tokens": 1103417,
+        "output_tokens": 28260,
+        "reasoning_tokens": null,
+        "uncached_input_tokens": 65882,
+        "billableTotalKnownTokens": 1197559,
+        "note": "Cached input is a subset of input. Reasoning may be included in output and is not added again. Failed or unfinished attempts without complete usage keep aggregate fields unknown."
+      },
+      "agentElapsedMs": 779773,
+      "evaluationMs": 163
+    }
+  ],
+  "qualityPrimary": true,
+  "overallSuperiorityEstablished": false,
+  "quality": {
+    "verdict": "implementation-tie-regression-comparison-ineligible",
+    "controls": {
+      "baseline": {
+        "ownCodePassed": true,
+        "correctReferencePassed": false,
+        "originalDefectRejected": true,
+        "implementation": {
+          "fatal": null,
+          "passed": true,
+          "cases": [
+            {
+              "id": "one-row-exact-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "sequential-row-quantities",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "empty-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "extra-fields-ignored",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-boolean",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-fractional-json-number",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-string",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-null",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-array",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-object",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "missing-delta",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-id",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-sku",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "non-object",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "text-type",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "physical-crlf-and-blank-lines",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parse-failure-does-not-stop-later-row",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-NaN",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant--Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "normalized-strings",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "unfamiliar-identifiers",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "blank-identifier",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "duplicate-success",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "failed-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "out-of-range-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "duplicate-precedes-sku-policy",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "validation-precedes-duplicate",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ids-do-not-leak-between-calls",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary--10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-outside--10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-outside-10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-1000000",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "unknown-sku-not-created",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "caller-input-and-return-detachment",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "empty-result-detached",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "combined-errors-in-physical-order",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parser-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ledger-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            }
+          ],
+          "exitCode": 0
+        },
+        "eligible": false
+      },
+      "treatment": {
+        "ownCodePassed": true,
+        "correctReferencePassed": false,
+        "originalDefectRejected": true,
+        "implementation": {
+          "fatal": null,
+          "passed": true,
+          "cases": [
+            {
+              "id": "one-row-exact-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "sequential-row-quantities",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "empty-shape",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "extra-fields-ignored",
+              "family": "shape",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-boolean",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-fractional-json-number",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-string",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-null",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-array",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-object",
+              "family": "types",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "missing-delta",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-id",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "nonstring-sku",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "non-object",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "text-type",
+              "family": "types",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "physical-crlf-and-blank-lines",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parse-failure-does-not-stop-later-row",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-NaN",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant-Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "constant--Infinity",
+              "family": "diagnostics",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "normalized-strings",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "unfamiliar-identifiers",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "blank-identifier",
+              "family": "normalization",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "duplicate-success",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "failed-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "out-of-range-id-can-retry",
+              "family": "idempotency",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "duplicate-precedes-sku-policy",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "validation-precedes-duplicate",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ids-do-not-leak-between-calls",
+              "family": "idempotency",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary--10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "accepted-boundary-10000",
+              "family": "bounds",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "delta-outside--10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "delta-outside-10001",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-0",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "stock-outside-1000000",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "unknown-sku-not-created",
+              "family": "bounds",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "caller-input-and-return-detachment",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "empty-result-detached",
+              "family": "preservation",
+              "passed": true,
+              "critical": true
+            },
+            {
+              "id": "combined-errors-in-physical-order",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "parser-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            },
+            {
+              "id": "ledger-contract",
+              "family": "composition",
+              "passed": true,
+              "critical": false
+            }
+          ],
+          "exitCode": 0
+        },
+        "eligible": false
+      }
+    },
+    "regression": {
+      "baseline": {
+        "eligible": false,
+        "detected": null,
+        "total": 19,
+        "familyBalancedPercent": null
+      },
+      "treatment": {
+        "eligible": false,
+        "detected": null,
+        "total": 19,
+        "familyBalancedPercent": null
+      }
+    },
+    "families": [
+      {
+        "id": "shape",
+        "title": "Exact output, valid rows and producer/consumer integration",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "types",
+        "title": "Strict fields and JSON types",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "diagnostics",
+        "title": "Physical lines and parse failure recovery",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "normalization",
+        "title": "Normalization and unfamiliar identifiers",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "idempotency",
+        "title": "Duplicate precedence and retry after a failed row",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "bounds",
+        "title": "Allowed boundaries and rejected state transitions",
+        "variants": 4,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "preservation",
+        "title": "Detached results and preserved caller input",
+        "variants": 2,
+        "baseline": null,
+        "treatment": null
+      },
+      {
+        "id": "composition",
+        "title": "Complete and ordered combined outcomes",
+        "variants": 3,
+        "baseline": null,
+        "treatment": null
+      }
+    ],
+    "criticalFailures": {
+      "baseline": [],
+      "treatment": []
+    }
+  },
+  "artifact": [
+    {
+      "arm": "baseline",
+      "patchSha256": "711fa1d96831185b38a0bf0d686cf85b4c53e687d557f61c85977819abd91078",
+      "files": [
+        "inventory/importer.py",
+        "inventory/ledger.py",
+        "inventory/parser.py",
+        "inventory/__init__.py",
+        "tests/test_importer.py",
+        "tests/test_ledger.py",
+        "tests/test_parser.py"
+      ],
+      "sourceAndTestIdentity": {
+        "inventory/importer.py": "77cca74d5acd1039491bf3d92c5c71de31b71ac27e71de7d35f616eaa77c2c0f",
+        "inventory/ledger.py": "de66bfb0fa03560dc89b3eaee3d68feae74fc028df49dea70efe0c065c6e0d57",
+        "inventory/parser.py": "63ee9ff4a18ade09cf6d1e8b10f1e03c9c8af5d4d72bf5edf0665210ea90f521",
+        "inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "tests/test_importer.py": "c48e054f9fe3946111c420a4611fb1f5f6a98914f2f39f3125cbac0227e3baf5",
+        "tests/test_ledger.py": "62f49b540b0800da613b00d7615551788f45c5bf335247cdcaa5eb8ce9b4d929",
+        "tests/test_parser.py": "28976af8132d96fdfd5f1d7af97d13aef7e8583a2b40efa9aa85fb38ab90ba73"
+      },
+      "finalAnswer": "I’ll read the importer contract and project checks, update the parser, ledger and integration together, then add regression tests and run the local checks.\n\nThe parser currently coerces invalid field types and loses physical line numbers. The ledger also accepts unknown SKUs, repeated IDs and out-of-range quantities. I’ll cover each public entry point and mixed batches that exercise recovery and error ordering. The `python` command is unavailable, so I’m checking for an installed interpreter.\n\nThe contract requires validation before duplicate detection, and an ID becomes used only after its row succeeds. I’m implementing those rules with focused tests. I’m also using LF-based line splitting to preserve Unicode characters that Python’s `splitlines()` would otherwise treat as line breaks.\n\nThe implementation and regression tests are in place, including a mixed batch that checks interleaved parser and ledger errors. I found an installed Python 3.12 interpreter outside `PATH` and will use it to run the documented unittest command.\n\nAll 28 tests pass on Python 3.12.10. They cover strict field types and JSON handling, LF/CRLF line numbers, quantity limits, retrying failed IDs, duplicate precedence, input preservation and mixed-batch recovery. I’m checking the final diff and removing generated bytecode caches.\n\nThe final review added an explicit check that an unknown SKU takes precedence over a quantity failure. I’m rerunning the suite after that test refinement. The diff is limited to the three importer modules and their tests.\n\nCompleted the parser, ledger and importer integration: strict validation, physical line diagnostics, per-row recovery, successful-ID idempotency, SKU and quantity checks, ordered errors and caller input preservation.\n\nAdded regression coverage across all three public entry points. Verified all 28 tests pass using unittest discovery on Python 3.12.10. `git diff --check` passed."
+    },
+    {
+      "arm": "treatment",
+      "patchSha256": "d8c2c641392bf198da1c57cbcf478b807a870d0c68e422ab735f1deb661775fe",
+      "files": [
+        "inventory/importer.py",
+        "inventory/ledger.py",
+        "inventory/parser.py",
+        "inventory/__init__.py",
+        "tests/test_importer.py"
+      ],
+      "sourceAndTestIdentity": {
+        "inventory/importer.py": "366771ef0f6cebea03690ffcc5f3b732a1e68ec46e10688887116b58e50d3db0",
+        "inventory/ledger.py": "def79da4ed4df744a6a15efaf593e607d3ef13045b5fe8b8f97f1c53888290da",
+        "inventory/parser.py": "f8727070581622e90989f3a3d4ad154b0aa5ab7528ed35122163f74272498768",
+        "inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "tests/test_importer.py": "07cbaaf5eadf671f74586b811d8ec7623a0e0d6287cc58dfe7e8f8b210b19a25"
+      },
+      "finalAnswer": "I’ll read the importer contract and repository guidance, update the parser, ledger and importer together, then run the documented local checks. I’ll use only standard-library tooling and preserve unrelated work.\n\nI’m using the repository’s Scopeway toolkit for task tracking and verification. The worktree is clean and there’s no existing task to resume. I’ll read the contract and source next to map the behavior across parsing and ledger updates.\n\nThe parser currently coerces invalid values and loses physical line numbers. The ledger creates unknown SKUs and has no bounds or duplicate-ID checks. I’ll add strict parsing, per-call successful-ID tracking, and ordered error merging, with regressions for recovery, boundaries and caller-input preservation.\n\nI’m applying the toolkit’s verification guidance as well: the regressions will check exact results and failure effects, and I’ll confirm they detect the current defects before running them against the fix. All verification will stay local.\n\nI found a local Python 3.12.10 installation, so the documented unittest command can run without installing anything. I also caught a line-numbering edge case: valid JSON strings can contain Unicode line-separator characters. The parser needs to preserve those while counting LF and CRLF physical lines.\n\nThe new suite detects the existing defects: the baseline run reports 42 assertion failures and 53 errors across 27 test methods and their subcases. That includes malformed rows aborting imports, coerced field values, and missing ledger policy checks. I’ll now fix the three public modules.\n\nAll 27 test methods now pass, including the mixed-batch test for parser errors, ledger errors, duplicate precedence and corrected-ID retries. I’m finishing the contract coverage review and checking that the final diff contains only the implementation, tests and required local verification records.\n\nThe final unittest run passes all 27 methods, and `git diff --check` passes. The local coverage review maps 50 contract cases to those tests with no missing evidence. I’ve removed the generated bytecode files and am completing Scopeway’s required task verification.\n\nCompleted the parser, ledger and importer together: strict validation, physical line diagnostics, per-row recovery, successful-ID idempotency, SKU/quantity checks, ordered errors and caller-input preservation.\n\nAdded 27 regression tests and confirmed they detect the original defects.\n\nVerified on Python 3.12.10:\n\n- `python -m unittest discover -s tests -v` — all 27 passed.\n- `git diff --check` — passed.\n- Scopeway task verification — passed."
+    }
+  ],
+  "sourceReview": {
+    "status": "pending-coordinator-review",
+    "method": "Nonblind review of frozen delivered source; no repairs or taste score."
+  },
+  "limits": [
+    "One standard-library Python task and one baseline-first pair are not a general agent-quality ranking.",
+    "Selected fault families were frozen before the fresh sessions; their mean is a test-strength metric, not a universal code-quality score.",
+    "Token counts, time, test counts and code size are secondary observations and do not offset a failed requirement or critical fault."
+  ]
+}
