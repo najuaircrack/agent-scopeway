@@ -60,6 +60,15 @@ test('new installation ships the complete licensed library with one verified dis
   assert.equal(verifySkills(root).native.mode,'codex-toolkit-index');
   assert.equal(verifyInstall(root).passed,true);
   const guidance=fs.readFileSync(path.join(root,'AGENTS.md'),'utf8');
+  assert(guidance.startsWith('# Project agreement\nKeep this project rule.\n'));
+  const workflow = fs.readFileSync(path.join(root, 'docs/agent/README.md'), 'utf8');
+  const dispatcher = fs.readFileSync(path.join(root, toolkitDiscovery.path), 'utf8');
+  for (const command of ['route --file <path> --phase inspect', 'status --details', 'resume <id> --full']) {
+    const invocation = 'node tools/scopeway.mjs ' + command;
+    assert(guidance.includes(invocation), invocation);
+    assert(workflow.includes(invocation), invocation);
+    assert(dispatcher.includes(invocation), invocation);
+  }
   assert.match(guidance,/design brief/);
   assert.match(guidance,/swapping the brand and image/);
   assert(fs.existsSync(path.join(root,'.scopeway/runtime/docs/design/principles.md')));
@@ -94,8 +103,18 @@ test('the installed entry point routes a task to its scoped instructions and rej
   applyInstall(root);
   const criterion={id:'Boundary',outcome:'Accept zero and 30, reject counts outside that range and reject strings.',
     proof:{commands:['dispatch-test'],inputs:[source,testFile,instructions]}};
-  mutateTask(root,'start',task,{title:'Repair dispatch count validation',authorization:'Fixture request',owns:[source],criteria:[criterion]},{actor:'owner',expect:0});
+  const nextAction = 'Run the dispatch check against the current guard.';
+  mutateTask(root,'start',task,{title:'Repair dispatch count validation',authorization:'Fixture request',owns:[source],criteria:[criterion],nextAction},{actor:'owner',expect:0});
   const claimed=mutateTask(root,'claim',task,{},{actor:'owner',expect:1});
+  const status = cli(root, 'status', '--details');
+  assert.equal(status.status, 0, status.stderr);
+  assert(JSON.parse(status.stdout).tasks.some(entry => entry.id === task && entry.nextAction === nextAction));
+  const resume = cli(root, 'resume', task, '--full');
+  assert.equal(resume.status, 0, resume.stderr);
+  const resumed = JSON.parse(resume.stdout).task;
+  assert.equal(resumed.nextAction, nextAction);
+  assert.equal(resumed.criteria[0].outcome, criterion.outcome);
+  assert.deepEqual(resumed.criteria[0].proof, criterion.proof);
   const routing=cli(root,'route','--task',task,'--phase','verify');
   assert.equal(routing.status,0,routing.stderr);
   const packet=JSON.parse(routing.stdout);
