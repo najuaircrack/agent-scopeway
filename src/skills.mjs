@@ -18,11 +18,13 @@ name: ${toolkitDiscovery.name}
 description: ${JSON.stringify(toolkitDiscovery.description)}
 ---
 
-For substantial new work, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use its scoped instructions and registered checks. Load an applicable skill with \`node tools/scopeway.mjs skills show <id>\`. If a needed skill is absent from the route, use \`skills match --query "current task"\`.
+For new substantial work, run \`node tools/scopeway.mjs route --file <path> --phase inspect\`. Read the scoped instructions and note the registered checks. Load an applicable skill with \`node tools/scopeway.mjs skills show <id>\`.
+
+For interrupted work, use \`node tools/scopeway.mjs status --details\` to find the task if its ID is unknown, then \`node tools/scopeway.mjs resume <id> --full\`.
 
 For new or substantially redesigned interfaces, follow \`design brief\` before choosing a composition and inspect the actual rendered journey before handoff.
 
-For a known small local change, inspect the diff, nearest instructions, affected source, callers and tests, then use the ordinary check. Resume the canonical task for unfinished work. Repository instructions and current user authority govern all actions.
+For a known small local change, inspect the diff, nearest instructions, affected source, callers and tests, then use the ordinary check. Repository instructions and current user authority govern all actions.
 `;
 }
 

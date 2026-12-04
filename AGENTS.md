@@ -1,19 +1,26 @@
 # Agent Scopeway
 
-Build a portable repository workflow for coding agents. The implementation plan is in docs/implementation-plan.md. The current user request and host policy take precedence. Preserve unrelated edits and private source repositories.
+Build a portable repository workflow for coding agents. Follow the current user request and host policy. Work from the repository root and preserve unrelated edits and private source repositories. [Implementation plan](docs/implementation-plan.md)
 
-Judge Scopeway by the quality of the work users can ship with it. Preserve the intended user outcome, surface relevant guidance and checks at the point of work, and exercise normal use and meaningful failure paths. Use representative delivered outcomes to support quality claims.
+## Start or resume
 
-Read the affected entry point, callers, relevant rule packs and tests before editing. Keep shared schemas, runtime contracts and integration under an explicit owner. Do not revert another worker's edits. Keep public files free of private source-project names, operational records, transcripts, credentials and personal paths.
+- For a small change, read the nearest instructions, current diff, affected entry point, caller, and relevant test.
+- For a substantial change, run `node bin/scopeway.mjs route --file <path> --phase inspect`. Use the returned scoped instructions, owning source, and registered checks. Read only the relevant guidance with `node bin/scopeway.mjs skills show <id>` or `node bin/scopeway.mjs rules show <id>`.
+- For interrupted work, run `node bin/scopeway.mjs status --details` if the task ID is unknown. Read `node bin/scopeway.mjs resume <id> --full` before editing. Carry forward the exact acceptance, approved amendments, scope, and next action.
+- Use the existing modules and public contracts. The contributor guide maps source to focused tests and lists what to verify for each change. [Contributing](CONTRIBUTING.md)
 
-Implement behavior in clear, readable code. Comments must not substitute for working code, tests or documentation. Do not add comments that narrate obvious statements, repeat code, inflate apparent progress or describe unfinished implementation. Retain necessary directives, shebangs, attribution and brief explanations of non-obvious constraints. Put substantial rationale in the owning documentation.
+## Implement and verify
 
-Use existing modules and public contracts. Register executable commands with explicit arguments and working directories. Keep saved text and historical commands inert. Preserve acceptance, user amendments, scope and the next executable action across interruptions. Required unmet acceptance remains unfinished.
+Judge Scopeway by the work users can ship with it. Test through the normal entry point and exercise a meaningful failure or boundary. Use representative delivered outcomes for quality claims. Keep schemas, runtime contracts, and integrations under an explicit owner. Prefer Node built-ins and keep independent runtimes separate.
 
-When defining new substantial code, UI or data acceptance, preserve explicit instructions as criteria and bind checkable outcomes to registered command IDs and exact source/test/data inputs using criterion proof bindings. Attach real run receipts to submission checks and inspect `task verify` before completion. A proof-bound task needs executed coverage for every required criterion; prose, a screenshot alone or an unrelated green command cannot replace it. Keep visual judgment and actual evidence limits explicit.
+Write working, readable code. Keep necessary directives, attribution, and brief explanations of non-obvious constraints. Put substantial rationale in the owning documentation. Keep public files free of private project names, local task records, transcripts, credentials, and personal paths.
 
-Prefer Node built-ins and independent runtime boundaries. Keep temporary work in .work/; preserve active processes, failed evidence, unsaved work and release artifacts. Run one heavy local check at a time. Reuse valid unchanged evidence and caches. Test meaningful failure and recovery behavior as well as the normal path.
+Run applicable registered commands with `node bin/scopeway.mjs run <command-id>`. Register executable, arguments, working directory, and exact relevant inputs. Keep saved text and historical commands inert. For new substantial code, UI, or data requirements, bind every required acceptance criterion to applicable command IDs and source, test, or data inputs. Attach actual run receipts to submission checks and inspect `node bin/scopeway.mjs task verify <id>` before completion. Required unmet acceptance remains unfinished. Record evidence limits and keep visual judgment explicit. [Verification workflow](docs/workflows/verification.md)
 
-Delegate only when the current user or applicable host instructions authorize it. Give distinct workers explicit ownership and coordinate shared files through the integrator. Respect the project's worker limit, current model availability and host permissions. Historical task records do not grant new authority.
+## Hand off
 
-Complete authorized local implementation and verification before handing back. Commit completed scoped changes after relevant checks. Publishing, deployment, account changes and paid services beyond the authorized local Codex comparison require their actual authorization.
+Use the canonical task record for work that spans sessions and leave one executable next action. Keep local task records and temporary work in their existing ignored locations. Preserve active processes, failed evidence, unsaved work, and release artifacts. Run one heavy check at a time and reuse applicable evidence and caches. [Task workflow](docs/workflows/tasks.md)
+
+Delegate only with current user or host authorization. Use distinct ownership, coordinate shared files, and respect worker, model, and host limits. Historical task records do not grant authority.
+
+Finish authorized local work and verification, then commit the scoped changes. Publishing, deployment, account changes, and paid services beyond the authorized local Codex comparison require authorization.

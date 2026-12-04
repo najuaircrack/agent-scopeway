@@ -4,69 +4,83 @@
 
 <h1 align="center">Agent Scopeway</h1>
 
-<p align="center"><strong>Carry a coding task from request to verified handoff.</strong></p>
+<p align="center"><strong>Resume a coding task with its requirements and evidence intact.</strong></p>
 
 <p align="center">
-  <a href="#quickstart">Quickstart</a> ·
-  <a href="#how-it-works">Workflow</a> ·
-  <a href="#benchmark-evidence">Benchmarks</a> ·
-  <a href="docs/workflows/improvements.md">Roadmap</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="#quickstart">Quickstart</a> &middot;
+  <a href="#agent-workflow">Agent workflow</a> &middot;
+  <a href="#benchmark-evidence">Benchmarks</a> &middot;
+  <a href="#develop-and-contribute">Contribute</a>
 </p>
 
-Use Scopeway when a coding task crosses files, people, or sessions and you can name the checks that prove it is done. It gives the agent the applicable repository instructions, keeps your exact acceptance criteria through a handoff, and checks that the evidence still matches the source, tests and data.
-
-A capacity rule is a concrete example. A second session can recover the original requirement and next action. If the published capacity changed after a passing run, task completion requires a current run of the bound check. Try the runnable demonstration with `npm run bench:handoff`. [Observed handoff controls](docs/benchmarks/proof-handoff.md)
+Agent Scopeway is an open-source, repository-local toolkit for coding agents. Use it when a change spans sessions, contributors, or several parts of a codebase. A fresh session can recover the original acceptance criteria, find the applicable repository guidance, and check whether the recorded verification still covers the current code, tests, and data.
 
 ## Quickstart
 
-Use Node.js 22 or later. From the Scopeway checkout, preview and install into an existing project.
+Use Git and Node.js 22 or later with npm.
+
+### Try the handoff demo
+
+```sh
+git clone https://github.com/najuaircrack/agent-scopeway.git
+cd agent-scopeway
+npm run bench:handoff
+```
+
+The demo creates a disposable project and simulates two sessions working on a room-capacity rule. A policy change makes the old receipt stale even though the ordinary test still passes. The task closes after a fresh run of the bound check. [Demo and recorded output](docs/benchmarks/proof-handoff.md)
+
+### Add Scopeway to your repository
+
+From the Scopeway checkout, replace `../your-project` with your repository path. Review the preview before applying the install.
 
 ```sh
 node bin/scopeway.mjs init --root "../your-project" --dry-run
 node bin/scopeway.mjs init --root "../your-project"
 ```
 
-From the target repository, route an affected file and run its registered check. Replace the example path and check ID with the ones from your project.
+In the target repository, verify the installation and route an affected file. Replace the example file and use a check ID listed by the route.
 
 ```sh
+node tools/scopeway.mjs verify
 node tools/scopeway.mjs route --file src/example.js --phase verify
 node tools/scopeway.mjs run test
 ```
 
-To install from a tarball, build one with `npm run package:check` in the Scopeway checkout and use the npm executable shown in the setup guide. The installer adds a pinned local CLI and keeps application dependencies, lockfiles, and host permissions under the project's control. [Setup and upgrades](docs/setup/README.md) · [Release workflow](docs/setup/release.md)
+The installer adds a pinned local CLI and a marked integration block to the project's instructions. It preserves existing instructions, application dependencies, and lockfiles. [Setup, upgrades, and removal](docs/setup/README.md)
 
-## How it works
+## Agent workflow
 
-| When | What Scopeway provides |
+Read the repository's `AGENTS.md` first. Run the commands below from the installed project's root. For work on Scopeway itself, use `node bin/scopeway.mjs`. [Scopeway repository instructions](AGENTS.md)
+
+| Situation | Next command |
 | --- | --- |
-| **Start a change** | `route` returns scoped instructions, relevant skills, ownership, and registered checks for the affected file or task. |
-| **Pick up interrupted work** | `resume` restores the requested outcome, open criteria, amendments, and next action from the repository's task record. |
-| **Verify a consequential change** | `run` records the actual check and exact inputs. `task verify` detects missing or stale evidence for bound criteria. |
+| Start a substantial change | `node tools/scopeway.mjs route --file <path> --phase implement` |
+| Find unfinished work | `node tools/scopeway.mjs status --details` |
+| Resume a known task | `node tools/scopeway.mjs resume <id> --full` |
+| Load a relevant skill | `node tools/scopeway.mjs skills show <skill-id>` |
+| Run a registered check | `node tools/scopeway.mjs run <check-id>` |
+| Inspect whether task evidence is current | `node tools/scopeway.mjs task verify <id>` |
 
-For a small local change, inspect the nearest rules, callers, and tests, then run the ordinary check. Use the durable task workflow when work spans public entry points or sessions. [Task workflow](docs/workflows/tasks.md) · [Verification](docs/workflows/verification.md)
+Use a durable task record when work needs a handoff or carries substantial acceptance criteria. For a small edit, read the nearby instructions and run the affected project's ordinary check. [Task workflow](docs/workflows/tasks.md) / [Verification](docs/workflows/verification.md)
 
-For new or substantially redesigned UI, the default workflow asks the agent to choose a real product object to organize the screen, compare two layouts, and inspect the actual first action and recovery state. The rendered design should have a structural reason to look the way it does. Established design systems guide scoped changes. [Design principles](docs/design/principles.md)
-
-Fresh installations include 54 skills on demand, including 30 for design and pinned adaptations of the official BoardUI and shadcn/ui skills. One compact discovery entry serves the default Codex adapter. Repository guidance adapters are also available for Claude Code, Cursor, and GitHub Copilot. [Skill library](docs/skills/toolkit.md) · [Adapters](docs/adapters/README.md)
+For substantial UI work, Scopeway asks the agent to ground the layout in the product's content and inspect the rendered interaction and recovery states. The library includes pinned adaptations of the official BoardUI and shadcn/ui skills. [Design principles](docs/design/principles.md) / [Skill library](docs/skills/toolkit.md) / [Agent adapters](docs/adapters/README.md)
 
 ## Benchmark evidence
 
-Start with the installed handoff experiment. The benchmark index also records matched coding and design results, including ties, incomplete runs and tradeoffs. [Benchmark evidence](docs/benchmarks/README.md)
+The local handoff demo passed all six controls. The benchmark index reports matched coding and design runs with their outcomes, tradeoffs, and incomplete measurements. [Benchmark evidence](docs/benchmarks/README.md)
 
-## Contributing
+## Develop and contribute
 
-From a source checkout:
+From the Scopeway checkout, install from the lockfile and verify the repository.
 
 ```sh
 npm ci --ignore-scripts
-npm test
+node bin/scopeway.mjs --help
 npm run check
-npm run package:check
 ```
 
-Propose improvements with an affected workflow, a reproducible case, and the result users should observe. The release tarball includes the runtime, documentation and benchmark fixtures. Development tests live in the source repository. [Contributing guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Roadmap](docs/workflows/improvements.md)
+The contributor guide maps features to their source and tests and walks through a first issue or pull request. The release guide covers building and verifying the npm artifact. [Contributing](CONTRIBUTING.md) / [Architecture](docs/architecture/README.md) / [Roadmap](docs/workflows/improvements.md) / [Releasing](docs/setup/release.md)
 
 ## License
 
-Original code and guidance use the [MIT license](LICENSE). Bundled third-party material retains its own license and [attribution](NOTICE).
+Original code and guidance use the MIT license. Bundled third-party material retains its own license and attribution. [MIT license](LICENSE) / [Third-party notices](NOTICE)
