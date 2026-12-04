@@ -90,7 +90,12 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
   const runId=id(options.id??`pilot-${Date.now()}`);
   const baseRelative=`.work/scopeway/benchmarks/${runId}`;
   const base=safePath(root,baseRelative);
-  assert(!fs.existsSync(base),'Benchmark run already exists');ensure(base);
+  ensure(path.dirname(base));
+  try { fs.mkdirSync(base); }
+  catch(error) {
+    if(error.code==='EEXIST')throw new Error('Benchmark run already exists');
+    throw error;
+  }
   const cli=await executeRun('codex',['--version'],{cwd:root,timeoutMs:10000,maxOutputBytes:4096});
   assert(cli.exitCode===0,'Codex CLI is unavailable');
   const scenarioList=scenarios().filter(scenario=>plan.scenarios.some(item=>item.id===scenario.id));

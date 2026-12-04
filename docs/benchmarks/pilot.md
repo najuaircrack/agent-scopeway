@@ -44,7 +44,7 @@ Baseline alone caught accepted null status, null sort, NaN page, NaN page size, 
 
 This diagnostic was added after inspecting the patches and is neither blinded nor pre-registered. The invalid-value variants are related and receive substantial representation, so the counts must not become an overall quality score. They show broader selected invalid-input regression coverage in this baseline suite and a standalone-filter coverage advantage in treatment. They do not establish a general implementation or agent ranking. No measured task acceptance is rewritten, and extra treatment effort has no demonstrated quality payoff on this case.
 
-The full report is `docs/benchmarks/evidence/prepared-pilot-20261203/quality.json`. Reproduce it offline from the package or checkout with `node bench/quality-review.mjs prepared-pilot-20261203`. The script reconstructs the retained patches in owned scratch, uses bounded serial child processes, validates reference and defect controls, and retains the generated code and receipts for inspection. No model calls are required.
+The archived report is `docs/benchmarks/evidence/prepared-pilot-20261203/quality.json`. Recheck it offline with `node bench/quality-review.mjs prepared-pilot-20261203`. The command prints the new scratch report path and preserves the archive. It reconstructs the patches, runs bounded serial checks and saves receipts for inspection. No model calls are required.
 
 ## First exploratory pair, 3 December 2026
 

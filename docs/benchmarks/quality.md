@@ -53,3 +53,11 @@ Replaying the unchanged suites against the frozen reference produced three basel
 A local recheck fixed those two reference defects and added three independent contract cases. It used the original test bytes and the same 19 fault definitions, revalidated against the corrected reference. Both suites passed the corrected reference and rejected the original code. Both implementations passed all 45 cases, and both suites detected all 19 faults across eight families, for a family-balanced sensitivity of 100% each. The original verdict remains the preregistered result. The supplemental tie applies to this importer and these selected faults. [Corrected-reference audit](evidence/quality-importer-agentrouter-20261204/corrected-reference-audit.json)
 
 The live runs took 674.0 seconds for baseline and 779.8 seconds for Scopeway, excluding setup and grading. They reported 595,432 and 1,197,559 total input-plus-output tokens respectively, including cached input. This pair provides no measured quality advantage for Scopeway.
+
+## Grading for future runs
+
+The original-defect control requires a completed suite with an assertion failure. The control records any runtime errors alongside that assertion. Each selected fault is scored separately and needs a completed assertion failure without runtime errors to count as detected. A crash, import failure, timeout, or suite without executed tests leaves the affected result unscored. An aggregate is reported only when every fault has a determinate result. If independent implementation grading is incomplete, the comparison withholds the implementation verdict. The scratch report preserves each outcome and the control receipts for review.
+
+New quality trials record the evaluator input hashes before execution and check them again before grading. Archived trial IDs are refused before model execution. Replaying the earlier JavaScript audit writes a new scratch receipt and preserves the archived historical result.
+
+An additional offline replay applied these controls to the unchanged Python pair. Both implementations again passed all 45 behavior cases. Both suites had 18 confirmed fault detections. The missing-applied-row variant produced both assertion failures and runtime errors in each suite, so that variant and both aggregate scores remained unscored.

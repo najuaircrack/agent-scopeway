@@ -8,11 +8,56 @@ import {importerCase} from './importer.mjs';
 export const definitions={'contract-change':contractCase,'quality-importer':importerCase};
 const marker='QUALITY_RESULT=';
 const env={PYTHONDONTWRITEBYTECODE:'1',PYTHONIOENCODING:'utf-8',NODE_TEST_CONTEXT:undefined};
+const nodeSuiteReporter = `
+import {resolve} from 'node:path';
+
+export default async function* (events) {
+  let passed = 0, assertions = 0, errors = 0;
+  for await (const {type, data} of events) {
+    if (data?.skip || data?.todo) continue;
+    if (type === 'test:pass' && data.details?.type !== 'suite') {
+      const fileOnly = data.nesting === 0 && data.file && resolve(data.name) === resolve(data.file);
+      if (!fileOnly) passed++;
+    }
+    if (type === 'test:fail') {
+      const error = data.details?.error;
+      if (error?.failureType === 'subtestsFailed') continue;
+      if (error?.failureType === 'testCodeFailure' && error.cause?.code === 'ERR_ASSERTION') assertions++;
+      else errors++;
+    }
+    if (type === 'test:summary' && !data.file) {
+      yield 'QUALITY_RESULT=' + JSON.stringify({passed, assertions, errors}) + '\\n';
+    }
+  }
+}
+`;
+const pythonSuiteRunner = `
+import json
+import sys
+import unittest
+
+class AuditResult(unittest.TextTestResult):
+    passed = 0
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passed += 1
+
+suite = unittest.defaultTestLoader.discover(sys.argv[1])
+result = unittest.TextTestRunner(verbosity=2, resultclass=AuditResult).run(suite)
+print("QUALITY_RESULT=" + json.dumps({
+    "passed": result.passed,
+    "assertions": len(result.failures),
+    "errors": len(result.errors) + len(result.unexpectedSuccesses),
+}))
+raise SystemExit(0 if result.wasSuccessful() else 1)
+`;
 export function writeFiles(root,files) {
   for(const [relative,text] of Object.entries(files)) {const file=safePath(root,relative);ensure(path.dirname(file));fs.writeFileSync(file,text);}
 }
-export function readTree(root,relative) {
+export function readTree(root,relative,{allowMissing=false}={}) {
   const result={};let bytes=0;
+  if(allowMissing&&!fs.existsSync(safePath(root,relative)))return result;
   function visit(prefix) {
     const directory=safePath(root,prefix,{allowMissing:false});
     assert(fs.lstatSync(directory).isDirectory(),'Quality directory must be ordinary');
@@ -70,10 +115,25 @@ export async function gradeImporter(root) {
     return {accepted:false,criteria:importerCase.families.map(family=>({id:family.id,status:'untested',evidence:'Independent quality evaluation did not finish.'})),checks:[{name:'Independent Python quality probe',passed:false,details:String(error.message).slice(0,300)}],limitations:['No acceptance is inferred from a missing runtime, import failure or incomplete probe.']};
   }
 }
-async function suite(definition,root) {
-  const files=Object.keys(readTree(root,definition.testDirectory)).filter(file=>file.endsWith(definition.testExtension));
-  assert(files.length>0,'A regression suite must contain an actual test file');
-  return definition.language==='python'?run('python',['-m','unittest','discover','-s',definition.testDirectory,'-v'],root):run('node',['--test','--test-concurrency=1',...files],root);
+export async function runQualitySuite(definition,root) {
+  const files=Object.keys(readTree(root,definition.testDirectory,{allowMissing:true})).filter(file=>file.endsWith(definition.testExtension));
+  if(!files.length)return {exitCode:null,suiteOutcome:'unscored'};
+  const reporter='data:text/javascript,'+encodeURIComponent(nodeSuiteReporter);
+  const result=definition.language==='python'
+    ? await execute('python',['-c',pythonSuiteRunner,definition.testDirectory],{cwd:root,env,timeoutMs:10000,maxOutputBytes:131072})
+    : await execute('node',['--test','--test-concurrency=1','--test-reporter='+reporter,...files],{cwd:root,env,timeoutMs:10000,maxOutputBytes:131072});
+  assert(!result.processTreeTermination?.required||result.processTreeTermination.confirmed,'Quality suite cleanup is unconfirmed; retain scratch and inspect its owner');
+  return {...result,suiteOutcome:classifySuite(result)};
+}
+function classifySuite(result) {
+  if(result.timedOut||result.signal)return 'unscored';
+  let counts;
+  try {counts=parsed(result);}
+  catch {return 'unscored';}
+  if(!counts||![counts.passed,counts.assertions,counts.errors].every(value=>Number.isSafeInteger(value)&&value>=0))return 'unscored';
+  if(counts.errors===0&&result.exitCode===0&&counts.passed>0&&counts.assertions===0)return 'passed';
+  if(result.exitCode===1&&counts.assertions>0)return counts.errors===0?'assertion-failed':'mixed-failure';
+  return 'unscored';
 }
 async function syntax(definition,root,files) {
   if(definition.language==='python') {
@@ -89,17 +149,26 @@ export async function auditQuality(definition,candidates,{output,postHoc=false}=
   const originals=fixtureFiles(definition),controls={},inputs={},suites={};
   for(const candidate of candidates) {
     const sources=readTree(candidate.root,definition.sourceDirectory);
-    suites[candidate.arm]=readTree(candidate.root,definition.testDirectory);
+    suites[candidate.arm]=readTree(candidate.root,definition.testDirectory,{allowMissing:true});
     const selected=[...Object.keys(sources),...Object.keys(suites[candidate.arm])];
     inputs[candidate.arm]=snapshot(candidate.root,selected);
     const ownRoot=path.join(scratch,'produced',candidate.arm);ensure(ownRoot);writeFiles(ownRoot,{...originals,...sources,...suites[candidate.arm]});
-    const ownProbe=await probe(definition,ownRoot),ownSuite=await suite(definition,ownRoot);
+    const ownProbe=await probe(definition,ownRoot),ownSuite=await runQualitySuite(definition,ownRoot);
     const referenceRoot=path.join(scratch,'reference',candidate.arm);ensure(referenceRoot);writeFiles(referenceRoot,{...originals,...definition.reference,...suites[candidate.arm]});
     const correctProbe=await probe(definition,referenceRoot);assert(correctProbe.passed,'Independent probes reject the common correct reference');
-    const referenceSuite=await suite(definition,referenceRoot);
+    const referenceSuite=await runQualitySuite(definition,referenceRoot);
     const originalRoot=path.join(scratch,'original',candidate.arm);ensure(originalRoot);writeFiles(originalRoot,{...originals,...suites[candidate.arm]});
-    const originalSuite=await suite(definition,originalRoot);
-    controls[candidate.arm]={ownCodePassed:ownSuite.exitCode===0,correctReferencePassed:referenceSuite.exitCode===0,originalDefectRejected:originalSuite.exitCode===1,implementation:ownProbe};
+    const originalSuite=await runQualitySuite(definition,originalRoot);
+    controls[candidate.arm]={
+      ownCodePassed:ownSuite.suiteOutcome==='passed',
+      correctReferencePassed:referenceSuite.suiteOutcome==='passed',
+      originalDefectRejected:['assertion-failed','mixed-failure'].includes(originalSuite.suiteOutcome),
+      suiteOutcomes:{produced:ownSuite.suiteOutcome,reference:referenceSuite.suiteOutcome,original:originalSuite.suiteOutcome},
+      implementation:ownProbe
+    };
+    for(const [directory,result] of [[ownRoot,ownSuite],[referenceRoot,referenceSuite],[originalRoot,originalSuite]]) {
+      fs.writeFileSync(path.join(directory,'quality-test-receipt.json'),JSON.stringify(result,null,2)+'\n');
+    }
     controls[candidate.arm].eligible=controls[candidate.arm].ownCodePassed&&controls[candidate.arm].correctReferencePassed&&controls[candidate.arm].originalDefectRejected;
   }
   const cases=[];
@@ -112,9 +181,9 @@ export async function auditQuality(definition,candidates,{output,postHoc=false}=
     for(const candidate of candidates) {
       if(!controls[candidate.arm].eligible){record[candidate.arm]={detected:null,reason:'Suite failed a required control'};continue;}
       const target=path.join(scratch,'suites',fault.id,candidate.arm);ensure(target);writeFiles(target,{...originals,...definition.reference,...fault.files,...suites[candidate.arm]});
-      const tested=await suite(definition,target);
-      assert([0,1].includes(tested.exitCode),'A regression suite did not return a normal pass/fail result');
-      record[candidate.arm]={detected:tested.exitCode===1,exitCode:tested.exitCode};
+      const tested=await runQualitySuite(definition,target);
+      const detected={passed:false,'assertion-failed':true}[tested.suiteOutcome]??null;
+      record[candidate.arm]={detected,exitCode:tested.exitCode,suiteOutcome:tested.suiteOutcome};
       fs.writeFileSync(path.join(target,'quality-test-receipt.json'),JSON.stringify(tested,null,2)+'\n');
     }
     cases.push(record);
@@ -122,14 +191,21 @@ export async function auditQuality(definition,candidates,{output,postHoc=false}=
   }
   const families=definition.families.map(family=>{
     const selected=cases.filter(item=>item.family===family.id);assert(selected.length>0,`No validated faults in ${family.id}`);
-    return {...family,variants:selected.length,...Object.fromEntries(candidates.map(({arm})=>[arm,controls[arm].eligible?selected.filter(item=>item[arm].detected).length:null]))};
+    return {...family,variants:selected.length,...Object.fromEntries(candidates.map(({arm})=>[
+      arm,selected.some(item=>item[arm].detected===null)?null:selected.filter(item=>item[arm].detected).length
+    ]))};
   });
-  const summary=Object.fromEntries(candidates.map(({arm})=>[arm,{eligible:controls[arm].eligible,detected:controls[arm].eligible?cases.filter(item=>item[arm].detected).length:null,total:cases.length,familyBalancedPercent:controls[arm].eligible?Number((families.reduce((sum,family)=>sum+family[arm]/family.variants,0)/families.length*100).toFixed(2)):null}]));
+  const summary=Object.fromEntries(candidates.map(({arm})=>{
+    const scored=controls[arm].eligible&&families.every(family=>family[arm]!==null);
+    const balanced=scored?families.reduce((sum,family)=>sum+family[arm]/family.variants,0)/families.length:null;
+    return [arm,{eligible:controls[arm].eligible,detected:scored?cases.filter(item=>item[arm].detected).length:null,
+      total:cases.length,familyBalancedPercent:balanced===null?null:Number((balanced*100).toFixed(2))}];
+  }));
   for(const candidate of candidates)assert(JSON.stringify(snapshot(candidate.root,Object.keys(inputs[candidate.arm])))===JSON.stringify(inputs[candidate.arm]),'A retained agent output changed during quality review');
   const report={schemaVersion:1,kind:'contract-quality-audit',scenario:definition.id,postHoc,blinded:false,inputs,controls,families,summary,cases,originalOutputsUnchanged:true,
-    controlsMeaning:'A suite is eligible only if it accepts its produced code and the same correct reference and rejects the original defect. Every counted fault parses and independently violates its declared contract family.',
+    controlsMeaning:'A suite is eligible only if it executes passing tests on its produced code and the shared reference and fails an assertion on the original, even if other tests error on that original. A selected fault counts as detected only on a completed assertion failure without execution errors. An unscored fault leaves its family and the aggregate without a score.',
     limitations:['Hand-selected fault variants are not an exhaustive or representative population of bugs.','Family means balance these selected families; they are not universal code-quality scores.','Implementation behavior and regression sensitivity are separate dimensions. Test counts, comments, speed and tokens do not define quality.']};
   if(output)writeAtomic(packageRoot(),output,report);
   writeAtomic(scratch,'summary.json',report);
-  return report;
+  return {...report,receipt:path.relative(packageRoot(),path.join(scratch,'summary.json')).split(path.sep).join('/')};
 }
