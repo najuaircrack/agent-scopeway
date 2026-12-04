@@ -1,6 +1,6 @@
 # Planned design comparison
 
-Compare plain Codex and Codex with Scopeway on the same frontend work. The study asks whether the delivered interface meets the brief in a real browser and how clearly people can use and understand it. This protocol is prospective and has no observed results. [Benchmark methodology](methodology.md)
+Compare plain Codex and Codex with Scopeway on the same frontend work. The study asks whether the delivered interface meets the brief in a real browser and how clearly people can use and understand it. The first exploratory pair used one masked reviewer. [North Jetty results](design-results.md) · [Benchmark methodology](methodology.md)
 
 ## Freeze the study before either session
 

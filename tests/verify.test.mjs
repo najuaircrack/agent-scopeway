@@ -58,7 +58,8 @@ test('the release package ships the logo and useful fixtures without repository-
   const files = new Set(archive.files.map(entry => entry.path));
   for (const expected of ['bin/scopeway.mjs', 'README.md', 'assets/scopeway.svg',
     'bench/fixtures/room-booking/src/bookings.mjs', 'bench/fixtures/dependency-plan/src/plan.mjs',
-    'docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json', 'docs/benchmarks/design-comparison.md', 'docs/skills/design.md']) {
+    'docs/benchmarks/evidence/room-booking-agentrouter-20261204/results.json', 'docs/benchmarks/design-comparison.md', 'docs/skills/design.md',
+    'bench/proof-handoff.mjs', 'docs/benchmarks/proof-handoff.md']) {
     assert(files.has(expected), expected);
   }
   assert.deepEqual([...files].filter(file => /(^|\/)(\.work|\.scopeway|__pycache__)\//.test(file) ||

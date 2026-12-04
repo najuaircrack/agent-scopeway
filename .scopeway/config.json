@@ -136,6 +136,30 @@
   },
   "modules": [],
   "commands": {
+    "design-defaults-check": {
+      "executable": "node",
+      "args": ["--test", "--test-concurrency=1", "--test-name-pattern", "UI routing supplies|compact design packet|public command emits a settled brief|unfamiliar governed example|new installation ships|release package ships", "tests/context.test.mjs", "tests/design.test.mjs", "tests/toolkit.test.mjs", "tests/verify.test.mjs"],
+      "cwd": ".",
+      "heavy": true,
+      "inputs": [
+        ".scopeway/config.json", "package.json", "README.md", "src/cli.mjs", "src/design.mjs", "src/context.mjs",
+        "src/config.mjs", "src/install.mjs", "src/skills.mjs", "src/discovery.mjs", "src/lib.mjs", "src/rules.mjs", "src/verify.mjs",
+        "rules/design.json", "skills/catalog.json", "skills/design-preferences/SKILL.md", "docs/design/principles.md",
+        "docs/workflows/design.md", "docs/setup/README.md", "docs/benchmarks/README.md", "docs/benchmarks/proof-handoff.md",
+        "docs/benchmarks/design-results.md", "docs/benchmarks/history.md", "examples/instruction-conformance/brief.json",
+        "tests/context.test.mjs", "tests/design.test.mjs", "tests/toolkit.test.mjs", "tests/verify.test.mjs"
+      ]
+    },
+    "handoff-control": {
+      "executable": "node",
+      "args": ["bench/proof-handoff.mjs"],
+      "cwd": ".",
+      "heavy": true,
+      "inputs": [
+        ".scopeway/config.json", "package.json", "bench/proof-handoff.mjs", "bin/scopeway.mjs", "src/cli.mjs",
+        "src/commands.mjs", "src/config.mjs", "src/discovery.mjs", "src/install.mjs", "src/lib.mjs", "src/tasks.mjs"
+      ]
+    },
     "release-review": {
       "executable": "npm",
       "args": ["test"],

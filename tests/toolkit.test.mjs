@@ -59,6 +59,15 @@ test('new installation ships the complete licensed library with one verified dis
   assert.equal(verifySkills(root).ok,true);
   assert.equal(verifySkills(root).native.mode,'codex-toolkit-index');
   assert.equal(verifyInstall(root).passed,true);
+  const guidance=fs.readFileSync(path.join(root,'AGENTS.md'),'utf8');
+  assert.match(guidance,/design brief/);
+  assert.match(guidance,/swapping the brand and image/);
+  assert(fs.existsSync(path.join(root,'.scopeway/runtime/docs/design/principles.md')));
+  assert(fs.existsSync(path.join(root,'.scopeway/runtime/docs/benchmarks/README.md')));
+  assert(!fs.existsSync(path.join(root,'.scopeway/runtime/docs/benchmarks/pilot.md')));
+  const visual=cli(root,'route','--query','Redesign a landing page');
+  assert.equal(visual.status,0,visual.stderr);
+  assert.equal(JSON.parse(visual.stdout).design.principles,'.scopeway/runtime/docs/design/principles.md');
   assert.deepEqual(fs.readFileSync(path.join(root,'app.mjs')),original);
   const full=cli(root,'verify','--full','--budget','64000');
   assert.equal(full.status,0,full.stdout+full.stderr);

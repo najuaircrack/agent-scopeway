@@ -17,7 +17,7 @@ After a released package is actually available, the corresponding pinned command
 
 The installer discovers first-party modules and declared commands without running application scripts. It preserves existing `AGENTS.md` text and adds one marked integration block, installs a thin `tools/scopeway.mjs` entrypoint, adds a marked `.work/` ignore entry and creates `docs/agent/README.md` only when absent. Existing configuration is retained exactly.
 
-Canonical runtime code, selected rule packs, selected skills, schemas, profiles and reviewed public documentation live under `.scopeway/runtime/`. Application tasks and project decisions remain project-owned. Runtime exports exclude private paths, arbitrary research, transcripts, task stores, benchmark fixture trees and archives. Original research, coverage and pilot reports use an explicit file allowlist so their links remain usable.
+Canonical runtime code, selected rule packs, selected skills, schemas, profiles and reviewed public documentation live under `.scopeway/runtime/`. Application tasks and project decisions remain project-owned. The minimal runtime contains the benchmark index and methodology. Detailed results, fixtures and historical runs are available in the toolkit checkout or release package.
 
 With the default Codex adapter settings, a single `.agents/skills/scopeway-toolkit/SKILL.md` entry directs the agent to the pinned skill catalog. Existing installs that explicitly use individual discovery keep their thin per-skill entries. These files provide local discovery metadata. Live host loading requires its own check. No user-global skill directory is changed.
 

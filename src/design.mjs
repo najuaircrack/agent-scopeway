@@ -77,22 +77,28 @@ function dataList(value, requirements) {
   });
 }
 
+export function designPrinciplesPath(root) {
+  return fs.existsSync(path.join(root, '.scopeway/runtime/docs'))
+    ? '.scopeway/runtime/docs/design/principles.md' : 'docs/design/principles.md';
+}
+
 export function designBrief(root, spec) {
-  const prefix = fs.existsSync(path.join(root, '.scopeway/runtime/docs')) ? '.scopeway/runtime/' : '';
+  const principles = designPrinciplesPath(root);
+  const prefix = principles.slice(0, -'docs/design/principles.md'.length);
   const result = {
     schemaVersion: 1, kind: 'design-brief',
     firstTask: 'Name the audience, primary decision, evidence and next action before choosing layout.',
     preferences: 'Reuse applicable recorded decisions. Ask only about consequential unresolved preferences; a settled direction proceeds.',
-    read: [`${prefix}docs/workflows/design.md`, `${prefix}docs/design/principles.md`, `${prefix}docs/design/interaction-principles.md`],
+    read: [principles, `${prefix}docs/workflows/design.md`, `${prefix}docs/design/interaction-principles.md`],
     codeFirst: 'Implement readable working code and actual controls. A screenshot, test count or comment does not establish completion.',
     workflow: [
       'Use design brief BRIEF_JSON for a compact task-specific packet. Keep product facts and scoped choices in that brief.',
-      'For a new composition, use authorized primary references to compare content hierarchies before choosing a layout. Record what applies and what does not; a reference is not a template.',
-      'Compose around the actual decision and product content. Check whether every major group, label and visual treatment helps someone read, compare or act.',
+      'For a new visual direction, compare two layouts with real content. Choose the product object that should organize the page and explain what it changes in the structure.',
+      'Apply the project’s visual system where it exists. Remove decorative sections and copy that serve no task.',
       'Preserve exact instructions as proof-bound criteria. Use task verify before completion; a missing, failed or stale receipt leaves the requirement unfinished.',
       'Build the complete primary journey, then inspect its real desktop, short-height and narrow render.',
       'Exercise the primary action and its failure path, keyboard navigation and reduced motion. Static markup checks cannot establish these.',
-      'Inspect and correct observed defects, then revisit the affected view. Record unresolved limits without inventing a defect or a passing check.'
+      'Try swapping in an unrelated product name and image. If the composition works unchanged, revise the hierarchy, grouping, or next action and inspect the new render.'
     ]
   };
   if (spec === undefined) return result;
@@ -126,7 +132,8 @@ export function designBrief(root, spec) {
       { id: 'content', outcome: 'Claims follow the supplied facts and constraints; illustrative material remains identifiable.' },
       ...(brief.requirements ? [{ id: 'exact-instructions', outcome: 'Every taskCriteria entry requires current executed proof. Exact instructions and their sources remain in brief.requirements.' }] : []),
       ...brief.interactions.map(item => ({ id: `interaction.${item.id}`, outcome: item.expected, negativeControl: item.failure })),
-      { id: 'render', outcome: 'Review the first viewport and full journey at desktop, short-height and narrow sizes; inspect readable type, overflow, focus and the next action.' }
+      { id: 'composition', outcome: 'A real product object shapes the hierarchy or interaction. Replacing the name and image would leave a structural mismatch.' },
+      { id: 'render', outcome: 'Inspect the first viewport and the outcome at desktop, short-height and narrow sizes. Exercise the next action, focus and a relevant failure or empty state.' }
     ],
     evidence: { rendered: 'not-observed', interactions: 'not-observed', note: 'Planning output only. Record actual observations in the existing task or check report; this packet does not execute or certify a browser.' }
   };

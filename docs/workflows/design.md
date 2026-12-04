@@ -14,6 +14,8 @@ An optional `data` list declares `id`, exact source file, the user's `question`,
 
 UI routes bring the brief and composition rules forward during implementation, control semantics and reflow during verification, and rendered-journey and state review during `--phase review`. Engineering inspection remains first. Rules outside selected packs remain excluded.
 
+For a new composition, record the real product object that organizes the page, two plausible ways to show it, and why the chosen one supports the next action. In the rendered review, try mentally substituting an unrelated product. If the page still works after changing its title and image, identify the structure to revise. Record the affected screen and recheck the actual view. Use the project's current design system for narrow changes.
+
 State the audience, first question, evidence, action, return path, default task, and management operations. Identify consequential unresolved preferences before dependent changes. Reuse current instructions and recorded decisions within scope. Ordinary workflow permits routine implementation judgment; the optional strict profile compares four viable choices, recommends one, gives a tradeoff each, and waits only for the unresolved dependent choice.
 
 Use the [interaction guide](../design/interaction-principles.md) for its relevant behaviors and observable cases. Do not add every effect. Keep target styling and model availability configurable. A shared design needs an unfamiliar case to verify that a named example has not become a universal requirement. Product-specific artwork and fields belong after that product is selected.

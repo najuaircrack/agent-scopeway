@@ -20,6 +20,8 @@ description: ${JSON.stringify(toolkitDiscovery.description)}
 
 For substantial new work, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use its scoped instructions and registered checks. Load an applicable skill with \`node tools/scopeway.mjs skills show <id>\`. If a needed skill is absent from the route, use \`skills match --query "current task"\`.
 
+For new or substantially redesigned interfaces, follow \`design brief\` before choosing a composition and inspect the actual rendered journey before handoff.
+
 For a known small local change, inspect the diff, nearest instructions, affected source, callers and tests, then use the ordinary check. Resume the canonical task for unfinished work. Repository instructions and current user authority govern all actions.
 `;
 }
