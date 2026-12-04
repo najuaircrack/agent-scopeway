@@ -4,6 +4,12 @@ Small work completed in one session can use the scoped diff and relevant checks.
 
 The task API exports `listTasks(root, options)`, `getTask(root, id)`, `resumeTask(root, id, { full })` and `mutateTask(root, action, id, payload, { actor, expect })`. Lists return validated records. A compact resume includes every criterion ID, status, required flag, parent objective, milestone, latest amendment and next action. Read full resume before implementing; compact output does not include all outcome descriptions or evidence. An explicit list limit refuses oversized output rather than silently dropping records.
 
+## Local journal privacy
+
+Task journals contain local authorization references, decisions and evidence. Keep them out of public contributions. Installation and upgrade add `/docs/agent/tasks/` to the managed `.gitignore` block alongside `.work/`. Existing tracked files stay tracked even after an ignore rule is added. Before publishing, inspect `git ls-files -- docs/agent/tasks/`; if it lists local journals, review their contents and remove them from the index with `git rm --cached -- <exact-file>` while preserving the local files. Review the resulting diff before committing.
+
+Removing a file from the current tree does not erase earlier commits. If a journal was already pushed, treat its historical exposure separately: identify affected refs, preserve a private recovery copy, and obtain authorization for any shared-history rewrite. Do not copy sensitive values into a public scan result or cleanup report.
+
 ## Contract and ownership
 
 A start spec requires a title, authorization reference and at least one required criterion with a stable ID and complete outcome. It can declare objective, scope, parent objective and task, current milestone, release order, next parent milestone, exact file or directory claims, shared resource names and dependencies. Directory claims end in `/`; general globs are rejected. First-party packages remain ordinary source. `owns: []` supports read-only work.

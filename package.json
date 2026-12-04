@@ -24,5 +24,9 @@
     "docs/skills", "docs/benchmarks",
     "docs/adapters", "docs/implementation-plan.md", "docs/completion.md",
     "README.md", "LICENSE", "NOTICE", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"
-  ]
+  ],
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
 }

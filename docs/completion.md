@@ -1,12 +1,14 @@
-# Local release verification
+# Release status and verification
 
-Agent Scopeway `0.1.0` is a local release candidate. It is an independent Node.js project with no production dependencies. No npm package, remote repository, website or hosted service has been published by this work.
+Agent Scopeway `0.1.0` is a release candidate in a [public GitHub repository](https://github.com/najuaircrack/agent-scopeway). It is an independent Node.js project with no production dependencies. As checked on 4 December 2026, the npm registry has no published `agent-scopeway` package. Use the source checkout or a freshly verified local tarball until a registry release is available. [Build and release](setup/release.md)
 
 ## Delivered scope
 
 The toolkit includes 254 conditional rules across engineering, workflow, security, and design. Its skill catalog records which entries Scopeway wrote and which are based on pinned upstream sources. [Skill toolkit](skills/toolkit.md)
 
 The local CLI implements discovery, bounded context and source search, optional relative-import navigation, resumable acceptance and amendments, cooperative ownership, command receipts, resource limits, recoverable installation and optional repository adapters. Lifecycle checks preserve existing instructions, application lockfiles, custom configuration and unrelated edits. Optional public role import validates retained source, license, metadata and collisions before publishing managed files.
+
+The current development focus is named-test acceptance reports for ordinary pull requests. The workflow records which reviewed requirements have current evidence; its value to reviewers still needs the proposed real-PR pilot. [PR acceptance workflow](workflows/pr-acceptance.md)
 
 ## Historical verification
 
@@ -31,12 +33,12 @@ The prepared pagination pilot started both sessions after setup. Scopeway used a
 | Environment | Evidence |
 | --- | --- |
 | Windows, Node 24.15.0 | Full local test suite, installed commands, recovery and actual Codex CLI comparisons. |
-| Node 22/24 on Windows, macOS and Linux | CI matrix supplied with pinned actions; remote CI has not run in this local repository. |
+| Node 22/24 on Windows, macOS and Linux | The [Verify run for the pre-fix public revision](https://github.com/najuaircrack/agent-scopeway/actions/runs/47354663194) passed on 4 December 2026. Its six-job matrix runs tests, metadata verification and the actual tarball installation. Later commits need their own results. |
 | Codex CLI 0.173.0 | Actual fresh ephemeral model sessions; namespaced skill metadata verified. Automatic native menu discovery is not certified. |
 | Claude Code, Cursor, GitHub Copilot | Opt-in repository files and lifecycle tested; actual client loading remains untested. |
 | Other languages | Manifest/source routing implemented. Only Node scripts become automatic executable command registrations; other checks need observed project configuration. |
 | Static graph | Supported relative JavaScript/TypeScript imports only; aliases and runtime dispatch are not inferred. |
-| Design comparison | A matched browser and blinded review protocol is ready for a future study. See the [design comparison protocol](benchmarks/design-comparison.md). |
+| Design comparison | One completed comparison of saved pages passed 14/14 browser checks in both arms and tied at 21/25 in one masked review. Both sessions timed out, leaving speed and token deltas unscored. [Design results](benchmarks/design-results.md) |
 | Explicit instruction conformance | Proof-bound task completion, current registered receipts and an unfamiliar rendered data/geometry example with rejected fault controls. The installed runtime is exercised; this does not authenticate arbitrary agents or certify all intent. See the [conformance report](benchmarks/conformance.md). |
 | Physical devices and production services | Verification is limited to local environments. |
 
@@ -44,7 +46,7 @@ Local files, role labels, ownership claims, hashes and command receipts support 
 
 ## Release and maintenance
 
-Build and exercise the local artifact with `npm run package:check` from the source checkout. The tarball includes the runtime, original benchmark fixtures, text evidence, documentation and logo. Development tests, browser screenshots, generated indexes and task history live in the source repository or local workspace. [Release workflow](setup/release.md)
+Build and exercise the local artifact with `npm run package:check` from the source checkout. Use the directory and tarball named by that run; an older file with the same package version may contain earlier source. The tarball includes the runtime, original benchmark fixtures, text evidence, documentation and logo. Development tests and browser screenshots remain in the source repository; generated indexes and local task journals remain in the ignored workspace. [Release workflow](setup/release.md)
 
 Use `node bin/scopeway.mjs init --root <project> --dry-run` to review adoption. The installed project uses `node tools/scopeway.mjs`; upgrade and removal must use the documented lifecycle so modified project files are preserved. No global agent settings or application dependencies are required.
 

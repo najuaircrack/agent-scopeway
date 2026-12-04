@@ -1,6 +1,6 @@
 # Agent Scopeway implementation plan
 
-Planning date: 3 December 2026. Status: implemented local release candidate; two completed exploratory pairs are recorded in the benchmark report. Proposed efficiency targets below remain unmet on the measured small fix.
+Planning date: 3 December 2026. Status updated 4 December 2026: implemented release candidate in a public GitHub repository, with later coding and design comparisons recorded in the [benchmark history](benchmarks/history.md) and a named-test PR acceptance pilot implemented. No npm package is published. The remaining future-tense sections preserve the original implementation plan rather than report current delivery status; see [release status](completion.md) and the [roadmap](workflows/improvements.md) for current evidence and next work. The exploratory results do not establish a general efficiency improvement.
 
 Agent Scopeway will be an open-source toolkit that installs a durable development workflow into an existing repository. A coding agent will inspect the project, configure the relevant instructions and tools, verify the installation, and leave a useful next action. The workflow will preserve the user's goal across sessions while keeping context, coordination, and verification proportional to the work.
 

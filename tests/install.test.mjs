@@ -122,6 +122,60 @@ test('dry-run is read-only and installation pins selected content without changi
   assert.deepEqual(snapshot(root), installed);
 });
 
+test('installed task journals stay out of Git additions across legacy upgrades and survive removal', t => {
+  const { root } = fixture(t);
+  const originalIgnore = 'cached/\n';
+  const userAddition = '\nproject-output/\n';
+  write(root, 'package.json', { name: 'task-privacy-fixture', private: true });
+  write(root, '.gitignore', originalIgnore);
+  const command = (executable, args) => {
+    const result = spawnSync(executable, args, { cwd: root, encoding: 'utf8', windowsHide: true });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    return result.stdout;
+  };
+  const sourceCli = path.join(packageRoot(), 'bin/scopeway.mjs');
+  const lifecycle = (...args) => JSON.parse(command(process.execPath, [sourceCli, ...args]));
+  command('git', ['init', '--quiet']);
+  lifecycle('init');
+  const spec = {
+    id: 'local-journal', title: 'Preserve a local journal', authorization: 'Synthetic installer regression',
+    criteria: [{ id: 'C1', outcome: 'The local journal stays out of public contributions' }],
+    nextAction: 'Review the repository Git additions.'
+  };
+  write(root, '.work/task.json', spec);
+  command(process.execPath, ['tools/scopeway.mjs', 'task', 'start', '.work/task.json', '--actor', 'fixture', '--expect', '0']);
+  const taskFile = 'docs/agent/tasks/local-journal.json';
+  const taskBytes = read(root, taskFile);
+  assert.equal(command('git', ['check-ignore', '--', taskFile]).trim(), taskFile);
+  assert.equal(command('git', ['ls-files', '--others', '--exclude-standard', '--', taskFile]), '');
+  const nestedSource = 'nested/docs/agent/tasks/source.json';
+  write(root, nestedSource, { ordinaryProjectSource: true });
+  assert.equal(command('git', ['ls-files', '--others', '--exclude-standard', '--', nestedSource]).trim(), nestedSource);
+
+  // Reconstruct the prior release's owned block and receipt to exercise its upgrade.
+  const receipt = JSON.parse(read(root, '.scopeway/install.json'));
+  const ignoreEntry = receipt.entries.find(entry => entry.path === '.gitignore');
+  const legacyIgnore = read(root, '.gitignore').replace('\n/docs/agent/tasks/', '');
+  ignoreEntry.region = ignoreEntry.region.replace('\n/docs/agent/tasks/', '');
+  ignoreEntry.new = { hash: digest(legacyIgnore), content: Buffer.from(legacyIgnore).toString('base64') };
+  write(root, '.scopeway/install.json', receipt);
+  write(root, '.gitignore', legacyIgnore + userAddition);
+  assert.equal(command('git', ['ls-files', '--others', '--exclude-standard', '--', taskFile]).trim(), taskFile);
+  const preview = lifecycle('upgrade', '--dry-run');
+  assert.deepEqual(preview.conflicts, []);
+  assert(preview.changes.some(change => change.path === '.gitignore' && change.action === 'update'));
+  lifecycle('upgrade');
+  assert.equal(command('git', ['check-ignore', '--', taskFile]).trim(), taskFile);
+  assert(read(root, '.gitignore').startsWith(originalIgnore));
+  assert(read(root, '.gitignore').endsWith(userAddition));
+  assert.equal(read(root, taskFile), taskBytes);
+
+  lifecycle('remove');
+  assert.equal(read(root, '.gitignore'), originalIgnore + userAddition);
+  assert.equal(read(root, taskFile), taskBytes);
+  assert.equal(read(root, nestedSource), json({ ordinaryProjectSource: true }));
+});
+
 test('skill manifests install only declared hashed text and reject executable support and unpinned notices', t => {
   const { root, sourceRoot, options } = fixture(t);
   const catalogPath = 'skills/catalog.json';

@@ -4,6 +4,7 @@ import { packageRoot, safePath, walk } from './lib.mjs';
 import { loadConfig } from './config.mjs';
 import { verifyRules } from './rules.mjs';
 import { execute } from './commands.mjs';
+import { schemaStructureErrors } from './schema.mjs';
 
 export async function doctor(root) {
   const probes = [];
@@ -57,6 +58,14 @@ export async function verify(root, options = {}) {
     }
   } catch(error) { errors.push({name:'managed installation',message:error.message}); }
   const sourceRoot = packageRoot();
+  try {
+    const directory = safePath(sourceRoot, 'schemas', { allowMissing: false });
+    const schemas = fs.readdirSync(directory).filter(file => file.endsWith('.schema.json'));
+    const structureErrors = schemas.flatMap(file => schemaStructureErrors(JSON.parse(fs.readFileSync(safePath(directory, file), 'utf8')))
+      .map(error => ({ file: `schemas/${file}`, ...error })));
+    checks.push({ name: 'JSON Schema structure', passed: structureErrors.length === 0, count: schemas.length });
+    errors.push(...structureErrors.map(error => ({ name: 'JSON Schema structure', ...error })));
+  } catch (error) { errors.push({ name: 'JSON Schema structure', message: error.message }); }
   if (options.full || path.resolve(root) === sourceRoot) {
     const files = walk(sourceRoot,'',{exclude:['.git','.work','.scopeway','node_modules'],maximum:20000});
     const links = verifyLinks(sourceRoot,files);
@@ -67,5 +76,5 @@ export async function verify(root, options = {}) {
       catch(error) { errors.push({name:'JSON syntax',file,message:error.message}); }
     }
   }
-  return {schemaVersion:1,passed:errors.length===0,checks,errors,limitations:['Metadata checks do not establish application behavior, native host discovery, authenticated evidence or performance improvement.']};
+  return {schemaVersion:1,passed:errors.length===0,checks,errors,limitations:['Schema structure checks resolve local references and directly forbidden required properties; they are not full JSON Schema validation.', 'Metadata checks do not establish application behavior, native host discovery, authenticated evidence or performance improvement.']};
 }

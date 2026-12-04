@@ -1,16 +1,318 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:agent-scopeway:config:1",
+  "title": "Repository configuration",
+  "description": "Repository overrides are merged with defaults by loadConfig. Path existence, protected paths and executable behavior are checked by their owning runtime commands.",
   "type": "object",
-  "required": ["schemaVersion", "project", "context", "source", "resources", "skills", "adapters", "policies"],
+  "required": [
+    "schemaVersion"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "project": { "type": "object", "required": ["root"], "properties": { "name": { "type": ["string", "null"] }, "root": { "type": "string" } } },
-    "context": { "type": "object", "properties": { "maxBytes": { "type": "integer", "minimum": 1000 }, "maxFiles": { "type": "integer", "minimum": 1 }, "includeExtensions": { "type": "array", "items": { "type": "string" } } } },
-    "source": { "type": "object", "properties": { "protectedPaths": { "type": "array", "items": { "type": "string" } }, "generatedPaths": { "type": "array", "items": { "type": "string" } }, "firstPartyManifests": { "type": "array", "items": { "type": "string" } } } },
-    "resources": { "type": "object", "properties": { "maxHeavyJobs": { "type": "integer", "minimum": 1 }, "maxOutputBytes": { "type": "integer", "minimum": 1024 }, "maxTaskBytes": { "type": "integer", "minimum": 1024 } } },
-    "skills": { "type": "object", "required": ["selected"], "properties": { "selected": { "type": "array", "items": { "type": "string" } } } },
-    "adapters": { "type": "object", "properties": { "codex": { "type": "object", "properties": { "skillDiscovery": { "enum": ["index", "individual"] } } } } },
-    "policies": { "type": "object" }
+    "schemaVersion": {
+      "const": 1
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "type": "string"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 4194304
+        },
+        "maxFiles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "includeExtensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "protectedPaths": {
+          "$ref": "#/$defs/relativePaths"
+        },
+        "generatedPaths": {
+          "$ref": "#/$defs/relativePaths"
+        },
+        "roots": {
+          "$ref": "#/$defs/relativePaths"
+        },
+        "firstPartyManifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "maxHeavyJobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "maxOutputBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 4194304
+        },
+        "maxTaskBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 16777216
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "required": [
+        "selected"
+      ],
+      "properties": {
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/module"
+      }
+    },
+    "commands": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9:._-]{0,100}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/command"
+      }
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "adapters": {
+      "type": "object",
+      "properties": {
+        "codex": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "profile": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "skillDiscovery": {
+              "enum": [
+                "index",
+                "individual"
+              ]
+            }
+          }
+        },
+        "claude": {
+          "$ref": "#/$defs/adapter"
+        },
+        "cursor": {
+          "$ref": "#/$defs/adapter"
+        },
+        "copilot": {
+          "$ref": "#/$defs/adapter"
+        }
+      }
+    },
+    "policies": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "telemetry": {
+          "type": "string"
+        },
+        "parallel": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "relativePaths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?![\\\\/])(?!.*(?:\\.\\.|:)).+$"
+      }
+    },
+    "module": {
+      "type": "object",
+      "required": [
+        "id",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?![\\\\/])(?!.*(?:\\.\\.|:)).+$"
+        },
+        "language": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": [
+        "executable",
+        "args",
+        "cwd"
+      ],
+      "properties": {
+        "executable": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\r\\n\\u0000]+$"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\u0000]*$"
+          }
+        },
+        "cwd": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?!.*(?:\\.\\.|:)).*$"
+        },
+        "shell": {
+          "not": {
+            "const": true
+          }
+        },
+        "heavy": {
+          "type": "boolean"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    }
   }
 }

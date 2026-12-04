@@ -43,6 +43,37 @@ test('public verification detects installed runtime drift, removal and a missing
   assert.ok(result.errors.some(error => error.name === 'managed installation'));
 });
 
+test('installed verification reports broken schema references and forbidden required properties', t => {
+  const scratch = path.join(packageRoot(), '.work', 'verify-tests');
+  fs.mkdirSync(scratch, { recursive: true });
+  const root = fs.mkdtempSync(path.join(scratch, 'schema-'));
+  t.after(() => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(scratch));
+    assert.match(path.basename(root), /^schema-/);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  applyInstall(root);
+  const file = path.join(root, '.scopeway/runtime/schemas/task.schema.json');
+  const original = fs.readFileSync(file, 'utf8');
+  for (const [mutate, expected] of [
+    [schema => { delete schema.$defs; }, /Unresolved local schema reference/],
+    [schema => { delete schema.properties.createdAt; }, /Required property is forbidden.*createdAt/]
+  ]) {
+    const schema = JSON.parse(original);
+    mutate(schema);
+    fs.writeFileSync(file, JSON.stringify(schema));
+    const result = spawnSync(process.execPath, ['tools/scopeway.mjs', 'verify'], { cwd: root, encoding: 'utf8', windowsHide: true });
+    assert.equal(result.status, 1, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.passed, false);
+    assert(report.errors.some(error => error.name === 'JSON Schema structure' && error.file === 'schemas/task.schema.json' && expected.test(error.message)));
+  }
+  fs.writeFileSync(file, original);
+  const restored = spawnSync(process.execPath, ['tools/scopeway.mjs', 'verify'], { cwd: root, encoding: 'utf8', windowsHide: true });
+  assert.equal(restored.status, 0, restored.stderr);
+  assert(JSON.parse(restored.stdout).checks.some(check => check.name === 'JSON Schema structure' && check.passed));
+});
+
 test('the release package ships the logo and useful fixtures without repository-only artifacts', async () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot(), 'package.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest.dependencies ?? {}), []);

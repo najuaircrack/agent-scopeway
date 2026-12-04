@@ -4,7 +4,7 @@ The portable contract is readable repository instructions, skills and a local CL
 
 | Adapter | Implemented surface | Evidence level |
 | --- | --- | --- |
-| Codex | Root/scoped `AGENTS.md`, compact toolkit or individual `.agents/skills` entry points, explicit CLI model and effort selection | Metadata integrity and live CLI coding pilot; invocation of the new compact entry remains unobserved. |
+| Codex | Root/scoped `AGENTS.md`, compact toolkit or individual `.agents/skills` entry points, explicit CLI model and effort selection | Metadata integrity and live CLI comparisons. A treatment session read the compact entry and loaded named skills; automatic native skill selection remains unverified. [Observed use](../benchmarks/general-purpose.md#observed-agentrouter-result) |
 | Other filesystem agents | Existing `AGENTS.md`, `docs/agent/README.md`, canonical local skills, same CLI | Portable file contract; each client's instruction loading must be checked separately. |
 | Claude Code | Optional managed block in `CLAUDE.md` | Preservation, idempotency, conflicts, removal and interruption recovery tested; live client verification pending. |
 | Cursor | Optional `.cursor/rules/scopeway.mdc` with `alwaysApply: true` | File lifecycle tested; live client verification pending. |

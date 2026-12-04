@@ -31,7 +31,7 @@ Use a quoted path when it contains spaces. An installation dry run reads the pro
 
 After a version is available on npm, use `npm exec --yes --package=agent-scopeway@<released-version> -- scopeway init --root .` with the exact released version.
 
-The installer discovers first-party modules and declared commands without running application scripts. It preserves existing `AGENTS.md` text and adds one marked integration block, installs a thin `tools/scopeway.mjs` entrypoint, adds a marked `.work/` ignore entry and creates `docs/agent/README.md` only when absent. Existing configuration is retained exactly.
+The installer discovers first-party modules and declared commands without running application scripts. It preserves existing `AGENTS.md` text and adds one marked integration block, installs a thin `tools/scopeway.mjs` entrypoint, adds marked ignore entries for `.work/` and `/docs/agent/tasks/`, and creates `docs/agent/README.md` only when absent. Existing configuration is retained exactly. Ignore rules do not untrack already committed files; review any existing local journals before publishing. [Task journal privacy](../workflows/tasks.md#local-journal-privacy)
 
 Canonical runtime code, selected rule packs, selected skills, schemas, profiles and reviewed public documentation live under `.scopeway/runtime/`. Application tasks and project decisions remain project-owned. The minimal runtime contains the benchmark index and methodology. Detailed results, fixtures and historical runs are available in the toolkit checkout or release package.
 
