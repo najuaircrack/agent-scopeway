@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "id": "quality-reference-controls-20261204",
+  "title": "Correct the shared Python quality benchmark reference",
+  "objective": "Make independent importer checks cover Unicode inside valid JSON strings and oversized standard JSON integer tokens.",
+  "authorization": "Continue the existing Scopeway quality benchmark and its measured improvements.",
+  "parentObjective": null,
+  "parentTask": "quality-first-20261204",
+  "scope": "Make independent importer checks cover Unicode inside valid JSON strings and oversized standard JSON integer tokens.",
+  "currentMilestone": null,
+  "releaseOrder": [],
+  "nextParentMilestone": null,
+  "mode": "solo",
+  "state": "done",
+  "revision": 4,
+  "owner": null,
+  "owns": [
+    "bench/quality/importer.mjs",
+    "bench/quality/probe-importer.py"
+  ],
+  "resources": [],
+  "dependsOn": [
+    "quality-first-20261204"
+  ],
+  "criteria": [
+    {
+      "id": "Reference",
+      "outcome": "The shared reference passes independent probes for literal Unicode separators, an oversized delta and an oversized ignored integer. Curated faults still independently violate their intended families.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "quality-controls"
+        ],
+        "inputs": [
+          "bench/quality/importer.mjs",
+          "bench/quality/probe-importer.py",
+          "tests/quality-benchmark.test.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "The corrected reference passed all 45 cases and each curated fault independently violated its intended family."
+    }
+  ],
+  "nextAction": "Use the corrected independent reference for the next authorized comparison on an unfamiliar contract.",
+  "acceptanceIdentity": "362703a8c686af8540ee68e3d5f51fe21833a3ccd3fc39cf671cc804669c8fad",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": {
+    "actor": "coordinator",
+    "at": "2026-12-04T08:13:28.751Z",
+    "summary": "Corrected the shared reference and added three independent parser cases revealed by the retained regression suites.",
+    "changedFiles": [
+      "bench/quality/importer.mjs",
+      "bench/quality/probe-importer.py"
+    ],
+    "criteria": [
+      {
+        "id": "Reference",
+        "status": "passed",
+        "evidence": "The corrected reference passed all 45 cases and each curated fault independently violated its intended family."
+      }
+    ],
+    "checks": [
+      {
+        "command": "node bin/scopeway.mjs run quality-controls",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Executed the Python reference, all curated faults, fixture checks and skill controls.",
+        "criteria": [
+          "Reference"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null,
+        "receipt": ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json"
+      }
+    ],
+    "proofs": [
+      {
+        "criterion": "Reference",
+        "commandId": "quality-controls",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json",
+        "inputs": [
+          "bench/quality-benchmark.mjs",
+          "bench/quality/runner.mjs",
+          "bench/quality/contract.mjs",
+          "bench/quality/importer.mjs",
+          "bench/quality/probe-contract.mjs",
+          "bench/quality/probe-importer.py",
+          "src/bench.mjs",
+          "src/commands.mjs",
+          "src/lib.mjs",
+          "bench/evaluators.mjs",
+          "bench/scenarios.json",
+          "bench/fixtures/quality-importer/README.md",
+          "bench/fixtures/quality-importer/pyproject.toml",
+          "bench/fixtures/quality-importer/inventory/__init__.py",
+          "bench/fixtures/quality-importer/inventory/parser.py",
+          "bench/fixtures/quality-importer/inventory/ledger.py",
+          "bench/fixtures/quality-importer/inventory/importer.py",
+          "bench/fixtures/quality-importer/tests/test_importer.py",
+          "tests/quality-benchmark.test.mjs",
+          "tests/benchmark-fixtures.test.mjs",
+          "tests/skills.test.mjs",
+          "skills/catalog.json",
+          "skills/test-design/SKILL.md",
+          "skills/change-review/SKILL.md",
+          ".scopeway/config.json"
+        ]
+      }
+    ],
+    "review": {
+      "actor": "coordinator",
+      "method": "source-and-executed-controls",
+      "evidence": "Rechecked both unchanged suite identities and confirmed each detected the same 19 faults with the corrected reference."
+    },
+    "limitations": [],
+    "nextAction": "Use the corrected independent reference for the next authorized comparison on an unfamiliar contract.",
+    "integrationEvidence": null,
+    "acceptanceIdentity": "362703a8c686af8540ee68e3d5f51fe21833a3ccd3fc39cf671cc804669c8fad",
+    "snapshots": {
+      "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+      "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb"
+    },
+    "evidenceInputs": [
+      ".scopeway/config.json",
+      "bench/quality/importer.mjs",
+      "bench/quality/probe-importer.py",
+      "tests/quality-benchmark.test.mjs",
+      "bench/quality-benchmark.mjs",
+      "bench/quality/runner.mjs",
+      "bench/quality/contract.mjs",
+      "bench/quality/probe-contract.mjs",
+      "src/bench.mjs",
+      "src/commands.mjs",
+      "src/lib.mjs",
+      "bench/evaluators.mjs",
+      "bench/scenarios.json",
+      "bench/fixtures/quality-importer/README.md",
+      "bench/fixtures/quality-importer/pyproject.toml",
+      "bench/fixtures/quality-importer/inventory/__init__.py",
+      "bench/fixtures/quality-importer/inventory/parser.py",
+      "bench/fixtures/quality-importer/inventory/ledger.py",
+      "bench/fixtures/quality-importer/inventory/importer.py",
+      "bench/fixtures/quality-importer/tests/test_importer.py",
+      "tests/benchmark-fixtures.test.mjs",
+      "tests/skills.test.mjs",
+      "skills/catalog.json",
+      "skills/test-design/SKILL.md",
+      "skills/change-review/SKILL.md",
+      ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json"
+    ],
+    "inputSnapshots": {
+      ".scopeway/config.json": "a8a39d8c459a75f81783aadc38f1e026492e0f808389dd3da5fca3ac4b9ac331",
+      "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+      "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb",
+      "tests/quality-benchmark.test.mjs": "fffa148797941459d8bb6447e4ddb46ff25bdf3b2206bddc8ec5229ce78474c1",
+      "bench/quality-benchmark.mjs": "9d45283e0e35a528ad155486835e8f95c71dfd5edf821e6b67770561831b73e4",
+      "bench/quality/runner.mjs": "dc122514ab92a07a3bc7506370d3d41c0b77f2a6aa19849aa7e5166bc8093e8a",
+      "bench/quality/contract.mjs": "f3b61e6cc66549fd74e2d49668a9c29238f49cbec1e372f7d0f4f9b6d55ee6bc",
+      "bench/quality/probe-contract.mjs": "9c4e219a2f5a3f2609005dc0fc7460f4d41e6bbda1859023205d5d675cee76f9",
+      "src/bench.mjs": "9e3e1d0d9df3daedb7b92477b2915f19fd1479e1716e2f669dd21d48f2f5d39a",
+      "src/commands.mjs": "719bd6aa3a7a7861862393758dd139978e94541c72aa5c9d083070a3b8d74fba",
+      "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+      "bench/evaluators.mjs": "dfab4448749eb75e6944dbf1bc0321287fc0b7b785e05814753818b3ad6f7335",
+      "bench/scenarios.json": "c35e471501e21c1317dc389de79747d12f84400eb14f3b47123c41fb577a5e9d",
+      "bench/fixtures/quality-importer/README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
+      "bench/fixtures/quality-importer/pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
+      "bench/fixtures/quality-importer/inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "bench/fixtures/quality-importer/inventory/parser.py": "70496e7ee2d569d62b7a0a4f8c2c3ff08d76dc7efa39f05ffb9cd965917d7373",
+      "bench/fixtures/quality-importer/inventory/ledger.py": "5b2510b29e2e939890a22ffd84ef045e4230ec483d2ee2eba97766317013e34d",
+      "bench/fixtures/quality-importer/inventory/importer.py": "4c51deb4b7fce2080dfeb4b5e68d211448614913d3f0c25cbe57d42ca65f74b3",
+      "bench/fixtures/quality-importer/tests/test_importer.py": "4cc0a083339b655669c8091ea2a8365f80f516b3818391d60aa9a3ecd71e723e",
+      "tests/benchmark-fixtures.test.mjs": "1502cd7fa1eca6aa14c1fba4bba447546e948ec888d2534d826b80e91cab8469",
+      "tests/skills.test.mjs": "41d94cb18abe6ec48526102841e92817fe593b59d575288f199d16bd1e0cbee8",
+      "skills/catalog.json": "eab1bbb8db49d68c723b21ed8043a2fe992d9d76bc0d3bdc91de4a4956e691f3",
+      "skills/test-design/SKILL.md": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+      "skills/change-review/SKILL.md": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+      ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json": "da8ef1c276ff54dcaab02f155a085c35ee7b6d8bec46674c14d41d92875d2947"
+    }
+  },
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T08:13:21.532Z",
+      "actor": "coordinator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Claim quality-reference-controls-20261204 and implement the current acceptance contract.",
+      "details": {
+        "contract": {
+          "title": "Correct the shared Python quality benchmark reference",
+          "objective": "Make independent importer checks cover Unicode inside valid JSON strings and oversized standard JSON integer tokens.",
+          "authorization": "Continue the existing Scopeway quality benchmark and its measured improvements.",
+          "parentObjective": null,
+          "parentTask": "quality-first-20261204",
+          "scope": "Make independent importer checks cover Unicode inside valid JSON strings and oversized standard JSON integer tokens.",
+          "currentMilestone": null,
+          "releaseOrder": [],
+          "nextParentMilestone": null,
+          "mode": "solo",
+          "owns": [
+            "bench/quality/importer.mjs",
+            "bench/quality/probe-importer.py"
+          ],
+          "resources": [],
+          "dependsOn": [
+            "quality-first-20261204"
+          ],
+          "criteria": [
+            {
+              "id": "Reference",
+              "outcome": "The shared reference passes independent probes for literal Unicode separators, an oversized delta and an oversized ignored integer. Curated faults still independently violate their intended families.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "quality-controls"
+                ],
+                "inputs": [
+                  "bench/quality/importer.mjs",
+                  "bench/quality/probe-importer.py",
+                  "tests/quality-benchmark.test.mjs"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T08:13:21.627Z",
+      "actor": "coordinator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Claim quality-reference-controls-20261204 and implement the current acceptance contract.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:13:28.775Z",
+      "actor": "coordinator",
+      "action": "submit",
+      "summary": "Corrected the shared reference and added three independent parser cases revealed by the retained regression suites.",
+      "nextAction": "Use the corrected independent reference for the next authorized comparison on an unfamiliar contract.",
+      "details": {
+        "submission": {
+          "actor": "coordinator",
+          "at": "2026-12-04T08:13:28.751Z",
+          "summary": "Corrected the shared reference and added three independent parser cases revealed by the retained regression suites.",
+          "changedFiles": [
+            "bench/quality/importer.mjs",
+            "bench/quality/probe-importer.py"
+          ],
+          "criteria": [
+            {
+              "id": "Reference",
+              "status": "passed",
+              "evidence": "The corrected reference passed all 45 cases and each curated fault independently violated its intended family."
+            }
+          ],
+          "checks": [
+            {
+              "command": "node bin/scopeway.mjs run quality-controls",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Executed the Python reference, all curated faults, fixture checks and skill controls.",
+              "criteria": [
+                "Reference"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null,
+              "receipt": ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json"
+            }
+          ],
+          "proofs": [
+            {
+              "criterion": "Reference",
+              "commandId": "quality-controls",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json",
+              "inputs": [
+                "bench/quality-benchmark.mjs",
+                "bench/quality/runner.mjs",
+                "bench/quality/contract.mjs",
+                "bench/quality/importer.mjs",
+                "bench/quality/probe-contract.mjs",
+                "bench/quality/probe-importer.py",
+                "src/bench.mjs",
+                "src/commands.mjs",
+                "src/lib.mjs",
+                "bench/evaluators.mjs",
+                "bench/scenarios.json",
+                "bench/fixtures/quality-importer/README.md",
+                "bench/fixtures/quality-importer/pyproject.toml",
+                "bench/fixtures/quality-importer/inventory/__init__.py",
+                "bench/fixtures/quality-importer/inventory/parser.py",
+                "bench/fixtures/quality-importer/inventory/ledger.py",
+                "bench/fixtures/quality-importer/inventory/importer.py",
+                "bench/fixtures/quality-importer/tests/test_importer.py",
+                "tests/quality-benchmark.test.mjs",
+                "tests/benchmark-fixtures.test.mjs",
+                "tests/skills.test.mjs",
+                "skills/catalog.json",
+                "skills/test-design/SKILL.md",
+                "skills/change-review/SKILL.md",
+                ".scopeway/config.json"
+              ]
+            }
+          ],
+          "review": {
+            "actor": "coordinator",
+            "method": "source-and-executed-controls",
+            "evidence": "Rechecked both unchanged suite identities and confirmed each detected the same 19 faults with the corrected reference."
+          },
+          "limitations": [],
+          "nextAction": "Use the corrected independent reference for the next authorized comparison on an unfamiliar contract.",
+          "integrationEvidence": null,
+          "acceptanceIdentity": "362703a8c686af8540ee68e3d5f51fe21833a3ccd3fc39cf671cc804669c8fad",
+          "snapshots": {
+            "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+            "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb"
+          },
+          "evidenceInputs": [
+            ".scopeway/config.json",
+            "bench/quality/importer.mjs",
+            "bench/quality/probe-importer.py",
+            "tests/quality-benchmark.test.mjs",
+            "bench/quality-benchmark.mjs",
+            "bench/quality/runner.mjs",
+            "bench/quality/contract.mjs",
+            "bench/quality/probe-contract.mjs",
+            "src/bench.mjs",
+            "src/commands.mjs",
+            "src/lib.mjs",
+            "bench/evaluators.mjs",
+            "bench/scenarios.json",
+            "bench/fixtures/quality-importer/README.md",
+            "bench/fixtures/quality-importer/pyproject.toml",
+            "bench/fixtures/quality-importer/inventory/__init__.py",
+            "bench/fixtures/quality-importer/inventory/parser.py",
+            "bench/fixtures/quality-importer/inventory/ledger.py",
+            "bench/fixtures/quality-importer/inventory/importer.py",
+            "bench/fixtures/quality-importer/tests/test_importer.py",
+            "tests/benchmark-fixtures.test.mjs",
+            "tests/skills.test.mjs",
+            "skills/catalog.json",
+            "skills/test-design/SKILL.md",
+            "skills/change-review/SKILL.md",
+            ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json"
+          ],
+          "inputSnapshots": {
+            ".scopeway/config.json": "a8a39d8c459a75f81783aadc38f1e026492e0f808389dd3da5fca3ac4b9ac331",
+            "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+            "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb",
+            "tests/quality-benchmark.test.mjs": "fffa148797941459d8bb6447e4ddb46ff25bdf3b2206bddc8ec5229ce78474c1",
+            "bench/quality-benchmark.mjs": "9d45283e0e35a528ad155486835e8f95c71dfd5edf821e6b67770561831b73e4",
+            "bench/quality/runner.mjs": "dc122514ab92a07a3bc7506370d3d41c0b77f2a6aa19849aa7e5166bc8093e8a",
+            "bench/quality/contract.mjs": "f3b61e6cc66549fd74e2d49668a9c29238f49cbec1e372f7d0f4f9b6d55ee6bc",
+            "bench/quality/probe-contract.mjs": "9c4e219a2f5a3f2609005dc0fc7460f4d41e6bbda1859023205d5d675cee76f9",
+            "src/bench.mjs": "9e3e1d0d9df3daedb7b92477b2915f19fd1479e1716e2f669dd21d48f2f5d39a",
+            "src/commands.mjs": "719bd6aa3a7a7861862393758dd139978e94541c72aa5c9d083070a3b8d74fba",
+            "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+            "bench/evaluators.mjs": "dfab4448749eb75e6944dbf1bc0321287fc0b7b785e05814753818b3ad6f7335",
+            "bench/scenarios.json": "c35e471501e21c1317dc389de79747d12f84400eb14f3b47123c41fb577a5e9d",
+            "bench/fixtures/quality-importer/README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
+            "bench/fixtures/quality-importer/pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
+            "bench/fixtures/quality-importer/inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+            "bench/fixtures/quality-importer/inventory/parser.py": "70496e7ee2d569d62b7a0a4f8c2c3ff08d76dc7efa39f05ffb9cd965917d7373",
+            "bench/fixtures/quality-importer/inventory/ledger.py": "5b2510b29e2e939890a22ffd84ef045e4230ec483d2ee2eba97766317013e34d",
+            "bench/fixtures/quality-importer/inventory/importer.py": "4c51deb4b7fce2080dfeb4b5e68d211448614913d3f0c25cbe57d42ca65f74b3",
+            "bench/fixtures/quality-importer/tests/test_importer.py": "4cc0a083339b655669c8091ea2a8365f80f516b3818391d60aa9a3ecd71e723e",
+            "tests/benchmark-fixtures.test.mjs": "1502cd7fa1eca6aa14c1fba4bba447546e948ec888d2534d826b80e91cab8469",
+            "tests/skills.test.mjs": "41d94cb18abe6ec48526102841e92817fe593b59d575288f199d16bd1e0cbee8",
+            "skills/catalog.json": "eab1bbb8db49d68c723b21ed8043a2fe992d9d76bc0d3bdc91de4a4956e691f3",
+            "skills/test-design/SKILL.md": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+            "skills/change-review/SKILL.md": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+            ".work/scopeway/runs/run-1796372001684-d7647c23/receipt.json": "da8ef1c276ff54dcaab02f155a085c35ee7b6d8bec46674c14d41d92875d2947"
+          }
+        }
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:13:29.029Z",
+      "actor": "coordinator",
+      "action": "complete",
+      "summary": "Corrected the shared reference and added three independent parser cases revealed by the retained regression suites.",
+      "nextAction": "Use the corrected independent reference for the next authorized comparison on an unfamiliar contract.",
+      "details": {
+        "acceptanceIdentity": "362703a8c686af8540ee68e3d5f51fe21833a3ccd3fc39cf671cc804669c8fad",
+        "submissionAt": "2026-12-04T08:13:28.751Z"
+      }
+    }
+  ],
+  "createdAt": "2026-12-04T08:13:21.529Z",
+  "updatedAt": "2026-12-04T08:13:29.029Z"
+}

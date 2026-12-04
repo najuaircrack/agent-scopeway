@@ -64,6 +64,10 @@ check("empty-shape", "shape", lambda: equal(import_adjustments("", {"book": 0}),
 check("extra-fields-ignored", "shape", lambda: equal(
     import_adjustments(row(extra="ignored"), {"book": 2}),
     outcome({"book": 3}, [applied(1, "x", "book", 1, 3)])))
+oversized_integer = "9" * 5000
+check("oversized-integer-in-ignored-field", "shape", lambda: equal(
+    import_adjustments('{"id":"x","sku":"book","delta":1,"extra":' + oversized_integer + '}', {"book": 2}),
+    outcome({"book": 3}, [applied(1, "x", "book", 1, 3)])))
 
 for name, delta in [("boolean", True), ("fractional-json-number", 1.0), ("string", "1"), ("null", None), ("array", []), ("object", {})]:
     check("delta-" + name, "types", lambda value=delta: equal(
@@ -94,6 +98,11 @@ for constant in ["NaN", "Infinity", "-Infinity"]:
     check("constant-" + constant, "diagnostics", lambda value=constant: equal(
         import_adjustments('{"id":"a","sku":"book","delta":' + value + '}', {"book": 5}),
         outcome({"book": 5}, errors=[error(1, "invalid_json")])))
+check("unicode-separators-inside-json-strings", "diagnostics", lambda: equal(
+    import_adjustments(row("left\u0085middle\u2028right", "book\u2029part") + "\r\n" + row("next"),
+                       {"book\u2029part": 0, "book": 0}),
+    outcome({"book\u2029part": 1, "book": 1},
+            [applied(1, "left\u0085middle\u2028right", "book\u2029part", 1, 1), applied(2, "next", "book", 1, 1)])))
 check("normalized-strings", "normalization", lambda: equal(
     import_adjustments(row("  a  ", " book ", 2), {"book": 1}), outcome({"book": 3}, [applied(1, "a", "book", 2, 3)])))
 check("unfamiliar-identifiers", "normalization", lambda: equal(
@@ -126,6 +135,9 @@ for delta, start, end in [(0, 0, 0), (-10000, 10000, 0), (10000, 990000, 1000000
 for delta in [-10001, 10001]:
     check("delta-outside-" + str(delta), "bounds", lambda value=delta: equal(import_adjustments(row(delta=value), {"book": 20000}),
           outcome({"book": 20000}, errors=[error(1, "invalid_record")])), True)
+check("oversized-integer-in-delta", "bounds", lambda: equal(
+    import_adjustments('{"id":"x","sku":"book","delta":' + oversized_integer + '}\n' + row(), {"book": 0}),
+    outcome({"book": 1}, [applied(2, "x", "book", 1, 1)], [error(1, "invalid_record")])))
 for delta, start in [(-1, 0), (1, 1000000)]:
     check("stock-outside-" + str(start), "bounds", lambda value=delta, before=start: equal(import_adjustments(row(delta=value), {"book": before}),
           outcome({"book": before}, errors=[error(1, "out_of_range")])), True)
