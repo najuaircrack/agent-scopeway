@@ -1,0 +1,36 @@
+name: Build npm release artifact
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Check version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          node -e 'const v = require("./package.json").version; if (process.env.GITHUB_REF_NAME !== "v" + v) { console.error("Version tag must match package.json"); process.exitCode = 1; }'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run check
+      - run: npm run package:check -- --out .work/release-package
+      - name: Upload verified npm tarball
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: npm-package-${{ github.sha }}
+          path: .work/release-package/*
+          if-no-files-found: error
