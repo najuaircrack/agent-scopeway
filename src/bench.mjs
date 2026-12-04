@@ -157,7 +157,7 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
       if(patch!==null)writeAtomic(root,`${baseRelative}/${scenario.id}-${repetition+1}/${arm}.patch`,patch);
       writeAtomic(root,`${baseRelative}/${scenario.id}-${repetition+1}/${arm}.json`,record);
       writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
-      if(unconfirmed||run.execution.timedOut){frozen.status=unconfirmed?'stopped-unconfirmed-process':'stopped-timeout';writeAtomic(root,`${baseRelative}/manifest.json`,frozen);return benchmarkReport(root,{id:runId});}
+      if(unconfirmed){frozen.status='stopped-unconfirmed-process';writeAtomic(root,`${baseRelative}/manifest.json`,frozen);return benchmarkReport(root,{id:runId});}
     }
   }
   frozen.status='completed';frozen.summary=aggregateRuns(frozen.runs);writeAtomic(root,`${baseRelative}/manifest.json`,frozen);

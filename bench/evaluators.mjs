@@ -261,6 +261,10 @@ export async function evaluateScenario(id, root) {
   const resolvedRoot = fs.realpathSync(root);
   if (!fs.statSync(resolvedRoot).isDirectory()) throw new TypeError('Scenario root must be a directory');
   if(id==='quality-importer')return (await import('./quality/runner.mjs')).gradeImporter(resolvedRoot);
+  if(id==='room-booking') {
+    const {definitions,gradeQuality}=await import('./quality/runner.mjs');
+    return gradeQuality(definitions[id],resolvedRoot);
+  }
   const marker = 'SCOPEWAY_EVALUATION=';
   const script = `import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url'; const input=JSON.parse(fs.readFileSync(0,'utf8')); const result=await (${grade.toString()})(input.id,input.root,input.criteria); process.stdout.write(${JSON.stringify(marker)}+JSON.stringify(result)+'\\n');`;
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: resolvedRoot, input: JSON.stringify({ id, root: resolvedRoot, criteria: scenario.criteria }), encoding: 'utf8', timeout: 15000, maxBuffer: 1024 * 1024, windowsHide: true });
