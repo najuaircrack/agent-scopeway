@@ -58,12 +58,15 @@ test('UI routing supplies composition then rendered review while ordinary code k
   write(root,'index.html','<!doctype html><title>Unfamiliar library</title><main>Room reservations</main>');
   write(root,'src/value.mjs','export const value=1;');
   const select={file:'index.html',compact:true,budget:16000};
-  assert.deepEqual((await route(root,select)).rules.map(rule=>rule.id),['ENG-001','DES-002','DES-045']);
+  assert.deepEqual((await route(root,select)).rules.map(rule=>rule.id),['ENG-001','DES-001','DES-045']);
+  assert.deepEqual((await route(root,{...select,file:'new.html'})).rules.map(rule=>rule.id),['ENG-001','DES-002','DES-045']);
   assert.deepEqual((await route(root,{...select,phase:'verify'})).rules.map(rule=>rule.id),['ENG-001','DES-038','DES-035']);
   const review=await route(root,{...select,phase:'review'});
   assert.deepEqual(review.rules.map(rule=>rule.id),['ENG-001','DES-059','DES-060']);
   assert(review.rules.find(rule=>rule.id==='DES-059').instruction.includes('actual'));
   assert.deepEqual((await route(root,{file:'src/value.mjs',compact:true,budget:16000})).rules.map(rule=>rule.id),['ENG-001','ENG-002','ENG-003']);
+  const backend = await route(root,{file:'src/value.mjs',query:'Design regression tests for invalid neighboring inputs',compact:true,budget:16000});
+  assert(!backend.tags.includes('frontend')&&backend.rules.every(rule=>rule.pack!=='design'));
   const config=loadConfig(root);config.rules.selected=['engineering'];saveConfig(root,config);
   const selected=await route(root,select);
   assert(selected.rules.every(rule=>rule.pack==='engineering'));

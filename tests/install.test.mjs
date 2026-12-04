@@ -46,6 +46,7 @@ function fixture(t) {
   write(sourceRoot, 'package.json', { name: 'agent-scopeway', version: '1.0.0', type: 'module' });
   write(sourceRoot, 'LICENSE', 'Original fixture license\n');
   write(sourceRoot, 'bin/scopeway.mjs', "console.log('fixture-runtime-v1');\n");
+  write(sourceRoot, 'src/cli.mjs', 'export const cli = true;\n');
   write(sourceRoot, 'src/app.mjs', 'export const value = 1;\n');
   write(sourceRoot, 'schemas/example.json', { type: 'object' });
   write(sourceRoot, 'rules/security.json', { schemaVersion: 1, id: 'security', title: 'Fixture security rule', sources: [], rules: [
@@ -57,11 +58,13 @@ function fixture(t) {
   write(sourceRoot, 'docs/research/private-reference.md', 'excluded research fixture');
   write(sourceRoot, 'src/private/record.json', { secret: 'excluded fixture' });
   write(sourceRoot, '.env', 'EXCLUDED=fixture');
-  const skill = '---\nname: verification\ndescription: Verify affected behavior.\n---\n\nUse the ordinary verification boundary.\n';
-  const optional = '---\nname: optional-tool\ndescription: Optional boundary.\n---\n\nAn optional fixture.\n';
+  const skill = '---\nname: verification\ndescription: Verify affected behavior.\nlicense: MIT\n---\n\nUse the ordinary verification boundary.\n';
+  const optional = '---\nname: optional-tool\ndescription: Optional boundary.\nlicense: MIT\n---\n\nAn optional fixture.\n';
   write(sourceRoot, 'skills/verification/SKILL.md', skill);
   write(sourceRoot, 'skills/optional-tool/SKILL.md', optional);
-  write(sourceRoot, 'skills/catalog.json', { schemaVersion: 1, skills: [
+  const license = 'Original fixture skill license\n';
+  write(sourceRoot, 'skills/LICENSE', license);
+  write(sourceRoot, 'skills/catalog.json', { schemaVersion: 1, licenseFile: 'LICENSE', licenseSha256: digest(license), skills: [
     { id: 'verification', path: 'verification/SKILL.md', description: 'Verify affected behavior.', tags: ['verification'], sha256: digest(skill), license: 'MIT', origin: 'original' },
     { id: 'optional-tool', path: 'optional-tool/SKILL.md', description: 'Optional boundary.', tags: ['optional'], sha256: digest(optional), license: 'MIT', origin: 'original' }
   ] });
@@ -117,6 +120,97 @@ test('dry-run is read-only and installation pins selected content without changi
   assert.deepEqual(planInstall(root, { sourceRoot }).changes, []);
   assert.equal(applyInstall(root, { sourceRoot }).changed, false);
   assert.deepEqual(snapshot(root), installed);
+});
+
+test('skill manifests install only declared hashed text and reject executable support and unpinned notices', t => {
+  const { root, sourceRoot, options } = fixture(t);
+  const catalogPath = 'skills/catalog.json';
+  const catalog = JSON.parse(read(sourceRoot, catalogPath));
+  const reference = 'verification/references/checks.md';
+  const content = 'A local text reference.\n';
+  write(sourceRoot, 'skills/' + reference, content);
+  write(sourceRoot, 'skills/verification/unlisted.mjs', '// Inert test fixture\n');
+  catalog.skills[0].files = [{ path: reference, sha256: digest(content) }];
+  write(sourceRoot, catalogPath, catalog);
+  const plan = planInstall(root, options);
+  assert(plan.changes.some(change => change.path.endsWith(reference)));
+  assert(!plan.changes.some(change => change.path.endsWith('unlisted.mjs')));
+  const untouched = snapshot(root);
+  catalog.skills[0].files.push({ path: 'verification/unlisted.mjs', sha256: digest('// Inert test fixture\n') });
+  write(sourceRoot, catalogPath, catalog);
+  assert.throws(() => applyInstall(root, options), /supporting skill text file/);
+  catalog.skills[0].files.pop();
+  catalog.skills[0].notices = ['verification/NOTICE.txt'];
+  write(sourceRoot, catalogPath, catalog);
+  assert.throws(() => applyInstall(root, options), /matching supporting file hashes/);
+  delete catalog.skills[0].notices;
+  write(sourceRoot, catalogPath, catalog);
+  write(sourceRoot, 'skills/' + reference, 'Changed text\n');
+  assert.throws(() => applyInstall(root, options), /Supporting skill integrity mismatch/);
+  assert.deepEqual(snapshot(root), untouched);
+  write(sourceRoot, 'skills/' + reference, content);
+  applyInstall(root, options);
+  assert.equal(read(root, '.scopeway/runtime/skills/' + reference), content);
+  assert.equal(has(root, '.scopeway/runtime/skills/verification/unlisted.mjs'), false);
+});
+
+test('skill planning rejects invalid metadata even when the input hash matches', t => {
+  const { root, sourceRoot, options } = fixture(t);
+  const catalogPath = 'skills/catalog.json';
+  const catalog = JSON.parse(read(sourceRoot, catalogPath));
+  const relative = 'skills/' + catalog.skills[0].path;
+  const original = read(sourceRoot, relative);
+  const before = snapshot(root);
+  for (const changed of [
+    original.replace('license: MIT', 'license: MIT\nallowed-tools: []'),
+    original.replace('license: MIT', 'license: MIT\n invalid metadata'),
+    original.replace('license: MIT', 'license: [MIT]'),
+    original.replace('name: verification', 'name: other'),
+    original.split('Use the ordinary')[0],
+    original + '!' + '`' + 'inert-example' + '`\n'
+  ]) {
+    catalog.skills[0].sha256 = digest(changed);
+    write(sourceRoot, relative, changed);
+    write(sourceRoot, catalogPath, catalog);
+    assert.throws(() => applyInstall(root, options), /metadata|frontmatter|instructions|expansion/);
+    assert.deepEqual(snapshot(root), before);
+  }
+});
+
+test('an incomplete upgrade source cannot delete a working runtime or its selected guidance', t => {
+  const { root, sourceRoot, options } = fixture(t);
+  applyInstall(root, options);
+  const before = snapshot(root);
+  for (const file of ['package.json', 'src/cli.mjs', 'rules/security.json', 'skills/catalog.json']) {
+    const body = read(sourceRoot, file);
+    fs.unlinkSync(path.join(sourceRoot, file));
+    assert.throws(() => applyUpgrade(root, { sourceRoot }), /Missing|required runtime|unavailable/i);
+    assert.deepEqual(snapshot(root), before);
+    write(sourceRoot, file, body);
+  }
+});
+
+test('native planning reserves the dispatcher id and preserves unowned skill directories', t => {
+  const { root, sourceRoot, options, config } = fixture(t);
+  const catalogPath = 'skills/catalog.json';
+  const catalog = JSON.parse(read(sourceRoot, catalogPath));
+  const original = structuredClone(catalog);
+  catalog.skills[1].id = 'toolkit';
+  catalog.skills[1].path = 'toolkit/SKILL.md';
+  write(sourceRoot, catalogPath, catalog);
+  for (const mode of ['index', 'individual']) {
+    config.adapters.codex.skillDiscovery = mode;
+    assert.throws(() => planInstall(root, options), /reserved for native discovery/);
+  }
+  write(sourceRoot, catalogPath, original);
+  const destination = '.agents/skills/scopeway-verification/SKILL.md';
+  write(root, '.agents/skills/scopeway-verification/project-notes.md', 'Owner notes\n');
+  assert(planInstall(root, options).conflicts.some(conflict => conflict.path === destination && /unowned native skill directory/.test(conflict.reason)));
+  write(root, '.agents/skills/scopeway-verification/skill.MD', 'Owner file\n');
+  const before = snapshot(root);
+  assert(planInstall(root, options).conflicts.some(conflict => conflict.path === destination && /case-equivalent/.test(conflict.reason)));
+  assert.throws(() => applyInstall(root, options), /case-equivalent/);
+  assert.deepEqual(snapshot(root), before);
 });
 
 test('minimal runtime distinguishes unbundled checkout references from genuinely broken links', t => {
@@ -245,6 +339,24 @@ test('linked targets and linked runtime source directories are refused without f
   assert.throws(() => planInstall(root, options), /Linked runtime/);
   assert.equal(has(root, '.scopeway'), false);
   fs.unlinkSync(path.join(sourceRoot, 'src/linked'));
+});
+
+test('installation retries a transient journal rename failure without losing the receipt', t => {
+  const { root, options } = fixture(t);
+  const originalRename = fs.renameSync;
+  let injected = false;
+  fs.renameSync = (from, to) => {
+    if (!injected && path.basename(to) === 'transaction.json' && fs.existsSync(to)) {
+      injected = true;
+      throw Object.assign(new Error('Simulated sharing violation'), { code: 'EPERM' });
+    }
+    return originalRename(from, to);
+  };
+  try { applyInstall(root, options); }
+  finally { fs.renameSync = originalRename; }
+  assert.equal(injected, true);
+  assert.equal(verifyInstall(root).passed, true);
+  assert.equal(has(root, '.scopeway/transaction.json'), false);
 });
 
 test('caught apply failure restores exact previous bytes and clears only its empty created directories', t => {

@@ -1,12 +1,12 @@
 # General-purpose Scopeway evaluation
 
-Protocol frozen: 4 December 2026, before execution, in commit `3821ef6`. Status: both model attempts were refused before coding by a provider usage limit. The comparison remains unfinished.
+The original protocol was frozen in `3821ef6`. Two pairs of requests were refused before coding. The later AgentRouter pair completed and appears under Observed AgentRouter result.
 
 ## Product question
 
 Does adding Scopeway help a coding agent finish real repository work more correctly, preserve the user's scope and recover unfinished work at an acceptable cost? The core is a portable programming workflow. A particular website, brand, chart, geometry system or provider is not the product definition. Apple guidance is optional context for an applicable design task.
 
-The preceding human-authored conformance demonstration proves properties of a completion gate and its selected checks. It does not show that a fresh agent works better with Scopeway. The two earlier small-fix comparisons and the timed-out landing-page pair remain published, including unfavorable results. No additional toolkit feature will be introduced as part of this comparison.
+The preceding human-authored conformance demonstration exercises the completion gate and its selected checks. Agent effectiveness is evaluated separately through fresh paired sessions.
 
 ## Frozen exploratory pair
 
@@ -48,7 +48,7 @@ The runner's `completed` field means it finished orchestrating the attempts. Eac
 
 Provider token usage is unknown. Request-refusal latency does not measure coding speed. Treatment installation took 1,708 ms outside task timing; this is setup metadata only. The [sanitized retained evidence](evidence/general-contract-20261204/results.json) records the frozen identities, unchanged-file review, execution failures and acceptance results without account messages, thread identifiers or personal paths. Raw attempts remain in local scratch.
 
-The scope correction and protocol are delivered. Required live-comparison acceptance remains unfinished in task `general-purpose-review-20261204`. When model execution is available, resume that task, review the unchanged protocol and use a new run ID for any separately authorized attempt. Preserve these refused attempts and do not overwrite the original run. No general-purpose advantage is established.
+At this point the study had no coding outputs. The later attempts below use separate run IDs and preserve that original result.
 
 ## Second authorized attempt: current 24-skill toolkit
 

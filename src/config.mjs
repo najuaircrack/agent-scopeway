@@ -2,13 +2,22 @@ import path from 'node:path';
 import { assert, exists, readJson, writeAtomic, safePath } from './lib.mjs';
 
 export const schemaVersion = 1;
+export const designSkillIds = Object.freeze([
+  'design-preferences', 'web-accessibility',
+  'dashboard-layout', 'data-tables', 'data-visualization', 'editorial-layout', 'forms-and-input',
+  'navigation-design', 'information-architecture', 'content-design', 'empty-state-design',
+  'boardui', 'interaction-feedback', 'ux-psychology', 'interaction-states', 'motion-design',
+  'icon-selection', 'icon-system', 'custom-svg-icons', 'accessible-icons',
+  'shadcn', 'css-architecture', 'design-tokens', 'borders-and-surfaces', 'typography',
+  'color-and-contrast', 'spacing-and-density', 'component-styling', 'dark-mode', 'visual-qa'
+]);
 export const defaults = {
   schemaVersion,
   project: { name: null, root: '.' },
   context: { maxBytes: 10000, maxFiles: 20, includeExtensions: ['js','jsx','mjs','cjs','ts','tsx','mts','cts','py','go','rs','java','cpp','c','h','hpp','php','rb','swift','kt','html','css','scss','vue','svelte','cs','md','toml','yaml','yml'] },
   source: { protectedPaths: ['secrets/', 'sessions/'], generatedPaths: ['dist/', 'build/', 'coverage/'], roots: [], firstPartyManifests: ['package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'composer.json', 'pom.xml', 'Makefile'] },
   resources: { maxHeavyJobs: 1, maxOutputBytes: 262144, maxTaskBytes: 8388608 },
-  skills: { selected: ['repository-setup', 'task-planning', 'systematic-debugging', 'verification', 'resume-handoff', 'change-review', 'design-preferences', 'workflow-improvement', 'skill-maintenance', 'web-accessibility', 'backend-contracts', 'native-boundaries', 'parallel-coordination', 'feature-delivery', 'test-design', 'safe-refactoring', 'performance-profiling', 'dependency-maintenance', 'ci-troubleshooting', 'documentation-maintenance', 'data-workflows', 'database-migrations', 'security-review', 'skill-inspector'] },
+  skills: { selected: ['repository-setup', 'task-planning', 'systematic-debugging', 'verification', 'resume-handoff', 'change-review', 'workflow-improvement', 'skill-maintenance', 'backend-contracts', 'native-boundaries', 'binary-analysis', 'parallel-coordination', 'feature-delivery', 'test-design', 'safe-refactoring', 'performance-profiling', 'dependency-maintenance', 'ci-troubleshooting', 'documentation-maintenance', 'data-workflows', 'database-migrations', 'security-review', 'security-mitigation', 'skill-inspector', ...designSkillIds] },
   rules: { selected: ['engineering','workflow','security','design'] },
   modules: [],
   commands: {},

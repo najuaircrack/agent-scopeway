@@ -40,6 +40,8 @@ check('failed-work-stays-uncommitted','failures',()=>compare({discard:['early','
   expected(['next'],[reject('discard','missing_job','gone')])),true);
 check('later-target-can-reuse-rolled-back-dependency','failures',()=>compare({invalid:['valid','gone'],valid:['first'],first:[]},
   ['invalid','valid'],expected(['first','valid'],[reject('invalid','missing_job','gone')])));
+check('multiple-rejections-stay-in-target-order','failures',()=>compare({alpha:['alpha'],build:[]},
+  ['zeta','build','alpha','zeta'],expected(['build'],[reject('zeta','missing_job','zeta'),reject('alpha','cycle','alpha')])),true);
 
 check('self-cycle-and-continuation','cycles',()=>compare({recur:['recur'],next:[]},['recur','next'],
   expected(['next'],[reject('recur','cycle','recur')])),true);

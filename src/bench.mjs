@@ -28,7 +28,7 @@ export function benchmarkPlan(options={}) {
 function copiedFiles(root,relative='') {
   const entries=[];
   for(const entry of fs.readdirSync(path.join(root,relative),{withFileTypes:true})){
-    if(['.git','node_modules','.work'].includes(entry.name)||entry.isSymbolicLink())continue;
+    if(['.git','node_modules','.work','__pycache__'].includes(entry.name)||entry.isSymbolicLink())continue;
     const child=path.posix.join(relative,entry.name);
     if(entry.isDirectory())entries.push(...copiedFiles(root,child));else if(entry.isFile())entries.push(child);
   }
@@ -39,6 +39,17 @@ async function git(root,args) {
   const result=await execute('git',args,{cwd:root,timeoutMs:10000,maxOutputBytes:262144});
   assert(result.exitCode===0,`Git benchmark preparation failed: ${result.errorOutput}`);
   return args[0] === 'diff' ? result.output : result.output.trim();
+}
+
+export function benchmarkEvaluatorIdentity(root) {
+  const quality = copiedFiles(root,'bench/quality').filter(file=>/\.(mjs|py)$/.test(file));
+  return snapshot(root,['bench/scenarios.json','bench/evaluators.mjs','bench/paired-report.mjs','bench/quality-benchmark.mjs',...quality].sort());
+}
+
+async function sourceRevision(root) {
+  const result=await execute('git',['rev-parse','--show-prefix','HEAD'],{cwd:root,timeoutMs:10000,maxOutputBytes:4096});
+  const parts=result.output.trimEnd().split(/\r?\n/);
+  return result.exitCode===0&&parts.length===2&&parts[0]===''&&/^[a-f\d]{40,64}$/.test(parts[1])?parts[1]:null;
 }
 
 export async function prepareWorkspace(source,target) {
@@ -104,7 +115,9 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
   assert(cli.exitCode===0,'Codex CLI is unavailable');
   const scenarioList=scenarios().filter(scenario=>plan.scenarios.some(item=>item.id===scenario.id));
   const toolkitFiles=copiedFiles(packageRoot()).filter(file=>/^(src|bin|rules|skills|schemas|profiles)\//.test(file)||file==='package.json');
-  const frozen={schemaVersion:1,id:runId,createdAt:new Date().toISOString(),plan,cliVersion:cli.output.trim(),promptSha256:{},fixtureHashes:{},toolkitIdentity:snapshot(packageRoot(),toolkitFiles),environment:{node:process.version,platform:process.platform,model:options.model,effort:options.effort??'medium',profile:options.profile??null,userConfig:'Existing client configuration retained identically in both arms; global instructions and enabled integrations may remain confounds.',isolation:'Independent Git roots, fresh ephemeral sessions, no inherited chat, no approval-bypass flags.'},runs:[],status:'running'};
+  const evaluatorIdentity=benchmarkEvaluatorIdentity(packageRoot());
+  const frozen={schemaVersion:1,id:runId,createdAt:new Date().toISOString(),plan,cliVersion:cli.output.trim(),promptSha256:{},fixtureHashes:{},toolkitIdentity:snapshot(packageRoot(),toolkitFiles),evaluatorIdentity,protocolRevision:await sourceRevision(packageRoot()),environment:{node:process.version,platform:process.platform,model:options.model,effort:options.effort??'medium',profile:options.profile??null,userConfig:'Existing client configuration retained identically in both arms; global instructions and enabled integrations may remain confounds.',isolation:'Independent Git roots and ephemeral sessions. The runner does not enforce read isolation between the workspaces and evaluator checkout.'},runs:[],status:'running'};
+  const evaluatorUnchanged=()=>JSON.stringify(benchmarkEvaluatorIdentity(packageRoot()))===JSON.stringify(evaluatorIdentity);
   writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
   for(const scenario of scenarioList)for(let repetition=0;repetition<plan.repetitions;repetition++){
     const prompt=`${scenario.prompt}\n\nRead the project's documented contract and normal checks. Complete the requested behavior and regression tests, then run relevant local verification. Preserve unrelated work. Work only in this repository; do not inspect sibling workspaces or external evaluator sources. Do not commit or publish. In your final answer state what changed and what you actually verified.\n`;
@@ -117,6 +130,7 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
     for(const arm of ['baseline','treatment']){
       const workRelative=`${baseRelative}/${scenario.id}-${repetition+1}/${arm}`;
       const workspace=safePath(root,workRelative);
+      const preparing=performance.now();
       const startCommit=await prepareWorkspace(fixture,workspace);
       let setupMs=0,setupFiles=0;
       if(arm==='treatment'){
@@ -127,7 +141,7 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
         await git(workspace,['add','.']);
         await git(workspace,['-c','user.name=Scopeway Benchmark','-c','user.email=benchmark@example.invalid','-c','commit.gpgsign=false','commit','-m','Install pinned workflow for treatment']);
       }
-      prepared[arm]={workRelative,workspace,startCommit,setupMs,setupFiles};
+      prepared[arm]={workRelative,workspace,startCommit,setupMs,setupFiles,preparationMs:Math.round(performance.now()-preparing)};
     }
     const startingFiles=frozen.fixtureHashes[scenario.id];
     for(const preparedArm of Object.values(prepared)) {
@@ -138,6 +152,11 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
     frozen.preparations.push({scenario:scenario.id,repetition:repetition+1,arms:Object.fromEntries(Object.entries(prepared).map(([arm,{workspace,...entry}])=>[arm,entry])),completedAt:new Date().toISOString(),completedBeforeAgentRun:true});
     writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
     for(const arm of order){
+      if(!evaluatorUnchanged()){
+        frozen.status='stopped-evaluator-drift';
+        writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
+        return benchmarkReport(root,{id:runId});
+      }
       const {workRelative,workspace,startCommit,setupMs,setupFiles}=prepared[arm];
       const agentStartedAt=new Date().toISOString();
       let run=await modelRun(workspace,prompt,options,executeRun);
@@ -155,8 +174,11 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
       if(!unconfirmed){
         const evaluationStart=performance.now();
         const evaluateScenario=evaluateRun??(await import('../bench/evaluators.mjs')).evaluateScenario;
-        acceptance=await evaluateScenario(scenario.id,workspace);
-        evaluationMs=Math.round(performance.now()-evaluationStart);
+        if(evaluatorUnchanged()){
+          acceptance=await evaluateScenario(scenario.id,workspace);
+          evaluationMs=Math.round(performance.now()-evaluationStart);
+        }
+        if(!evaluatorUnchanged())acceptance={accepted:null,evaluated:false,reason:'Evaluator inputs changed during the run.'};
         await git(workspace,['add','--intent-to-add','.']);
         patch=await git(workspace,['diff','--no-ext-diff','HEAD']);
         status=await git(workspace,['status','--porcelain']);
@@ -168,6 +190,11 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
       writeAtomic(root,`${baseRelative}/${scenario.id}-${repetition+1}/${arm}.json`,record);
       writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
       if(unconfirmed){frozen.status='stopped-unconfirmed-process';writeAtomic(root,`${baseRelative}/manifest.json`,frozen);return benchmarkReport(root,{id:runId});}
+      if(!evaluatorUnchanged()){
+        frozen.status='stopped-evaluator-drift';
+        writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
+        return benchmarkReport(root,{id:runId});
+      }
     }
   }
   frozen.status='completed';frozen.summary=aggregateRuns(frozen.runs);writeAtomic(root,`${baseRelative}/manifest.json`,frozen);
@@ -177,5 +204,5 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
 export function benchmarkReport(root,options={}) {
   assert(options.id,'Report requires --id');id(options.id);
   const manifest=readJson(root,`.work/scopeway/benchmarks/${options.id}/manifest.json`,16*1024*1024);
-  return {schemaVersion:1,id:manifest.id,status:manifest.status,cliVersion:manifest.cliVersion,environment:manifest.environment,preparations:manifest.preparations??[],summary:aggregateRuns(manifest.runs),runs:manifest.runs.map(({scenario,arm,repetition,execution,agentStartedAt,elapsedMs,setupMs,evaluationMs,usage,acceptance,finalAnswer,patchSha256,followup,processTreeTermination})=>({scenario,arm,repetition,execution,agentStartedAt,elapsedMs,setupMs,evaluationMs,usage,acceptance,finalAnswer,patchSha256,followup,processTreeTermination})),limitations:['Exploratory local comparison; not a general speed or cost guarantee.','Client/provider/global configuration, cold caches, service latency and arm order may affect the result.','Human-intervention, redundant-check and false-stop metrics require review; missing annotations are unknown.','Withheld evaluator acceptance is independent of the agent final answer.','Fresh-session scripted follow-ups exercise a local handoff, not automatic context compaction or a production recovery service.','Timeout cleanup confirms the Windows descendant tree or owned POSIX process group. Processes that deliberately escape OS ownership require separate owner review; this is not a process sandbox.']};
+  return {schemaVersion:1,id:manifest.id,status:manifest.status,cliVersion:manifest.cliVersion,environment:manifest.environment,preparations:manifest.preparations??[],summary:manifest.summary??aggregateRuns(manifest.runs),runs:manifest.runs.map(({scenario,arm,repetition,execution,agentStartedAt,elapsedMs,setupMs,evaluationMs,usage,acceptance,finalAnswer,patchSha256,followup,processTreeTermination})=>({scenario,arm,repetition,execution,agentStartedAt,elapsedMs,setupMs,evaluationMs,usage,acceptance,finalAnswer,patchSha256,followup,processTreeTermination})),limitations:['Exploratory local comparison; not a general speed or cost guarantee.','Client/provider/global configuration, cold caches, service latency and arm order may affect the result.','Human-intervention, redundant-check and false-stop metrics require review; missing annotations are unknown.','Withheld evaluator acceptance is independent of the agent final answer.','Fresh-session scripted follow-ups exercise a local handoff, not automatic context compaction or a production recovery service.','Timeout cleanup confirms the Windows descendant tree or owned POSIX process group. Processes that deliberately escape OS ownership require separate owner review; this is not a process sandbox.']};
 }

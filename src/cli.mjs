@@ -3,7 +3,8 @@ import path from 'node:path';
 import { assert, bounded, finiteInteger, json, packageRoot, parseFlags, readJson, readText, recoverLock, rootOf } from './lib.mjs';
 import {loadConfig} from './config.mjs';
 
-const help = `Agent Scopeway 0.1.0
+const manifest = readJson(packageRoot(),'package.json');
+const help = `Agent Scopeway ${manifest.version}
 Usage: scopeway COMMAND [arguments] [--root PATH] [--json]
 
 init|upgrade|remove [--dry-run]       managed installation lifecycle
@@ -20,7 +21,8 @@ task note|submit|amend|handoff|block|pause|cancel|recover ID INPUT_JSON --actor 
 route [--file FILE|--module ID|--query TEXT|--task ID] [--phase inspect|implement|verify|review]
 search --path PATH --text LITERAL    bounded authorized source search
 rules list|verify|show ID|route --tag TAGS
-skills list [--all|--full]           compact installed skill metadata
+skills list [--all] [--full] [--category design]
+                                    installed skill metadata
 skills match --query TEXT           bounded relevant skill suggestions
 skills show ID|verify [--all]        verified skill loading and integrity
 roles list|discover|import --path PATH [--native]
@@ -43,12 +45,13 @@ export async function run(args, io = {}) {
   const {flags,positionals} = parseFlags(separator < 0 ? args : args.slice(0,separator));
   const [command,subcommand,...rest] = positionals;
   const root = rootOf(flags.root);
-  const budget = flags.budget ? finiteInteger(flags.budget,'budget',1000,4194304) : loadConfig(root).context.maxBytes;
   const options = Object.fromEntries(Object.entries(flags).map(([key,value])=>[key.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase()),value]));
   const print = value => write(json(value));
   const input = file => file === '-' ? JSON.parse(fs.readFileSync(0,'utf8')) : readJson(root,file);
   if (!command || command === 'help' || flags.help) { write(help); return; }
-  if (command === 'version' || flags.version) { print({name:'agent-scopeway',version:'0.1.0'}); return; }
+  if (command === 'version' || flags.version) { print({name:manifest.name,version:manifest.version}); return; }
+  const budget = flags.budget ? finiteInteger(flags.budget,'budget',1000,4194304)
+    : ['doctor','verify'].includes(command) ? 10000 : loadConfig(root).context.maxBytes;
   let result;
   if (['init','upgrade','remove','recover'].includes(command)) {
     const installer = await import('./install.mjs');
@@ -110,10 +113,15 @@ export async function run(args, io = {}) {
     else if(subcommand==='match') result=skills.matchSkills(root,options);
     else result=(options.full ? skills.listSkills : skills.skillIndex)(root,options);
     if(result.ok===false)process.exitCode=1;
-    write(bounded(result,flags.budget?budget:options.full?Math.max(budget,64000):budget));return result;
+    write(bounded(result,flags.budget?budget:options.full||['list','show'].includes(subcommand)?Math.max(budget,64000):budget));return result;
   } else if(command === 'roles') {
     const roles=await import('./roles.mjs'); result=subcommand==='discover'?await roles.discoverRoleCatalog():subcommand==='import'?await roles.importRole(root,options):roles.listRoles(root);
-  } else if(command === 'run') { assert(subcommand,'Command id required');result=await(await import('./commands.mjs')).runCommand(root,subcommand,{...options,args:extra});if(result.exitCode!==0)process.exitCode=result.exitCode??1; }
+  } else if(command === 'run') {
+    assert(subcommand,'Command id required');
+    result=await(await import('./commands.mjs')).runCommand(root,subcommand,{...options,args:extra});
+    if(result.timedOut||result.signal||result.processTreeTermination?.required&&!result.processTreeTermination.confirmed)process.exitCode=1;
+    else if(result.exitCode!==0)process.exitCode=result.exitCode??1;
+  }
   else if(command === 'resources') {
     const commands=await import('./commands.mjs');result=subcommand==='recover'?commands.recoverResource(root,rest[0],Boolean(flags['owner-stopped'])):commands.resourceStatus(root);
   } else if(command === 'lock' && subcommand==='recover') result=recoverLock(root,rest[0],Boolean(flags['owner-stopped']));

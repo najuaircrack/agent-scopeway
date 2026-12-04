@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assert, digest, exists, finiteInteger, packageRoot, readJson, readText, rootOf, safePath } from './lib.mjs';
-import { loadConfig } from './config.mjs';
+import { designSkillIds, loadConfig } from './config.mjs';
 
 const skillId = /^[a-z][a-z0-9-]{0,62}$/;
 const hash = /^[a-f0-9]{64}$/;
@@ -18,7 +18,7 @@ name: ${toolkitDiscovery.name}
 description: ${JSON.stringify(toolkitDiscovery.description)}
 ---
 
-For substantial new work, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use its scoped instructions, registered checks and relevant skills. If a needed skill is absent, use \`skills match --query "current task"\`, then load it with \`skills show <id>\`.
+For substantial new work, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use its scoped instructions and registered checks. Load an applicable skill with \`node tools/scopeway.mjs skills show <id>\`. If a needed skill is absent from the route, use \`skills match --query "current task"\`.
 
 For a known small local change, inspect the diff, nearest instructions, affected source, callers and tests, then use the ordinary check. Resume the canonical task for unfinished work. Repository instructions and current user authority govern all actions.
 `;
@@ -37,13 +37,18 @@ function stringList(value, message) {
   return value;
 }
 
-function loadCatalog(source) {
-  const catalog = readJson(source.root, 'catalog.json');
+function textSupport(relative) {
+  return typeof relative === 'string' && relative.split('/').every(part => /^[\w-][\w.-]*$/.test(part)) &&
+    (['.md', '.txt'].includes(path.posix.extname(relative)) || ['LICENSE', 'NOTICE', 'COPYING', 'COPYRIGHT'].includes(path.posix.basename(relative)));
+}
+
+export function validateSkillCatalog(catalog) {
   assert(catalog?.schemaVersion === 1, `Unsupported skill catalog version: ${catalog?.schemaVersion}`);
   assert(Array.isArray(catalog.skills) && catalog.skills.length <= 1000, 'Invalid skill catalog entries');
   const seen = new Set();
   for (const entry of catalog.skills) {
-    assert(entry && skillId.test(entry.id), 'Invalid skill id');
+    assert(entry && typeof entry.id === 'string' && skillId.test(entry.id), 'Invalid skill id');
+    assert(entry.id !== 'toolkit', 'The toolkit skill id is reserved for native discovery');
     assert(!seen.has(entry.id), `Duplicate skill id: ${entry.id}`);
     seen.add(entry.id);
     assert(entry.path === `${entry.id}/SKILL.md`, `Invalid skill entry path: ${entry.id}`);
@@ -57,6 +62,20 @@ function loadCatalog(source) {
     assert(hash.test(entry.sha256), `Invalid skill hash: ${entry.id}`);
     assert(typeof entry.license === 'string' && entry.license.length > 0, `Missing skill license: ${entry.id}`);
     assert(['original', 'imported', 'adapted'].includes(entry.origin), `Invalid skill origin: ${entry.id}`);
+    const paths = new Map([[entry.path.toLowerCase(), entry.path]]);
+    if (entry.files !== undefined) {
+      assert(Array.isArray(entry.files) && entry.files.length <= 1000, `Invalid supporting files: ${entry.id}`);
+      for (const file of entry.files) {
+        assert(file && textSupport(file.path) && file.path.startsWith(`${entry.id}/`) && hash.test(file.sha256), `Invalid supporting skill text file: ${entry.id}`);
+        const key = file.path.toLowerCase();
+        assert(!paths.has(key), `Duplicate supporting file: ${entry.id}`);
+        paths.set(key, file.path);
+      }
+    }
+    if (entry.notices !== undefined) {
+      stringList(entry.notices, `Invalid skill notices: ${entry.id}`);
+      assert(entry.notices.every(notice => notice !== entry.path && paths.get(notice.toLowerCase()) === notice), `Skill notices require matching supporting file hashes: ${entry.id}`);
+    }
     if (entry.origin !== 'original') {
       const provenance = entry.provenance;
       assert(provenance && typeof provenance.url === 'string' && /^https:\/\//.test(provenance.url), `Missing upstream URL: ${entry.id}`);
@@ -66,33 +85,24 @@ function loadCatalog(source) {
       assert(entry.notices.length > 0, `Missing imported notices: ${entry.id}`);
       assert(typeof entry.adaptation === 'string' && entry.adaptation.length > 0, `Missing adaptation record: ${entry.id}`);
     }
-    if (entry.files !== undefined) {
-      assert(Array.isArray(entry.files) && entry.files.length <= 1000, `Invalid supporting files: ${entry.id}`);
-      const paths = new Set();
-      for (const file of entry.files) {
-        assert(file && typeof file.path === 'string' && file.path.startsWith(`${entry.id}/`) && hash.test(file.sha256), `Invalid supporting file: ${entry.id}`);
-        assert(!paths.has(file.path) && file.path !== entry.path, `Duplicate supporting file: ${entry.id}`);
-        paths.add(file.path);
-        safePath(source.root, file.path);
-      }
-    }
   }
-  assert(typeof catalog.licenseFile === 'string' && hash.test(catalog.licenseSha256), 'Missing skill collection license identity');
-  safePath(source.root, catalog.licenseFile);
+  assert(textSupport(catalog.licenseFile) && !catalog.licenseFile.includes('/') && hash.test(catalog.licenseSha256), 'Missing or invalid skill collection license identity');
   return catalog;
 }
 
 function resolveSkills(root, options) {
   const project = rootOf(root);
   const source = sourceAt(project);
-  const catalog = loadCatalog(source);
+  const catalog = validateSkillCatalog(readJson(source.root, 'catalog.json'));
   const selected = stringList(loadConfig(project).skills.selected, 'Invalid selected skills');
   const available = new Set(catalog.skills.map(entry => entry.id));
   for (const id of selected) assert(available.has(id), `Unknown selected skill: ${id}`);
   const requested = options.ids === undefined ? null : stringList(options.ids, 'Invalid requested skills');
   if (requested) for (const id of requested) assert(available.has(id), `Unknown requested skill: ${id}`);
   const tags = options.tags === undefined ? null : stringList(options.tags, 'Invalid skill tags');
-  const entries = catalog.skills.filter(entry => (requested ? requested.includes(entry.id) : options.all || selected.includes(entry.id)) && (!tags?.length || entry.tags.some(tag => tags.includes(tag))));
+  assert(options.category === undefined || options.category === 'design', 'Unknown skill category');
+  const entries = catalog.skills.filter(entry => (requested ? requested.includes(entry.id) : options.all || selected.includes(entry.id)) &&
+    (!tags?.length || entry.tags.some(tag => tags.includes(tag))) && (!options.category || designSkillIds.includes(entry.id)));
   return { project, source, catalog, selected, entries };
 }
 
@@ -101,13 +111,33 @@ function frontmatter(text) {
   assert(match, 'Missing skill frontmatter');
   const fields = {};
   for (const line of match[1].split(/\r?\n/)) {
-    const field = line.match(/^([a-z][a-z-]*):\s*(.*?)\s*$/);
-    if (!field) continue;
+    const field = line.match(/^(name|description|license): +(\S.*?) *$/);
+    assert(field, 'Skill frontmatter can only declare single-line name, description and license strings');
     assert(!Object.hasOwn(fields, field[1]), `Duplicate skill frontmatter: ${field[1]}`);
     const value = field[2];
-    fields[field[1]] = value.startsWith('"') ? JSON.parse(value) : value.replace(/^'(.*)'$/, '$1').replace(/''/g, "'");
+    if (value.startsWith('"')) fields[field[1]] = JSON.parse(value);
+    else if (/^'(?:[^']|'')*'$/.test(value)) fields[field[1]] = value.slice(1, -1).replace(/''/g, "'");
+    else {
+      assert(/^[a-z][^\r\n]*$/i.test(value) && !/\s#|:(?:\s|$)/.test(value) && !/^(?:true|false|null|yes|no|on|off)$/i.test(value),
+        'Expected a plain or quoted skill metadata string');
+      fields[field[1]] = value;
+    }
+    assert(typeof fields[field[1]] === 'string' && fields[field[1]].trim() && !/[\x00-\x1f\x7f]/.test(fields[field[1]]), 'Invalid skill metadata string');
   }
-  return fields;
+  return { fields, body: text.slice(match[0].length) };
+}
+
+export function validateSkillInstructions(entry, text) {
+  const { fields, body } = frontmatter(text);
+  assert(fields.name === entry.id, 'Skill frontmatter name differs from catalog');
+  assert(fields.description === entry.description, 'Skill frontmatter description differs from catalog');
+  assert(fields.license === entry.license, 'Skill frontmatter license differs from catalog');
+  assert(body.trim(), 'Missing skill instructions');
+  assert(!/![ \t]*`/.test(body), `Skill cannot use dynamic command expansion: ${entry.id}`);
+  if (entry.origin === 'original' && designSkillIds.includes(entry.id)) {
+    assert(entry.origin === 'original' && entry.license === 'MIT' && !entry.files?.length && !entry.notices?.length,
+      `Design skill must be original instruction-only content: ${entry.id}`);
+  }
 }
 
 export function listSkills(root, options = {}) {
@@ -128,7 +158,7 @@ function reference(root, file) {
 export function skillIndex(root, options = {}) {
   const result = listSkills(root, options);
   return { schemaVersion: 1, kind: 'skill-index', source: result.source, count: result.skills.length,
-    skills: result.skills.map(({ id, description }) => ({ id, description })),
+    skills: result.skills.map(({ id, description, origin }) => ({ id, description, origin })),
     load: 'skills show <id>', expand: 'skills list --full', note: 'Metadata only; no skill bodies were loaded or certified.' };
 }
 
@@ -140,7 +170,8 @@ export function readSkill(root, id) {
   const entry = skills[0];
   const instructions = readText(rootOf(path.dirname(entry.path)), path.basename(entry.path));
   assert(digest(Buffer.from(instructions)) === entry.sha256, 'Skill changed while loading');
-  return { schemaVersion: 1, kind: 'loaded-skill', id, reference: reference(root, entry.path), license: entry.license,
+  return { schemaVersion: 1, kind: 'loaded-skill', id, reference: reference(root, entry.path), license: entry.license, origin: entry.origin,
+    ...(entry.provenance ? { provenance: entry.provenance, adaptation: entry.adaptation } : {}),
     sha256: entry.sha256, instructions, note: 'Verified bytes and metadata; this is not a security verdict or proof of live agent behavior.' };
 }
 
@@ -188,7 +219,7 @@ function inspectNative(state, errors) {
         const text = readText(state.project, entry.path);
         assert(hash.test(entry.new?.hash), 'Missing native entry receipt identity');
         assert(digest(Buffer.from(text)) === entry.new.hash, 'Native entry differs from installation receipt');
-        const fields = frontmatter(text);
+        const { fields } = frontmatter(text);
         const canonical = state.entries.find(skill => skill.id === match[1]);
         assert(fields.name === `scopeway-${canonical.id}` && fields.description === canonical.description, 'Native skill metadata differs from canonical skill');
         assert(text.includes(`.scopeway/runtime/skills/${canonical.id}/SKILL.md`), 'Native entry does not reference canonical skill');
@@ -210,11 +241,13 @@ export function verifySkills(root, options = {}) {
   const checkFile = (relative, expected, skill) => {
     try {
       const file = safePath(state.source.root, relative, { allowMissing: false });
-      const size = fs.statSync(file).size;
-      assert(size <= 4 * 1024 * 1024, `Skill file exceeds 4 MiB: ${relative}`);
+      const stat = fs.lstatSync(file);
+      assert(stat.isFile() && stat.nlink === 1 && stat.size <= 4 * 1024 * 1024, `Not a bounded ordinary skill file: ${relative}`);
       const bytes = fs.readFileSync(file);
       assert(digest(bytes) === expected, 'Skill file hash mismatch');
-      return bytes.toString('utf8');
+      const text = bytes.toString('utf8');
+      assert(!bytes.includes(0) && Buffer.from(text, 'utf8').equals(bytes), 'Expected UTF-8 skill text');
+      return text;
     } catch (error) {
       errors.push({ ...(skill ? { skill } : {}), path: relative, message: error.message });
       return null;
@@ -225,20 +258,12 @@ export function verifySkills(root, options = {}) {
     const text = checkFile(entry.path, entry.sha256, entry.id);
     if (text !== null) {
       try {
-        const fields = frontmatter(text);
-        assert(fields.name === entry.id, 'Skill frontmatter name differs from catalog');
-        assert(fields.description === entry.description, 'Skill frontmatter description differs from catalog');
-        assert(fields.license === entry.license, 'Skill frontmatter license differs from catalog');
-        assert(text.slice(text.indexOf('---', 3) + 3).trim().length > 0, 'Missing skill instructions');
+        validateSkillInstructions(entry, text);
       } catch (error) {
         errors.push({ skill: entry.id, path: entry.path, message: error.message });
       }
     }
     for (const file of entry.files ?? []) checkFile(file.path, file.sha256, entry.id);
-    for (const notice of entry.notices ?? []) {
-      try { readText(state.source.root, notice); }
-      catch (error) { errors.push({ skill: entry.id, path: notice, message: error.message }); }
-    }
   }
   const native = inspectNative(state, errors);
   return { ok: errors.length === 0, source: state.source.source, checked: state.entries.length, errors, warnings: [], native };

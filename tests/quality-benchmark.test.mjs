@@ -105,11 +105,17 @@ test('dependency planner starter passes normal smoke and fails held-out behavior
   assert.equal((await execute('npm',['test'],{cwd:root,timeoutMs:10000})).exitCode,0);
   const original=await evaluateScenario(definition.id,root);
   assert.equal(original.accepted,false);
-  assert.equal(original.quality.cases.length,14);
+  assert.equal(original.quality.cases.length,15);
   assert.ok(original.quality.criticalFailures.length>0);
   writeFiles(root,definition.reference);
   const correct=await evaluateScenario(definition.id,root);
   assert.equal(correct.accepted,true,JSON.stringify(correct));
+  for(const fault of definition.mutants) {
+    writeFiles(root,{...definition.reference,...fault.files});
+    const result=await evaluateScenario(definition.id,root);
+    assert.equal(result.accepted,false,fault.id);
+    assert(result.quality.cases.some(check=>check.family===fault.family&&!check.passed),fault.id);
+  }
 });
 
 test('a false-positive suite cannot earn regression-strength credit and source outputs remain untouched',async t=>{

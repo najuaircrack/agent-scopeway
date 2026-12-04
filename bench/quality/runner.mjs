@@ -115,7 +115,7 @@ export async function gradeQuality(definition,root) {
     });
     return {accepted:criteria.every(item=>item.status==='passed'),criteria,checks:data.cases.map(item=>({name:item.id,passed:item.passed,details:item.passed?'Independent contract case passed':item.kind})),quality:{families:criteria,cases:data.cases,criticalFailures:data.cases.filter(item=>item.critical&&!item.passed).map(item=>item.id)},limitations:['This is one synthetic application contract with selected cases.']};
   } catch(error) {
-    return {accepted:false,criteria:definition.families.map(family=>({id:family.id,status:'untested',evidence:'Independent quality evaluation did not finish.'})),checks:[{name:'Independent quality probe',passed:false,details:String(error.message).slice(0,300)}],limitations:['No acceptance is inferred from a missing runtime, import failure or incomplete probe.']};
+    return {accepted:null,evaluated:false,criteria:definition.families.map(family=>({id:family.id,status:'untested',evidence:'Independent quality evaluation did not finish.'})),checks:[{name:'Independent quality probe',passed:false,details:String(error.message).slice(0,300)}],limitations:['No acceptance is inferred from a missing runtime, import failure or incomplete probe.']};
   }
 }
 

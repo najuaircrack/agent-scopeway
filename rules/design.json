@@ -796,8 +796,8 @@
         "hierarchy"
       ],
       "when": "Choosing density, cards, or page composition.",
-      "instruction": "Give the primary decision sufficient width, align comparable records, use boundaries for coherent tools, and avoid universal card counts, item quotas, or fixed area ratios.",
-      "verify": "Locate a record and next action across several rendered items and an unfamiliar case.",
+      "instruction": "Lead with the evidence and action the user needs. Use product-specific labels and content, align comparable records, and reserve boundaries for coherent tools or records. Choose density from real content and states.",
+      "verify": "Locate the next action and its evidence in the rendered view. Check an unfamiliar record or longer label and remove decorative grouping or copy that competes with the task.",
       "sources": [
         "scopeway-design"
       ]
@@ -842,8 +842,8 @@
         "navigation"
       ],
       "when": "A collection is paginated.",
-      "instruction": "Show item range and end controls, preserve safe shareable URL state, make selection changes explicit, recover after deletions, and place focus at the relevant list after navigation.",
-      "verify": "Exercise a middle page, partial final page, and removal of the last item.",
+      "instruction": "Provide navigation the pagination model can support. Show item ranges or last-page controls when reliable data makes them available. Preserve safe, shareable URL state where supported, make selection changes explicit, recover after deletions, and place focus at the relevant list after navigation.",
+      "verify": "Exercise forward navigation, exhaustion and removal of the final item on a page. Exercise backward navigation, item ranges and end controls where the source supports them.",
       "sources": [
         "scopeway-design"
       ]
@@ -926,8 +926,8 @@
         "performance"
       ],
       "when": "Input, selection, polling, or sorting occurs.",
-      "instruction": "Render pressed, busy, validation, typing, selection, and operational updates immediately. Do not delay ready results, alerts, or focus targets for decorative sequences.",
-      "verify": "Type, hold an arrow key, and take a second action during an animation without desynchronizing focus.",
+      "instruction": "Render available input, progress and operational feedback promptly. Use the field's validation timing in DES-023. Show ready results, alerts and focus targets as soon as the interaction can use them.",
+      "verify": "Check that partial input follows the intended validation timing. Exercise a second action during feedback and verify current results and focus stay synchronized.",
       "sources": [
         "scopeway-design"
       ]
@@ -1020,7 +1020,7 @@
         "review"
       ],
       "when": "Completing a visual change.",
-      "instruction": "Inspect actual small/large and short-height renders, first viewport, repeated records, primary action, secondary controls, and return path. Correct a concrete defect and inspect the result.",
+      "instruction": "Inspect the actual rendered journey and states affected by the change. Check that real product content makes the next decision and action findable. Exercise a viewport that exposes layout issues and inspect the user's recovery path. Repeat an affected check after correcting a defect.",
       "verify": "Record route, state, viewport, check, observed outcome, input identity, and limits.",
       "sources": [
         "scopeway-plan",

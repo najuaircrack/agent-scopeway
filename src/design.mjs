@@ -83,11 +83,12 @@ export function designBrief(root, spec) {
     schemaVersion: 1, kind: 'design-brief',
     firstTask: 'Name the audience, primary decision, evidence and next action before choosing layout.',
     preferences: 'Reuse applicable recorded decisions. Ask only about consequential unresolved preferences; a settled direction proceeds.',
-    read: [`${prefix}docs/workflows/design.md`, `${prefix}docs/design/interaction-principles.md`],
+    read: [`${prefix}docs/workflows/design.md`, `${prefix}docs/design/principles.md`, `${prefix}docs/design/interaction-principles.md`],
     codeFirst: 'Implement readable working code and actual controls. A screenshot, test count or comment does not establish completion.',
     workflow: [
       'Use design brief BRIEF_JSON for a compact task-specific packet. Keep product facts and scoped choices in that brief.',
       'For a new composition, use authorized primary references to compare content hierarchies before choosing a layout. Record what applies and what does not; a reference is not a template.',
+      'Compose around the actual decision and product content. Check whether every major group, label and visual treatment helps someone read, compare or act.',
       'Preserve exact instructions as proof-bound criteria. Use task verify before completion; a missing, failed or stale receipt leaves the requirement unfinished.',
       'Build the complete primary journey, then inspect its real desktop, short-height and narrow render.',
       'Exercise the primary action and its failure path, keyboard navigation and reduced motion. Static markup checks cannot establish these.',

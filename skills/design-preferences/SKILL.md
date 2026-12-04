@@ -6,6 +6,8 @@ license: MIT
 
 # Design and preferences
 
+Use `docs/design/principles.md` in a full checkout or `.scopeway/runtime/docs/design/principles.md` in an installed project. Apply these principles to the changed journey and the project's approved design system.
+
 Run `node tools/scopeway.mjs design brief` and route the affected UI. For a new page with an agreed brief, `design brief BRIEF_JSON` returns a compact packet with product facts, scoped direction, interaction outcomes and failure cases. The [design workflow](../../docs/workflows/design.md) defines its input. Audit an existing interface before proposing a new composition; load only relevant guidance.
 
 Name the audience, first question, supporting evidence, primary action, return path, default task, and occasional management mode. Reuse approved tokens, primitives, and scoped decisions. Keep fonts, palettes, radii, layouts, charts, mascots, and models configurable. For a consequential unresolved preference, clarify before dependent work; the strict-four-options profile uses four viable choices with a recommendation and one tradeoff each. Settled choices proceed.

@@ -26,11 +26,13 @@ test('paired analytics only calculates deltas for comparable observed results', 
   const baseline={execution:'completed',normalTest:{passed:true},behavior:{accepted:true},agentElapsedMs:100,
     usage:{total:1000,uncached:300},commands:{attempts:10}};
   const treatment={...baseline,agentElapsedMs:90,usage:{total:null,uncached:null},commands:{attempts:12}};
-  assert.deepEqual(pairedAnalytics({baseline,treatment}),{
+  const regression={arms:{baseline:{eligible:true},treatment:{eligible:true}}};
+  assert.deepEqual(pairedAnalytics({baseline,treatment},regression),{
     completeAcceptedPair:true,agentElapsedMs:{difference:-10,percent:-10},totalTokens:null,uncachedInputTokens:null,
     commandAttempts:{difference:2,percent:20}
   });
-  assert.deepEqual(pairedAnalytics({baseline,treatment:{...treatment,execution:'timed-out'}}),{
+  assert.equal(pairedAnalytics({baseline,treatment}).completeAcceptedPair,false);
+  assert.deepEqual(pairedAnalytics({baseline,treatment:{...treatment,execution:'timed-out'}},regression),{
     completeAcceptedPair:false,agentElapsedMs:null,totalTokens:null,uncachedInputTokens:null,commandAttempts:null
   });
 });
@@ -51,6 +53,8 @@ test('both matched workspaces and all treatment setup finish before timed execut
     }
     const frozen = JSON.parse(fs.readFileSync(path.join(path.dirname(pair),'manifest.json'),'utf8'));
     assert.equal(frozen.preparations[0].completedBeforeAgentRun,true);
+    assert.match(frozen.evaluatorIdentity['bench/evaluators.mjs'],/^[a-f0-9]{64}$/);
+    assert.match(frozen.evaluatorIdentity['bench/quality/probe-dependency-plan.mjs'],/^[a-f0-9]{64}$/);
     options.onLine(JSON.stringify({type:'turn.started'}));
     options.onLine(JSON.stringify({type:'turn.completed',usage:{input_tokens:5,cached_input_tokens:0,output_tokens:2}}));
     return result();
@@ -63,6 +67,7 @@ test('both matched workspaces and all treatment setup finish before timed execut
   assert.equal(report.runs[1].setupMs >= 0,true);
   assert.equal(report.summary.arms.treatment.totalTokens,7);
   assert.equal(report.preparations.length,1);
+  assert(report.preparations[0].arms.treatment.preparationMs>=report.runs[1].setupMs);
   for(const run of report.runs) assert.equal(run.agentStartedAt >= report.preparations[0].completedAt,true);
 });
 

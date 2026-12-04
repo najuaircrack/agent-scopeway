@@ -28,6 +28,19 @@ test('benchmark aggregate cannot swap accepted workloads between arms',()=>{
   assert.deepEqual(result.comparison,{acceptancePreserved:false,tokenReductionPercent:null,elapsedReductionPercent:null});
 });
 
+test('benchmark treats missing time and ungraded cases as unknown',()=>{
+  const available={repetition:1,scenario:'sample',execution:{status:'completed'},acceptance:{accepted:true},elapsedMs:100,evaluationMs:30};
+  const missingTime=aggregateRuns([{...available,arm:'baseline'},{...available,arm:'treatment',elapsedMs:null,evaluationMs:1000}]);
+  assert.equal(missingTime.arms.treatment.evaluationMs,1000);
+  assert.equal(missingTime.comparison.elapsedReductionPercent,null);
+  const ungraded={...available,repetition:2,acceptance:{accepted:false,criteria:[{status:'untested'}]}};
+  const mixed=aggregateRuns([{...available,arm:'baseline'},{...available,arm:'treatment'},
+    {...ungraded,arm:'baseline'},{...ungraded,arm:'treatment'}]);
+  assert.equal(mixed.arms.baseline.ungraded,1);
+  assert.equal(mixed.arms.baseline.acceptanceRate,1);
+  assert.equal(mixed.comparison.elapsedReductionPercent,null);
+});
+
 test('usage keeps missing telemetry unknown and never double counts cache', () => {
   assert.equal(collectUsage([]).input_tokens, null);
   const result = collectUsage([{ type:'turn.completed',usage:{input_tokens:100,cached_input_tokens:40,output_tokens:20} }]);

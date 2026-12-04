@@ -179,6 +179,19 @@ test('amendment retains failed evidence, stable criteria and the next parent mil
   assert.equal(change(root, 'claim').nextAction, beforeClaim);
 });
 
+test('an amendment cannot omit a proof-bound criterion without authorizing proof removal', t => {
+  const root = fixture(t);
+  const proof = { commands: ['value-test'], inputs: ['src/value.mjs'] };
+  const [first, second] = spec().criteria;
+  start(root, 'repair', { criteria: [{ ...first, proof }, second] });
+  const amend = { reason: 'Move the invalid case to separate work', authorization: 'User amended scope', criteria: [second] };
+  assert.throws(() => change(root, 'amend', amend), /explicit allowProofRemoval/);
+  assert.deepEqual(getTask(root, 'repair').criteria[0].proof, proof);
+  const revised = change(root, 'amend', { ...amend, allowProofRemoval: true });
+  assert.deepEqual(revised.criteria.map(item => item.id), [second.id]);
+  assert.deepEqual(revised.amendments[0].priorCriteria[0].proof, proof);
+});
+
 test('compact resume retains every criterion and full resume restores all outcomes and amendments', t => {
   const root = fixture(t);
   const criteria = Array.from({ length: 120 }, (_, index) => ({ id: `C${index + 1}`, outcome: `Required distinct outcome ${index + 1}` }));

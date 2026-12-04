@@ -1,10 +1,10 @@
 # Skill selection, integrity, and maintenance
 
-New installations bundle the [24-skill toolkit](../skills/toolkit.md), using the same task engine. Domain guidance applies only to its actual task; availability does not mandate a framework, design system, scanner or delegation. Existing explicit `skills.selected` values survive an upgrade without silently enabling more content.
+New installations bundle the [default toolkit](../skills/toolkit.md). Domain guidance applies within its task and project authority. Existing explicit `skills.selected` values survive upgrades.
 
 Use `node tools/scopeway.mjs skills match --query "current task"` for at most three keyword/phrase matches by default, then `skills show <id>` for an integrity-checked entry. Ordinary routing already supplies applicable references, so a second discovery call is unnecessary when those are sufficient. A known small local edit can use the normal source/diff/check path directly. An unmatched request does not require a new skill or a full-library read.
 
-`skills list` prints compact metadata without bodies, cases, provenance or hashes. `skills list --full` explicitly expands metadata; `skills verify` checks the selected collection. `--all` inspects all entries present in that package or pinned runtime, not a remote catalog. `skills show` checks the requested entry, its supporting files and notices before returning its bytes; unrelated bodies are not loaded to satisfy that request. Keyword matching is a routing aid, not semantic understanding or proof that an agent followed the instructions.
+`skills list` prints IDs, descriptions and origin. Use `--full` for source pins and file hashes, and `--all` for all entries in the local package or pinned runtime. `skills show` verifies the requested entry, its supporting files and notices before returning its instructions. Keyword matching routes to likely guidance.
 
 The canonical installed source is `.scopeway/runtime/skills/catalog.json` and its selected entry files. Before installation the package's `skills/catalog.json` is used. A missing installed catalog is an error rather than a silent switch to package defaults. The catalog records SHA-256 bytes, licenses, tags, optional phrases and positive/negative cases. Original and adapted authorship are explicit; no upstream import is implied by a citation.
 

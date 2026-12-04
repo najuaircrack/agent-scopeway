@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "title": "Agent Scopeway original skills",
+  "title": "Agent Scopeway skill catalog",
   "licenseFile": "LICENSE",
   "licenseSha256": "727ed17d4729d4fe64f38b07485dc0a372a01adc312b5102a41ddf89e3c7c27f",
   "integration": {
@@ -181,7 +181,7 @@
         "preferences",
         "accessibility"
       ],
-      "sha256": "d9316ab9684a5694177457508eb050c217775ff26755a1916686d185dc9acf8a",
+      "sha256": "f23bda13ed8817afc5e42ab19e22d50bc3de04dbb61b4021faf825b6356c8196",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -692,6 +692,663 @@
         "skill-inspector/LICENSE.txt",
         "skill-inspector/NOTICE.txt"
       ]
+    },
+    {
+      "id": "binary-analysis",
+      "path": "binary-analysis/SKILL.md",
+      "description": "Perform authorized reverse engineering of a local binary to recover compatibility or diagnose a build, ABI, loader, or format mismatch.",
+      "tags": ["binary-analysis", "abi-mismatch"],
+      "triggers": ["reverse engineering", "reverse engineer", "inspect a binary", "binary compatibility"],
+      "sha256": "6d55b83fc1b5b3a555b70bd7ce73a212d1245c67aa30bac40701bc2de35bc2df",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "security-mitigation",
+      "path": "security-mitigation/SKILL.md",
+      "description": "Plan or verify defensive security mitigations for a confirmed finding, advisory, exposed setting, or dependency risk on an authorized system.",
+      "tags": ["security-mitigation", "remediation-plan"],
+      "triggers": ["security mitigation", "defensive mitigations", "mitigate this advisory", "verify remediation"],
+      "sha256": "82bb5734205914749c7175581f46e099f7686217c6464d53099697507beff8bd",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "dashboard-layout",
+      "path": "dashboard-layout/SKILL.md",
+      "description": "Design operational dashboard pages around recurring decisions, including the placement of metrics, filters, work queues, and actions.",
+      "tags": [
+        "dashboard",
+        "work-queues"
+      ],
+      "triggers": [
+        "dashboard layout",
+        "operational dashboard",
+        "dashboard page",
+        "kanban board",
+        "workflow board"
+      ],
+      "sha256": "b59307b68559159054e545307fd40d703af9a138e2e560e4b1b6ff712721506e",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "data-tables",
+      "path": "data-tables/SKILL.md",
+      "description": "Design record tables for scanning and comparison, including columns, sorting, pagination, row actions, and bulk selection.",
+      "tags": [
+        "data-tables",
+        "bulk-selection"
+      ],
+      "triggers": [
+        "data table",
+        "record table",
+        "table pagination",
+        "bulk row selection"
+      ],
+      "sha256": "0323a383d2d0b343f289ee7c6d15e8b52c065625b625a178c7880df65e14f811",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "data-visualization",
+      "path": "data-visualization/SKILL.md",
+      "description": "Choose and verify charts for a specific comparison, trend, distribution, or share using the actual data and its limits.",
+      "tags": [
+        "charts",
+        "data-visualization"
+      ],
+      "triggers": [
+        "data visualization",
+        "chart design",
+        "choose a chart",
+        "time series chart"
+      ],
+      "sha256": "8f4e2b4fa150193d1e3d8a7e52f74526f82847c823b9e59e0a92586a9b04c5b2",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "editorial-layout",
+      "path": "editorial-layout/SKILL.md",
+      "description": "Compose article, feature, and report pages around a reading sequence, with typography, figures, and captions.",
+      "tags": [
+        "editorial-layout",
+        "article-layout"
+      ],
+      "triggers": [
+        "editorial layout",
+        "article layout",
+        "long form layout",
+        "report layout"
+      ],
+      "sha256": "ee16ff6a4b0e20bf50df84c67ed68a6abb88dd47813a7aea8216866507c6fc08",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "forms-and-input",
+      "path": "forms-and-input/SKILL.md",
+      "description": "Design data-entry and editing forms, including field choice, validation, submission feedback, and recovery.",
+      "tags": [
+        "form-design",
+        "field-validation"
+      ],
+      "triggers": [
+        "form design",
+        "data entry form",
+        "form validation",
+        "form errors"
+      ],
+      "sha256": "2e0930134676fc7e539a900125f7dca43ebd46e75dd5d80a633ee7f2f94ba5b8",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "navigation-design",
+      "path": "navigation-design/SKILL.md",
+      "description": "Design how users move between defined destinations through menus, tabs, breadcrumbs, deep links, and return paths.",
+      "tags": [
+        "breadcrumbs",
+        "deep-links"
+      ],
+      "triggers": [
+        "navigation design",
+        "sidebar navigation",
+        "return path",
+        "breadcrumb navigation"
+      ],
+      "sha256": "36386cc2fd0785447dd47ae9789d1f8de6d06e92a9c197a840619af820372a63",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "information-architecture",
+      "path": "information-architecture/SKILL.md",
+      "description": "Organize product objects and destinations through categories, hierarchies, facets, and labels that users can predict.",
+      "tags": [
+        "information-architecture",
+        "taxonomy"
+      ],
+      "triggers": [
+        "information architecture",
+        "content taxonomy",
+        "organize destinations"
+      ],
+      "sha256": "7aac6b7dd0bec86d3a9b702a8286a8ce186b932b4e85e7816e0975a2918ec1e1",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "content-design",
+      "path": "content-design/SKILL.md",
+      "description": "Write or revise product interface copy, including labels, instructions, statuses, confirmations, and recovery messages.",
+      "tags": [
+        "microcopy",
+        "content-design"
+      ],
+      "triggers": [
+        "content design",
+        "interface copy",
+        "button labels",
+        "error message copy"
+      ],
+      "sha256": "ab8854ba353303e34e48b6f435ea22c1fbaaf559562cd89c9fcab288b08f2c58",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "empty-state-design",
+      "path": "empty-state-design/SKILL.md",
+      "description": "Design collection empty states for first use, filtered zero results, or removal of the last record, including the path back to records.",
+      "tags": [
+        "empty-states",
+        "zero-results"
+      ],
+      "triggers": [
+        "empty state",
+        "zero results state",
+        "first use state"
+      ],
+      "sha256": "8031016f753722fad9df3fd374c6150714dd5fbe026546221174539d87a12215",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "boardui",
+      "path": "boardui/SKILL.md",
+      "description": "Build, extend, or restyle React and Tailwind CSS v4 interfaces with the official BoardUI components, design tokens, and templates.",
+      "tags": [
+        "boardui"
+      ],
+      "triggers": [
+        "boardui",
+        "board ui design system",
+        "board ui components"
+      ],
+      "sha256": "2c1efbfb7ab1d9b2bb80748d706376fbe9a1b82db16bf3515a5b22a1e298119e",
+      "license": "MIT",
+      "origin": "adapted",
+      "optional": false,
+      "provenance": {
+        "url": "https://github.com/BoardUI/boardui",
+        "revision": "c87984b6bb7cb691a1cd560e9ae2a75a7ffb6c89",
+        "path": "plugins/boardui/skills/boardui/SKILL.md",
+        "sha256": "462a70994f5768e47007b9c8fc6efcd69089de6e9d5385069b0284ea434e08cf"
+      },
+      "adaptation": "Retains the official skill and four reference documents. Scopeway replaces unpinned CLI, MCP, and credential activation instructions with an approved local project workflow.",
+      "files": [
+        {
+          "path": "boardui/LICENSE.txt",
+          "sha256": "7a28c78354f8f88d8773f72bf37fb9c037817f8abd2fa5a63694d6c946a5ce80"
+        },
+        {
+          "path": "boardui/NOTICE.txt",
+          "sha256": "c16fc17e82c552ec0c5f9266c6186fd401927d47e452d4e5766b5c126b44d944"
+        },
+        {
+          "path": "boardui/references/components.md",
+          "sha256": "c0d769682ecadf7b3b5ab89103dc28805817bf46199bdd670340f0dc854c38b3"
+        },
+        {
+          "path": "boardui/references/motion.md",
+          "sha256": "368a863db2140ba3bf03c7b54ddf138d402750e0144bb50873e974dfeddfb899"
+        },
+        {
+          "path": "boardui/references/patterns.md",
+          "sha256": "1fb266ee81007f6864b23cae6ed9172c5373a1ab6302794cb45955716cfe7d53"
+        },
+        {
+          "path": "boardui/references/theming.md",
+          "sha256": "bb7aa76e16a6195e68f38a0c2efde523a6b7c49fbc9810d2d155eb05de65438d"
+        }
+      ],
+      "notices": [
+        "boardui/LICENSE.txt",
+        "boardui/NOTICE.txt"
+      ]
+    },
+    {
+      "id": "interaction-feedback",
+      "path": "interaction-feedback/SKILL.md",
+      "description": "Design how a user-triggered action acknowledges input and communicates progress, success, failure, or undo.",
+      "tags": [
+        "interaction-feedback",
+        "action-feedback"
+      ],
+      "triggers": [
+        "interaction feedback",
+        "undo feedback",
+        "save feedback",
+        "optimistic feedback"
+      ],
+      "sha256": "02bab25c3163669db1c296200235e5110042ee36cd432feecb9ea2ea971293e8",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "ux-psychology",
+      "path": "ux-psychology/SKILL.md",
+      "description": "Design user choices for comprehension and control, especially when comparing options, giving consent, or making commitments.",
+      "tags": [
+        "ux-psychology",
+        "choice-design"
+      ],
+      "triggers": [
+        "ux psychology",
+        "decision design",
+        "consent flow",
+        "compare options"
+      ],
+      "sha256": "c20cad73a9b6528657ae6500046a5907575a51b0f73b9c0abd17188aff33f169",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "interaction-states",
+      "path": "interaction-states/SKILL.md",
+      "description": "Specify and verify what a view or control renders as its data, focus, selection, expansion, or availability changes.",
+      "tags": [
+        "interaction-states",
+        "control-states"
+      ],
+      "triggers": [
+        "interaction states",
+        "control states",
+        "loading and error states",
+        "disabled state"
+      ],
+      "sha256": "d1567cd169a12a344940bb6282bda093266c21551ef2aee00faa0191e7c8c329",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "motion-design",
+      "path": "motion-design/SKILL.md",
+      "description": "Design UI transitions and animation that show where elements move, how views relate, or what changed.",
+      "tags": [
+        "motion-design",
+        "reduced-motion"
+      ],
+      "triggers": [
+        "motion design",
+        "ui transition",
+        "ui animation",
+        "reduced motion"
+      ],
+      "sha256": "6ba0a8036333c6e47d908bca4f9357a96c87ae269168a36e9548c95a8ef5484b",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "icon-selection",
+      "path": "icon-selection/SKILL.md",
+      "description": "Choose an existing icon for a specific action, object, or status in an interface, including when to use text alone.",
+      "tags": [
+        "icon-selection",
+        "action-icons"
+      ],
+      "triggers": [
+        "icon selection",
+        "choose an icon",
+        "choose icons",
+        "action icon"
+      ],
+      "sha256": "21aec1806b1ab30c97d950b39463a6ac614be991129232998018eaa78483356c",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "icon-system",
+      "path": "icon-system/SKILL.md",
+      "description": "Maintain a shared icon collection and its naming, rendering conventions, and compatibility with existing callers.",
+      "tags": [
+        "icon-system",
+        "icon-library"
+      ],
+      "triggers": [
+        "icon system",
+        "icon library",
+        "icon naming",
+        "shared icon set"
+      ],
+      "sha256": "328ca14fa0dfb06569e88fb974a63803b99058b7eea8f9ff77b6cdc25c873154",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "custom-svg-icons",
+      "path": "custom-svg-icons/SKILL.md",
+      "description": "Draw or refine a custom SVG glyph to fit an interface's icon family and remain legible at its intended size.",
+      "tags": [
+        "svg-icons",
+        "custom-icons"
+      ],
+      "triggers": [
+        "custom svg icon",
+        "svg glyph",
+        "draw an icon",
+        "custom icon"
+      ],
+      "sha256": "6285f1a938a6473172abe1bf8b227a997685d9bca858260f5579f793ed4ff606",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "accessible-icons",
+      "path": "accessible-icons/SKILL.md",
+      "description": "Give icon-only controls and informative icons accessible names and states, and mark decorative icons appropriately.",
+      "tags": [
+        "accessible-icons",
+        "icon-only-controls"
+      ],
+      "triggers": [
+        "accessible icons",
+        "icon only control",
+        "icon only button",
+        "accessible name for an icon"
+      ],
+      "sha256": "53c22ff976690fa1a066292a22dff241da85500cb42a94d0c733fb65465160b0",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "shadcn",
+      "path": "shadcn/SKILL.md",
+      "description": "Manage shadcn/ui projects with components.json, including component selection, installation, composition, theming, debugging, chat UI, registries, and presets. Use when initializing or updating shadcn/ui or implementing a DESIGN.md or brand spec with shadcn/ui, including UI SDK projects.",
+      "tags": [
+        "shadcn"
+      ],
+      "triggers": [
+        "shadcn ui",
+        "shadcn component",
+        "compose shadcn",
+        "shadcn dialog",
+        "shadcn design system"
+      ],
+      "sha256": "826788e615d67947eedb179bf745143469bc917c1f03ef89694218309c2d39b4",
+      "license": "MIT",
+      "origin": "adapted",
+      "optional": false,
+      "provenance": {
+        "url": "https://github.com/shadcn-ui/ui",
+        "revision": "9c96bbc1bbcc076aa14f7cf55af1da479220f8bf",
+        "path": "skills/shadcn/SKILL.md",
+        "sha256": "d14f1e8deb946bce9f139aaca6554b63eb245faa71f86b2072c189ba35ab3944"
+      },
+      "adaptation": "Retains the official shadcn/ui workflow and selected Markdown references. Scopeway strips tool grants and automatic context execution, requires authorized version-pinned CLI use, and omits MCP setup and executable helpers.",
+      "files": [
+        {
+          "path": "shadcn/LICENSE",
+          "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f"
+        },
+        {
+          "path": "shadcn/NOTICE.txt",
+          "sha256": "6811c4655aa1ae23790e3be37ff5f0a2d37a138e1b7bd3c70ac6f7b22b02091a"
+        },
+        {
+          "path": "shadcn/cli.md",
+          "sha256": "c71a376cbe58e3cdf0e4ce4a5a0da3b50235e15bbdb23c2d264013521dcb66a5"
+        },
+        {
+          "path": "shadcn/customization.md",
+          "sha256": "85d2461e3d7605f23cd631d4fd147961893e52d904cdde903e3c94fbef2717b8"
+        },
+        {
+          "path": "shadcn/design-system-page.md",
+          "sha256": "8c7e006ba6c7bd2dba0243a1c6823133c77236b681f7949eb7cd536d9270b36f"
+        },
+        {
+          "path": "shadcn/design-system.md",
+          "sha256": "fb99f1a435666acff075a602b1d66aac3179dd30749c01c7e589adb1f3ade2c1"
+        },
+        {
+          "path": "shadcn/registry.md",
+          "sha256": "8b5aca22e072cc035f1aa03643c7e06ea27b75b8c3b801c21a2e8b1eb5b88fc2"
+        },
+        {
+          "path": "shadcn/rules/base-vs-radix.md",
+          "sha256": "108c23798e326136322dc00e45b463c80a58f4e2afbfa4aa3889fe7f1f35e998"
+        },
+        {
+          "path": "shadcn/rules/chat.md",
+          "sha256": "2247d8bc97bb1e490df1e4079336da924cd1c89ad923084b251d862df72c3d04"
+        },
+        {
+          "path": "shadcn/rules/composition.md",
+          "sha256": "6996d0c1953382579aa0427ceb6b1812e45401f601fe9203c0074e9360607507"
+        },
+        {
+          "path": "shadcn/rules/forms.md",
+          "sha256": "29593e14381e34626f8e0e9c15c59f3394b92a0623af6a6ec94585400123853c"
+        },
+        {
+          "path": "shadcn/rules/icons.md",
+          "sha256": "d4a58266648872d9ee07d0c2368843a1cb88b8253b7f528dd7bda9d68b6c2535"
+        },
+        {
+          "path": "shadcn/rules/styling.md",
+          "sha256": "f88fbd72dff862805b786dc7d7e4c74c83030fc278c5b97c993e4e665001798c"
+        },
+        {
+          "path": "shadcn/rules/ui-sdk.md",
+          "sha256": "8a0b51a7e4fea293249abb4b14073218d6a417b9920b7219ab0ee356fb3d03f7"
+        }
+      ],
+      "notices": [
+        "shadcn/LICENSE",
+        "shadcn/NOTICE.txt"
+      ]
+    },
+    {
+      "id": "css-architecture",
+      "path": "css-architecture/SKILL.md",
+      "description": "Place or refactor CSS when stylesheet ownership, cascade order, or selector reach affects more than one consumer.",
+      "tags": [
+        "css-architecture",
+        "css-cascade"
+      ],
+      "triggers": [
+        "css architecture",
+        "cascade layers",
+        "stylesheet ownership",
+        "css specificity"
+      ],
+      "sha256": "af56748df01886aec3b0ca26b6b60092e8c4aead41e1d2df72800ea0e2ac0dda",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "design-tokens",
+      "path": "design-tokens/SKILL.md",
+      "description": "Define, reuse, or migrate shared design tokens when visual roles must stay consistent across components or themes.",
+      "tags": [
+        "design-tokens",
+        "semantic-tokens"
+      ],
+      "triggers": [
+        "design tokens",
+        "semantic tokens",
+        "token migration",
+        "theme tokens"
+      ],
+      "sha256": "95691327df292d36ec96a23c4ab0ee84b97b55e23c54fbd7543a471848f7c110",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "borders-and-surfaces",
+      "path": "borders-and-surfaces/SKILL.md",
+      "description": "Set borders, separators, corner radii, or surface treatments when grouping, nesting, or overlay depth is hard to read.",
+      "tags": [
+        "surface-design",
+        "corner-radius"
+      ],
+      "triggers": [
+        "border and surface",
+        "surface styling",
+        "corner radius",
+        "separator styling"
+      ],
+      "sha256": "3a3cc1dbb24441f18deb417bf20d10386481190c189f34ebe2a3d4f8953cb827",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "typography",
+      "path": "typography/SKILL.md",
+      "description": "Set or fix interface text hierarchy, font metrics, line length, and wrapping for distinct content roles.",
+      "tags": [
+        "typography",
+        "type-scale"
+      ],
+      "triggers": [
+        "type scale",
+        "text hierarchy",
+        "line length",
+        "font metrics"
+      ],
+      "sha256": "9f93364e6ec0baf95a99db34a3a24be9a8cb9a6dd876935152898014e85e0322",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "color-and-contrast",
+      "path": "color-and-contrast/SKILL.md",
+      "description": "Choose or repair foreground, background, and state color pairings where meaning or legibility depends on contrast.",
+      "tags": [
+        "color-contrast",
+        "foreground-color"
+      ],
+      "triggers": [
+        "color contrast",
+        "contrast ratio",
+        "status color",
+        "color pairing"
+      ],
+      "sha256": "7be846cd6f997c4e44c888b5edd9e9051d0354e02b430c5cbed579560e2bcca3",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "spacing-and-density",
+      "path": "spacing-and-density/SKILL.md",
+      "description": "Tune gaps, padding, and control density within a layout or compact presentation.",
+      "tags": [
+        "spacing-scale",
+        "layout-density"
+      ],
+      "triggers": [
+        "spacing scale",
+        "layout density",
+        "control density",
+        "layout spacing"
+      ],
+      "sha256": "8a4f1785dbe9593974211133b89106f3f3e7df07ce552e468d3df17a4c8417fd",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "component-styling",
+      "path": "component-styling/SKILL.md",
+      "description": "Style an existing component through its supported variants, slots, and interaction state indicators.",
+      "tags": [
+        "component-styling",
+        "component-variants"
+      ],
+      "triggers": [
+        "component styling",
+        "component variants",
+        "style slots",
+        "style a component"
+      ],
+      "sha256": "4fd05eef707ba46dfe0e324d85885ab1adc8c3353a82cbb9993db2b4237db514",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "dark-mode",
+      "path": "dark-mode/SKILL.md",
+      "description": "Implement or repair dark mode when theme resolution, first paint, or switching needs to work across the interface.",
+      "tags": [
+        "dark-mode",
+        "theme-switching"
+      ],
+      "triggers": [
+        "dark mode",
+        "theme switching",
+        "theme first paint",
+        "dark theme"
+      ],
+      "sha256": "ccf102ffd473d7b76e8ebdc83c04df13a4a8d084b4eee3e48adcff7d0ac87c92",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
+    },
+    {
+      "id": "visual-qa",
+      "path": "visual-qa/SKILL.md",
+      "description": "Review rendered UI for visual regressions against an approved reference, acceptance criterion, or previous build.",
+      "tags": [
+        "visual-qa",
+        "visual-regressions"
+      ],
+      "triggers": [
+        "visual qa",
+        "visual regression",
+        "compare screenshots",
+        "rendered review"
+      ],
+      "sha256": "c1dd8488253c3cba5448fd7a2369d92bf8f2c09d00a2abcd5923d02eaeac35a0",
+      "license": "MIT",
+      "origin": "original",
+      "optional": false
     }
   ]
 }

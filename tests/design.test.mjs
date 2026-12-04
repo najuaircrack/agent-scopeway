@@ -23,8 +23,10 @@ test('a compact design packet preserves an unfamiliar brief and leaves browser e
   assert.equal(packet.evidence.interactions,'not-observed');
   assert(Buffer.byteLength(JSON.stringify(packet))<6000);
   assert(packet.read.every(file=>!file.startsWith('.scopeway/')));
+  assert(packet.read.includes('docs/design/principles.md'));
   fs.mkdirSync(path.join(root,'.scopeway/runtime/docs'),{recursive:true});
   assert(designBrief(root).read.every(file=>file.startsWith('.scopeway/runtime/')));
+  assert(designBrief(root).read.includes('.scopeway/runtime/docs/design/principles.md'));
 });
 
 test('malformed briefs fail without inferring missing product choices or dropping inputs', t=>{

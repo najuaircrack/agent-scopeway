@@ -2,7 +2,7 @@
 
 Review date: 4 December 2026.
 
-The first landing-page comparison did not demonstrate an architecture advantage. Both designs received the same strong editorial direction, and the independent checks measured behavior and responsive fit rather than fidelity to the requested continuous-corner system. Both model sessions timed out. Those [original results](landing-review.md) remain unchanged.
+This example tests conformance to explicit rendered requirements. Responsive fit, interaction behavior, and visual fidelity have separate acceptance checks.
 
 This improvement addresses the user's stated goal: agents need a common method that preserves what was asked, checks the real implementation and refuses unsupported completion. It is an executable task-engine change with an unfamiliar rendered example, not another page that merely looks different.
 

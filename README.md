@@ -14,7 +14,7 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Scopeway adds a versioned workflow to an existing repository. It helps agents find the applicable instructions and checks, carry the user's exact requirements through interruptions, and attach executed evidence before closing consequential work. The CLI runs locally on Node.js 22+ and ships 24 skills that load on demand.
+Scopeway adds a versioned workflow to an existing repository. It helps agents find the applicable instructions and checks, carry the user's exact requirements through interruptions, and attach executed evidence before closing consequential work. The CLI runs locally on Node.js 22+ and installs 54 skills by default, including 30 for design. Instructions load on demand.
 
 ## Quickstart
 
@@ -44,11 +44,11 @@ Version 0.1.0 is a release candidate. Use this checkout or build a local tarball
 
 For a small local change, inspect the nearest rules, callers, and tests, then run the ordinary check. Use the durable task workflow when work spans public entry points or sessions. [Task workflow](docs/workflows/tasks.md) · [Verification](docs/workflows/verification.md)
 
-The [skill library](docs/skills/toolkit.md) covers test design, review, debugging, design, migrations, and other reusable workflows. The default Codex adapter uses one compact discovery entry. Repository guidance adapters are also available for Claude Code, Cursor, and GitHub Copilot. Local claims and receipts support cooperative verification. [Skills](docs/workflows/skills.md) · [Adapters](docs/adapters/README.md)
+The skill library covers engineering, design, review and task continuity. Design guidance includes pinned adaptations of the official BoardUI and shadcn/ui skills, plus Scopeway-authored guides for dashboards, icons, interaction, and visual systems. One compact discovery entry serves the default Codex adapter. Repository guidance adapters are also available for Claude Code, Cursor, and GitHub Copilot. [Skill library](docs/skills/toolkit.md) · [Design principles](docs/design/principles.md) · [Design skills](docs/skills/design.md) · [Adapters](docs/adapters/README.md)
 
 ## Benchmark evidence
 
-In the matched room-booking comparison, both deliveries passed all 22 held-out behavior checks. Scopeway's suite missed two selected faults. The baseline timed out, which left completion-speed and token deltas unscored. The report includes both application patches. [Matched results](docs/benchmarks/room-booking-results.md) · [Coverage follow-up](docs/benchmarks/coverage-replay.md) · [Earlier studies](docs/benchmarks/general-purpose.md)
+Benchmarks report delivered behavior, test coverage, session completion and resource use separately. The benchmark index lists observed results, retired prototypes, and requirements for future comparisons. [Benchmark evidence](docs/benchmarks/README.md)
 
 ## Contributing
 
@@ -60,7 +60,7 @@ npm run check
 npm pack --dry-run
 ```
 
-Propose improvements with an affected workflow, a reproducible case, and the result users should observe. The release tarball includes the runtime, documentation, and benchmark fixtures. The repository retains development tests and historical browser screenshots. [Contributing guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Roadmap](docs/workflows/improvements.md)
+Propose improvements with an affected workflow, a reproducible case, and the result users should observe. The release tarball includes the runtime, documentation and benchmark fixtures. Development tests live in the source repository. [Contributing guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Roadmap](docs/workflows/improvements.md)
 
 ## License
 

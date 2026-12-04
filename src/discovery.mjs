@@ -240,8 +240,14 @@ export function discover(root, options = {}) {
     if (parsed.name && directory === '.') module.name = parsed.name;
     for (const script of Object.keys(parsed.scripts)) {
       if (commandCount >= 1000) { metadataComplete = false; if (!warnings.includes('Command declaration limit reached; review additional commands explicitly.')) warnings.push('Command declaration limit reached; review additional commands explicitly.'); break; }
-      const baseId = directory === '.' ? script : `${module.id}:${script}`;
-      const commandId = baseId.length <= 100 ? baseId : baseId.slice(0, 91) + '-' + digest(baseId).slice(0, 8);
+      const baseId = (directory === '.' ? script : `${module.id}:${script}`).toLowerCase();
+      let commandId = baseId.length <= 100 ? baseId : baseId.slice(0, 91) + '-' + digest(baseId).slice(0, 8);
+      if (Object.hasOwn(commands, commandId)) {
+        const prefix = commandId.slice(0, 80);
+        const suffix = digest(JSON.stringify([directory, script])).slice(0, 12);
+        commandId = prefix + '-' + suffix;
+        for (let duplicate = 2; Object.hasOwn(commands, commandId); duplicate++) commandId = prefix + '-' + suffix + '-' + duplicate;
+      }
       commands[commandId] = { executable: 'npm', args: ['run', script], cwd: directory, heavy: /^(?:build|test(?::|$)|check(?::|$)|typecheck|lint)/i.test(script), inputs: [file], observed: true, verified: false };
       commandCount++;
     }

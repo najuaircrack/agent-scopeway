@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { defaults, createConfig, loadConfig, saveConfig } from '../src/config.mjs';
+import { defaults, createConfig, designSkillIds, loadConfig, saveConfig } from '../src/config.mjs';
 import { applyInstall, applyRemove, applyUpgrade, planUpgrade, verifyInstall } from '../src/install.mjs';
 import { digest, packageRoot, within } from '../src/lib.mjs';
 import { listSkills, matchSkills, readSkill, skillIndex, toolkitDiscovery, verifySkills } from '../src/skills.mjs';
@@ -36,7 +36,21 @@ test('new installation ships the complete licensed library with one verified dis
   const root=fixture(t), original=fs.readFileSync(path.join(root,'app.mjs'));
   applyInstall(root);
   const selected=listSkills(root).skills;
-  assert.equal(selected.length,24);
+  assert.equal(selected.length,54);
+  const design=listSkills(root,{category:'design'}).skills;
+  assert.equal(design.length,30);
+  assert.deepEqual(design.map(entry=>entry.id).sort(),[...designSkillIds].sort());
+  assert.deepEqual(design.filter(entry=>entry.origin!=='original').map(entry=>entry.id).sort(),['boardui','shadcn']);
+  assert(design.every(entry=>entry.license==='MIT'&&(entry.origin==='adapted' ? entry.files.length>5 : !entry.files&&!entry.notices)));
+  for(const [id,publisher] of [['boardui','BoardUI/boardui'],['shadcn','shadcn-ui/ui']]) {
+    const loaded=cli(root,'skills','show',id);
+    assert.equal(loaded.status,0,loaded.stderr);
+    const skill=JSON.parse(loaded.stdout);
+    assert.equal(skill.origin,'adapted');
+    assert.equal(skill.provenance.url,'https://github.com/'+publisher);
+    assert.match(skill.provenance.revision,/^[a-f0-9]{40}$/);
+    assert(skill.instructions.length>8000);
+  }
   assert.deepEqual(selected.map(skill=>skill.id).sort(),[...defaults.skills.selected].sort());
   for(const entry of selected) assert(fs.existsSync(entry.path),entry.id);
   const inspector=selected.find(skill=>skill.id==='skill-inspector');
@@ -121,6 +135,8 @@ test('bounded skill routing distinguishes programming, skill inspection and smal
     ['Design regression tests for invalid neighboring inputs','test-design'],
     ['Review a downloaded skill: is it safe to install?','skill-inspector'],
     ['Perform a security review of the tenant boundary','security-review'],
+    ['Reverse engineer this local binary for format compatibility','binary-analysis'],
+    ['Plan a security mitigation for a confirmed dependency advisory','security-mitigation'],
     ['This fails in CI but passes on Windows','ci-troubleshooting'],
     ['Resume the task after interruption','resume-handoff'],
     ['Prepare a schema migration and bounded backfill','database-migrations']
@@ -140,6 +156,28 @@ test('normal routing reuses phrase matches without reading the complete library'
   assert(result.skills.some(skill=>skill.id==='performance-profiling'));
   assert(result.skills.length<=4);
   assert(result.skills.every(skill=>skill.instructions===undefined));
+});
+
+test('design routing stays specific and leaves adjacent backend and asset requests alone', async t=>{
+  const root=fixture(t);applyInstall(root);
+  const selected=cli(root,'skills','list','--category','design');
+  assert.equal(selected.status,0,selected.stderr);
+  assert.equal(JSON.parse(selected.stdout).count,30);
+  for(const [query,id] of [
+    ['Build a Kanban board with keyboard card moves','dashboard-layout'],
+    ['Compose BoardUI components for an operations dashboard','boardui'],
+    ['Compose shadcn dialog triggers in this dashboard','shadcn'],
+    ['Give each icon-only button an accessible name','accessible-icons'],
+    ['Inspect a visual regression in the compact theme','visual-qa'],
+    ['Keep the design tokens consistent across themes','design-tokens'],
+    ['Preserve focus during reduced motion','motion-design']
+  ]) assert.equal(matchSkills(root,{query}).matches[0]?.id,id,query);
+  const routeResult=await route(root,{file:'app.mjs',query:'Build a Kanban board',compact:true,budget:12000});
+  assert.equal(routeResult.skills[0].id,'dashboard-layout');
+  assert(routeResult.skills.length<=4);
+  for(const query of ['Change the server pagination cursor','Move icon binaries to a different asset folder']) {
+    assert(!matchSkills(root,{query}).matches.some(skill=>designSkillIds.includes(skill.id)),query);
+  }
 });
 
 test('legacy selections and individual discovery survive an upgrade without silent expansion', t=>{
@@ -166,7 +204,7 @@ test('compact discovery materially reduces actual frontmatter bytes against the 
   assert(bytes(after)<bytes(before)/2);
   const index=skillIndex(modern),expanded=listSkills(modern);
   assert.equal(index.skills.length,expanded.skills.length);
-  assert(Buffer.byteLength(JSON.stringify(index))<10000);
+  assert(Buffer.byteLength(JSON.stringify(index))<12000);
   assert(Buffer.byteLength(JSON.stringify(index))<Buffer.byteLength(JSON.stringify(expanded))/2);
   assert(index.skills.every(skill=>!Object.hasOwn(skill,'instructions')&&!Object.hasOwn(skill,'cases')));
 });
@@ -175,7 +213,7 @@ test('discovery mode switches safely and edited native entries remain explicit c
   const root=fixture(t);applyInstall(root);
   const config=loadConfig(root);config.adapters.codex.skillDiscovery='individual';saveConfig(root,config);
   applyUpgrade(root);
-  assert.equal(nativeMetadata(root).length,24);
+  assert.equal(nativeMetadata(root).length,54);
   assert.equal(fs.existsSync(path.join(root,toolkitDiscovery.path)),false);
   config.adapters.codex.skillDiscovery='index';saveConfig(root,config);applyUpgrade(root);
   assert.equal(nativeMetadata(root).length,1);
@@ -188,7 +226,7 @@ test('discovery mode switches safely and edited native entries remain explicit c
 test('installed CLI lists compact metadata, matches and loads only an explicit verified entry', t=>{
   const root=fixture(t);applyInstall(root);
   const listed=cli(root,'skills','list');assert.equal(listed.status,0,listed.stderr);
-  const index=JSON.parse(listed.stdout);assert.equal(index.count,24);assert(Buffer.byteLength(listed.stdout)<=10000);
+  const index=JSON.parse(listed.stdout);assert.equal(index.count,54);assert(Buffer.byteLength(listed.stdout)<=15000);
   const expanded=cli(root,'skills','list','--full');assert.equal(expanded.status,0,expanded.stderr);
   assert(JSON.parse(expanded.stdout).skills.find(skill=>skill.id==='skill-inspector').provenance);
   const matched=cli(root,'skills','match','--query','make it faster');assert.equal(matched.status,0,matched.stderr);
