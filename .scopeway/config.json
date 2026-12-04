@@ -136,6 +136,20 @@
   },
   "modules": [],
   "commands": {
+    "pr-acceptance-tests": {
+      "executable": "node",
+      "args": ["--test", "tests/pr.test.mjs"],
+      "cwd": ".",
+      "heavy": true,
+      "inputs": [
+        ".scopeway/config.json", "src/cli.mjs", "src/pr.mjs",
+        "src/pr-test-runner.mjs", "src/commands.mjs", "src/discovery.mjs",
+        "src/lib.mjs", "src/config.mjs", "src/tasks.mjs",
+        "schemas/task.schema.json", "schemas/pr-acceptance.schema.json", "scopeway.acceptance.json",
+        ".github/workflows/pr-acceptance.yml", "tests/pr.test.mjs", "tests/tasks.test.mjs",
+        "docs/workflows/pr-acceptance.md", "README.md"
+      ]
+    },
     "package-release-check": {
       "executable": "node",
       "args": ["scripts/package-check.mjs"],
