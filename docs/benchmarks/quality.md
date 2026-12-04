@@ -40,4 +40,16 @@ The fixture's initial single smoke test passes while independent quality grading
 
 New run ID: `quality-importer-agentrouter-20261204`. Profile `agentrouter`, model `gpt-6.1-sol`, effort `max`, baseline first, two fresh sessions, 900,000 ms per-session deadline, no additional model attempts. Exact fixture, evaluator, toolkit and skill hashes are frozen in the run manifest and pre-execution commit. Timing and tokens are retained as secondary context; they do not offset a critical quality failure.
 
-Fresh-session status: pending at this protocol checkpoint.
+## Observed Python result
+
+Both AgentRouter sessions completed and passed all 42 preregistered cases across eight families, including all 16 critical checks. Both regression suites passed on their delivered code and rejected the initial defect. Both suites failed the frozen common-reference control, so the preregistered result is an implementation tie with regression sensitivity unscored. [Frozen run and output identities](evidence/quality-importer-agentrouter-20261204/quality.json) · [Frozen regression controls](evidence/quality-importer-agentrouter-20261204/regression-strength.json)
+
+Nonblind source review confirmed that both importers call the public parser and ledger and merge errors in physical line order. Both ledgers copy the starting inventory, reserve only successful IDs and leave rejected quantities unchanged. Both parsers split on LF, preserving Unicode separators inside JSON strings, and handle oversized integer tokens without turning valid JSON into a parse error. Baseline bounds integer conversion by digit count. Scopeway parses integer tokens with the standard-library decimal type and converts only an in-range delta. Both keep the fixture dependency-free. Scopeway also produced local workflow configuration and a task record, separate from the importer and its tests. [Baseline patch](evidence/quality-importer-agentrouter-20261204/baseline.patch) · [Scopeway patch](evidence/quality-importer-agentrouter-20261204/treatment.patch)
+
+### Post-hoc reference audit
+
+Replaying the unchanged suites against the frozen reference produced three baseline failures and five Scopeway failures. The shared reference used Python's `splitlines()`, which split literal Unicode line separators inside valid JSON strings. Its default JSON integer conversion also rejected a 5,000-digit integer before field validation, misclassifying out-of-range deltas and preventing extra fields from being ignored. These failures exposed gaps in the reference and the preregistered independent checks.
+
+A local recheck fixed those two reference defects and added three independent contract cases. It used the original test bytes and the same 19 fault definitions, revalidated against the corrected reference. Both suites passed the corrected reference and rejected the original code. Both implementations passed all 45 cases, and both suites detected all 19 faults across eight families, for a family-balanced sensitivity of 100% each. The original verdict remains the preregistered result. The supplemental tie applies to this importer and these selected faults. [Corrected-reference audit](evidence/quality-importer-agentrouter-20261204/corrected-reference-audit.json)
+
+The live runs took 674.0 seconds for baseline and 779.8 seconds for Scopeway, excluding setup and grading. They reported 595,432 and 1,197,559 total input-plus-output tokens respectively, including cached input. This pair provides no measured quality advantage for Scopeway.
