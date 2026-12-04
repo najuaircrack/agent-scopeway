@@ -1,6 +1,6 @@
 # Agent Scopeway implementation plan
 
-Planning date: 3 December 2026. Status updated 4 December 2026: implemented release candidate in a public GitHub repository, with later coding and design comparisons recorded in the [benchmark history](benchmarks/history.md) and a named-test PR acceptance pilot implemented. No npm package is published. The remaining future-tense sections preserve the original implementation plan rather than report current delivery status; see [release status](completion.md) and the [roadmap](workflows/improvements.md) for current evidence and next work. The exploratory results do not establish a general efficiency improvement.
+Planning date: 3 December 2026. Status updated 5 December 2026: implemented release candidate in a public GitHub repository, with later coding and design comparisons recorded in the [benchmark history](benchmarks/history.md) and a named-test PR acceptance pilot implemented. Distribution is by repository link: a user's agent clones the source and installs the local runtime into the target project. No npm registry package is planned; local tarball checks are for CI packaging verification only. The remaining future-tense sections preserve the original implementation plan rather than report current delivery status; see [release status](completion.md) and the [roadmap](workflows/improvements.md) for current evidence and next work. The exploratory results do not establish a general efficiency improvement.
 
 Agent Scopeway will be an open-source toolkit that installs a durable development workflow into an existing repository. A coding agent will inspect the project, configure the relevant instructions and tools, verify the installation, and leave a useful next action. The workflow will preserve the user's goal across sessions while keeping context, coordination, and verification proportional to the work.
 
@@ -14,7 +14,7 @@ Correct, readable working code is the priority. Comments must not substitute for
 
 Recommended name: **Agent Scopeway**. Scope identifies what the agent must accomplish; way describes the route from discovery to verified delivery. The repository and CLI package will use `agent-scopeway`.
 
-On 3 December 2026, the npm registry returned 404 for that exact package name and the public GitHub repository-name search returned zero matches. These observations establish a useful working name; availability must be rechecked before publication.
+The initial name survey checked npm and public GitHub repository availability. The repository-link distribution model does not depend on npm name availability.
 
 The proposed local project location is the operating system's Documents directory, in `agent-scopeway/`. The planning document stays outside that Git repository until implementation begins.
 
@@ -23,7 +23,7 @@ The proposed local project location is the operating system's Documents director
 | Open-source license | MIT for original code and documentation | Simple reuse; imported materials retain their own compatible notices and license terms. |
 | Architecture | Portable repository files and a small local CLI | Works with existing coding agents and remains inspectable in Git. |
 | Runtime | Node.js 22 or later, using built-in modules | One portable runtime without a production dependency tree; projects without Node can use the documentation workflow or install Node separately. |
-| Installation | A pinned package exports a pinned runtime into the target repository | Repository commands continue working offline without repeated package downloads or changes to application lockfiles. |
+| Installation | The user gives the agent the public repository link; the agent clones Scopeway separately and exports its pinned runtime into the target repository | Repository commands continue working offline without repeated package downloads or changes to application lockfiles. |
 | Agent integration | Codex is the first adapter exercised with real sessions | Other adapters receive explicit compatibility levels rather than an unsupported promise of identical behavior. |
 | Model selection | Configurable capability and risk profiles | Users keep their provider, available models, and account configuration. |
 | Parallel work | Disabled until authorized; configurable resource limits | Solo use remains simple, while supported hosts can coordinate distinct scopes. |
@@ -143,7 +143,7 @@ Follow-ups update the active objective unless the user explicitly narrows, cance
 
 ## 5 Installation and agent setup
 
-The intended release command is `npx agent-scopeway@<released-version> init`. Before publication, local users will install from the built package tarball or local checkout. Documentation will label those routes accurately.
+The intended user workflow is to give the agent the public repository link. The agent clones the selected source revision, reviews the installer plan for the target repository, and runs the local CLI. A package-registry publication is outside the product plan; local tarballs exist only to verify package contents and the installed runtime in CI.
 
 `init --dry-run` produces a setup plan and diff. `init` applies already-authorized, nonconflicting setup. A setup request does not create a mandatory second approval round. An actual policy conflict or consequential missing preference is shown with options before dependent changes.
 
@@ -442,7 +442,7 @@ If measurements miss a target, the report keeps the result. A lower token count 
 The completed repository will include:
 
 - A README explaining who the toolkit serves, the installed workflow, a minimal quickstart, and the measured evidence.
-- Installation guides for local packages and published releases, agent-assisted setup, manual adoption, existing instructions, worktrees, and monorepos.
+- Installation guides for repository-link and agent-assisted setup, manual adoption, existing instructions, worktrees, and monorepos.
 - Architecture documentation for sources of truth, context budgets, schemas, task transitions, ownership, evidence, trust boundaries, and resource policy.
 - A design guide containing the complete portable interaction principles, review cases, optional strict preference workflow, and neutral examples.
 - Skill authoring and maintenance instructions with provenance, licenses, positive and negative trigger cases, and adapter discovery behavior.
@@ -468,7 +468,7 @@ Example repositories will cover a small JavaScript tool, a Python project, a mix
 | 7 Measured pilot | Run the paired baseline and treatment Codex sessions, then independent acceptance evaluation. | Actual changes, outcomes, usage completeness, setup cost, and limitations are retained in a reproducible report. |
 | 8 Open-source release candidate | Complete documentation, platform checks, packaging, privacy and attribution review, and final capability audit. | Scoped commits, clean package contents, passing required checks, and a concrete local release artifact. |
 
-Each completed implementation milestone will receive a scoped commit in the new repository after relevant checks. The original repositories remain inspection sources. Publishing a remote repository, npm package, website, or release is a separate external action with its own authorization.
+Each completed implementation milestone will receive a scoped commit in the new repository after relevant checks. The original repositories remain inspection sources. Publishing a remote repository, website, or release is a separate external action with its own authorization. An npm package is not part of the planned distribution.
 
 ### Release acceptance
 

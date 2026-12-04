@@ -26,7 +26,7 @@ npm exec --offline --yes --ignore-scripts --package="/path/to/agent-scopeway-0.1
 node tools/scopeway.mjs verify
 ```
 
-The pinned project CLI uses its own version as the source for selection changes. Its `--source-root` option can also point to a local Scopeway checkout. For removal, use `scopeway remove --root . --dry-run` through the external package, review the plan, and repeat without `--dry-run`. [Build or download the tarball](release.md)
+The installed project CLI uses its pinned runtime as the source for selection changes. Its `--source-root` option can also point to a separate local Scopeway checkout. For removal, run `node /path/to/agent-scopeway/bin/scopeway.mjs remove --root <project> --dry-run`, review the plan, and repeat without `--dry-run`. [Repository-link setup and local package verification](README.md)
 
 The runtime source inventory is explicit and bounded. Linked source or target paths, traversal, unsafe platform aliases and unowned destination collisions are rejected. Source paths and final destinations are checked independently. A configured protected destination produces a conflict before its existing content is inspected; apply and recovery preserve the boundary. Configuration itself is read as owning metadata to establish that policy. Selected rule pack identities, skill entrypoints, collection license and declared support-file identities are verified before copying.
 

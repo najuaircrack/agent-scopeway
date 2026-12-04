@@ -1,6 +1,6 @@
 # Release status and verification
 
-Agent Scopeway `0.1.0` is a release candidate in a [public GitHub repository](https://github.com/najuaircrack/agent-scopeway). It is an independent Node.js project with no production dependencies. As checked on 4 December 2026, the npm registry has no published `agent-scopeway` package. Use the source checkout or a freshly verified local tarball until a registry release is available. [Build and release](setup/release.md)
+Agent Scopeway `0.1.0` is a release candidate distributed from its [public GitHub repository](https://github.com/najuaircrack/agent-scopeway). There is no planned npm package. Users give their coding agent the repository link; the agent clones the source and runs the repository-local installer against the user's project. A verified npm tarball is retained only as a local/CI packaging check, not as the user installation route. [Build and verification](setup/release.md)
 
 ## Delivered scope
 
