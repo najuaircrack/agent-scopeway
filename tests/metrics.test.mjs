@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collectUsage, aggregateRuns, compareEvaluations, evaluateTaskRecord } from '../src/metrics.mjs';
 
+test('benchmark aggregate withholds deltas on an accepted output after timeout',()=>{
+  const usage={complete:true,input_tokens:75,output_tokens:25};
+  const baseline={arm:'baseline',execution:{status:'completed',timedOut:false},acceptance:{accepted:true},usage,elapsedMs:120};
+  const treatment={...baseline,arm:'treatment',elapsedMs:60};
+  assert.deepEqual(aggregateRuns([baseline,treatment]).comparison,{
+    acceptancePreserved:true,tokenReductionPercent:0,elapsedReductionPercent:50
+  });
+  const partial={...baseline,execution:{status:'failed',timedOut:true}};
+  const observed=aggregateRuns([partial,treatment]);
+  assert.equal(observed.arms.baseline.elapsedMs,120);
+  assert.deepEqual(observed.comparison,{acceptancePreserved:true,tokenReductionPercent:null,elapsedReductionPercent:null});
+});
+
 test('usage keeps missing telemetry unknown and never double counts cache', () => {
   assert.equal(collectUsage([]).input_tokens, null);
   const result = collectUsage([{ type:'turn.completed',usage:{input_tokens:100,cached_input_tokens:40,output_tokens:20} }]);

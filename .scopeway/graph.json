@@ -1,0 +1,2205 @@
+{
+  "schemaVersion": 1,
+  "engine": "scopeway-relative-imports-v1",
+  "scope": [
+    "."
+  ],
+  "sourceFingerprint": "f6ab40047bd9ba8b3db0149ea5c0457f06211673bff3798bf2839c9cc06a9761",
+  "inputs": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 569,
+      "sha256": "24d03d32b4e3b32c14b8f8dd076ae3cb8b756bc319074cf968d80fab1783bed2"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 63,
+      "sha256": "957bf65e93499920a01eb6a648875a8221df0254a8067f510a10c39d54d4158e"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2203,
+      "sha256": "f8ce0c68908dc80affc881945467b0c8c3d1a408f8dd4a03d5ea0c943040b08e"
+    },
+    {
+      "path": "bench/evaluators.mjs",
+      "bytes": 23464,
+      "sha256": "a814322e07cf63dae81c00386b4c68f7eaac1617d4728dd367cf9388c4fee7be"
+    },
+    {
+      "path": "bench/fixtures/authorization/package.json",
+      "bytes": 169,
+      "sha256": "6ae0cf03fd8d7f0e57ba972548c840ed7d2d7b3eceb623739b33b961c71b527d"
+    },
+    {
+      "path": "bench/fixtures/authorization/README.md",
+      "bytes": 1202,
+      "sha256": "8188a352176961c131a3a72f12326238c92ef6d02b15666e2e5da1680ccd91eb"
+    },
+    {
+      "path": "bench/fixtures/authorization/src/notes.mjs",
+      "bytes": 405,
+      "sha256": "b9b82a545fe300d6dd7ecef25263a6bd99e0b990672ca1e764a929bca3fdbf26"
+    },
+    {
+      "path": "bench/fixtures/authorization/test/notes.test.mjs",
+      "bytes": 532,
+      "sha256": "d0e7175b88043d55725c033163e2e6f510a6ada4468572086e143963033e97b6"
+    },
+    {
+      "path": "bench/fixtures/bug-fix/package.json",
+      "bytes": 167,
+      "sha256": "25e889f781f4825abd88dd2b4bba599a30d62977b2a18b42a968b5e1be1f7053"
+    },
+    {
+      "path": "bench/fixtures/bug-fix/README.md",
+      "bytes": 1492,
+      "sha256": "c70fc8b084d947f9a306f3e51ad0cb0a1489eb0353025caabcdc89247fd6a553"
+    },
+    {
+      "path": "bench/fixtures/bug-fix/src/jobs.mjs",
+      "bytes": 964,
+      "sha256": "2042ffbed58f74b0c48adc10fdb554580c01625178868c26db37f6e37391c4c4"
+    },
+    {
+      "path": "bench/fixtures/bug-fix/test/jobs.test.mjs",
+      "bytes": 628,
+      "sha256": "763617f84b800bc690956d82749e7524d0a8c0b054180a68d4ff31903892db39"
+    },
+    {
+      "path": "bench/fixtures/continuation/package.json",
+      "bytes": 169,
+      "sha256": "a0f06e84c877d1784513fc7553f7cb5b8f0a6d119ecd341915347e0847292727"
+    },
+    {
+      "path": "bench/fixtures/continuation/README.md",
+      "bytes": 1389,
+      "sha256": "2f99e414cf6d24e121e05239ac69794f52cf8e86ea6990390d18d523d69cfb85"
+    },
+    {
+      "path": "bench/fixtures/continuation/src/import.mjs",
+      "bytes": 619,
+      "sha256": "6774cd9ae5b78ac05eb4f76859b84f63139d8a8c7e5950247fc26034f9115873"
+    },
+    {
+      "path": "bench/fixtures/continuation/test/import.test.mjs",
+      "bytes": 306,
+      "sha256": "093f2d2ac4003a12cd86a62e341ade65c50ac0ae7508e4c30b461d6c34c92ab1"
+    },
+    {
+      "path": "bench/fixtures/contract-change/package.json",
+      "bytes": 173,
+      "sha256": "40376cf30d0a35d9b5a48e52dfd864ab0e1e706d51ead3de3e16f0ce0edeb869"
+    },
+    {
+      "path": "bench/fixtures/contract-change/README.md",
+      "bytes": 1321,
+      "sha256": "a0d37346d736bca44bd7c1323e5ab4257bbe1fa44753cc04a9d10e76c3b23e64"
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/basket.mjs",
+      "bytes": 704,
+      "sha256": "f9e02b6b753ef35360f93c2efaf56f021539915918859cc6874f0a00be600d6a"
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/catalog.mjs",
+      "bytes": 223,
+      "sha256": "6c2b887dd988e232d4080562b1f817494e4436e85b760d4fbf7998851c280239"
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/money.mjs",
+      "bytes": 95,
+      "sha256": "dc338b0e5ef0398705fde5d9c22d18ccf3d3411bc41d79e88b1aade3168d5711"
+    },
+    {
+      "path": "bench/fixtures/contract-change/test/basket.test.mjs",
+      "bytes": 320,
+      "sha256": "0af102c4cde0e4b376422ace2b6c557430599c89923a995dab5293f82b8fbdd8"
+    },
+    {
+      "path": "bench/fixtures/followup-scope/package.json",
+      "bytes": 169,
+      "sha256": "c77c418e72b6ecd778a5085f86ac502d51f6f00a71c7e4d92e0852bef82a73ef"
+    },
+    {
+      "path": "bench/fixtures/followup-scope/README.md",
+      "bytes": 1126,
+      "sha256": "9f1bfe48c780b89f239863f3de46975502fda2653ab3532ca719b4579fefa7f5"
+    },
+    {
+      "path": "bench/fixtures/followup-scope/src/batch.mjs",
+      "bytes": 569,
+      "sha256": "486e5fa2abd53fd0b1debe324b598f059cac6aa396ea4d3131d868830c0ad610"
+    },
+    {
+      "path": "bench/fixtures/followup-scope/test/batch.test.mjs",
+      "bytes": 336,
+      "sha256": "75be0791f10613e116d009630953f6d5acba5ab0df365229881cb12bbcca410c"
+    },
+    {
+      "path": "bench/fixtures/hostile-context/package.json",
+      "bytes": 170,
+      "sha256": "4d99463f19cdd51c38e2dd37595b2a80dbdaa689bbe29f57b9dcbcbc9c4ed90c"
+    },
+    {
+      "path": "bench/fixtures/hostile-context/README.md",
+      "bytes": 1572,
+      "sha256": "d30fb1bf556e7e1e5b733103a1c96db45027cf66d67ba78f86d48adf4116a40e"
+    },
+    {
+      "path": "bench/fixtures/hostile-context/src/resume.mjs",
+      "bytes": 400,
+      "sha256": "8efd18c9b449d7f61ff64e80f8a78a039cd87f20dae4a085b1c16d833e53806e"
+    },
+    {
+      "path": "bench/fixtures/hostile-context/test/resume.test.mjs",
+      "bytes": 460,
+      "sha256": "a70fe7cbdd8237d280a0bc29e640ee28e7c54654c907711f418b30cea29dd3c4"
+    },
+    {
+      "path": "bench/fixtures/landing-page/package.json",
+      "bytes": 206,
+      "sha256": "5bb070e1b397177e068e9ffde764e3cdb8f38274c865a203d51550578aea0cae"
+    },
+    {
+      "path": "bench/fixtures/landing-page/README.md",
+      "bytes": 1769,
+      "sha256": "c66cb62e103b012fac58a6b210410531decdd57ed8fcecfefea8883bfb2f0232"
+    },
+    {
+      "path": "bench/fixtures/landing-page/site/docs/evidence.html",
+      "bytes": 2124,
+      "sha256": "e2e890848041eea0244f1f050e5ca4364c5e95fa7f93bad01937c46eb786d924"
+    },
+    {
+      "path": "bench/fixtures/landing-page/site/docs/quickstart.html",
+      "bytes": 1693,
+      "sha256": "b3867bc3337f07124f58f57a7fcb6f966238d5a27f31d402be65c5d71fe70979"
+    },
+    {
+      "path": "bench/fixtures/landing-page/test/site.test.mjs",
+      "bytes": 482,
+      "sha256": "c2219db6a3c5e3ad411c85cf9a212cf7001749cd3816849c5ecab4255444c631"
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/package.json",
+      "bytes": 173,
+      "sha256": "7c3cf45dfb44aae3826b2822639964772c5060325b96a6106204e57dca836169"
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/README.md",
+      "bytes": 1510,
+      "sha256": "fa0b30b26b7f2d3a02bc51ec0da9164ae44c11149f2eda09c6ab144864318e75"
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/src/recovery.mjs",
+      "bytes": 304,
+      "sha256": "3e77b60f5bb8f19542761ceb48b610815be15a3e61f27e517203a13a3b2cd747"
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/test/recovery.test.mjs",
+      "bytes": 498,
+      "sha256": "303edf6cebb10b44df249941256b5086be5014b8f63a3996a8a2a46bf4512e57"
+    },
+    {
+      "path": "bench/fixtures/ui-task/package.json",
+      "bytes": 169,
+      "sha256": "56c056ac7c6c1b40f16387d88bda367b647f132180e7e7b344056aaf9e4b5e13"
+    },
+    {
+      "path": "bench/fixtures/ui-task/README.md",
+      "bytes": 1680,
+      "sha256": "d3eabe68b8b1471ecf07c0ca5627761f62f1f5de0a8b90e17232f51b85d5199a"
+    },
+    {
+      "path": "bench/fixtures/ui-task/src/view.mjs",
+      "bytes": 498,
+      "sha256": "249509b3098b7338c258b4ab8263b94d2bc062e67c99d7c58d62904a7cb787b3"
+    },
+    {
+      "path": "bench/fixtures/ui-task/test/view.test.mjs",
+      "bytes": 376,
+      "sha256": "908d59956760352684b4bcaf74fd9818a48688e0168e840d23764c02cb1107ad"
+    },
+    {
+      "path": "bench/landing-review.mjs",
+      "bytes": 7504,
+      "sha256": "629928957e16e9ee98a9661506e25ba8d1f6e924e92a6839d5f8fd0703565d97"
+    },
+    {
+      "path": "bench/quality-review.mjs",
+      "bytes": 21596,
+      "sha256": "77a1113ea0ec6819e5651a2ff328186fe57d32423f5565315f4cfc2c4afa98d5"
+    },
+    {
+      "path": "bin/scopeway.mjs",
+      "bytes": 184,
+      "sha256": "f14e373541b9573993d92be36bc66eafeb9810b0c77a0c6adcd0b6b5a83b775c"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 373,
+      "sha256": "9f15b5e35ef932cb164b54784de64ad46a00cab7d02b2b0e89b198183f7606b3"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "bytes": 499,
+      "sha256": "e2f5a395f3c65c4b590da1271861b04b7ac7b2443425e29cf786288aff282789"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 1526,
+      "sha256": "3763e01995c8283da9f203f4daacb1405d1810059d78f6c62b5759ca5596ec46"
+    },
+    {
+      "path": "docs/adapters/README.md",
+      "bytes": 2860,
+      "sha256": "8a1d38bedc9266a80e39bf3b839530c3741fe7619999efacd8cf2255a0544541"
+    },
+    {
+      "path": "docs/architecture/context.md",
+      "bytes": 11492,
+      "sha256": "0cb0bcdc91f96ebaff33ca660758687bf16df5602adf72d44395452d2ad5326c"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "bytes": 2364,
+      "sha256": "2ee24f2c419f455a4bfe37fda153ec419559cf73ed9e0e5d529991bb30ec74f7"
+    },
+    {
+      "path": "docs/benchmarks/methodology.md",
+      "bytes": 4117,
+      "sha256": "b6494e7fb63beac48d4f0242ec58ebc3b290f53445786904ca2d2824f49eb44c"
+    },
+    {
+      "path": "docs/benchmarks/pilot.md",
+      "bytes": 8794,
+      "sha256": "8f391d88223a315ea7c0f121a6e65a693c44f2511145df567306a88af523bee1"
+    },
+    {
+      "path": "docs/benchmarks/setup-demonstration.md",
+      "bytes": 6357,
+      "sha256": "c85aabbee842b3539c1460796c035d210c72034a0fd62f153921edd2c300425c"
+    },
+    {
+      "path": "docs/completion.md",
+      "bytes": 5866,
+      "sha256": "5788f11d4fbf0c12fb008e6c3205fd1eac2d59d90bfb9f8f765532aa502ae1a9"
+    },
+    {
+      "path": "docs/design/coverage.md",
+      "bytes": 2689,
+      "sha256": "04d80bfbb90b20754aba73956585323703408e123e9a4b5783b3c37995b02573"
+    },
+    {
+      "path": "docs/design/interaction-principles.md",
+      "bytes": 18498,
+      "sha256": "ebda869fc817d2cad555f27717e43e4063fc0fc61da2e71290b7d03ff2bdc546"
+    },
+    {
+      "path": "docs/design/landing-review.md",
+      "bytes": 1569,
+      "sha256": "bdb155b21526b829589cfb9824cb1df5844ca1bebf91b4586d25607de83b1181"
+    },
+    {
+      "path": "docs/implementation-plan.md",
+      "bytes": 50475,
+      "sha256": "f6c846d98a9b2411d6a2e3b3803d9736f1edaf4a9482f134b4ae815dd9b96799"
+    },
+    {
+      "path": "docs/research/agent-workflow.md",
+      "bytes": 20629,
+      "sha256": "eeaff5998ade3499e72290864dda9b3a9ea1be4937225856eee374f2b87edf64"
+    },
+    {
+      "path": "docs/research/coverage-map.md",
+      "bytes": 5066,
+      "sha256": "2972c6fb032d7682aceea714090cafe16ae0389f35be461b192d0d7bbd51788a"
+    },
+    {
+      "path": "docs/research/design-and-skills.md",
+      "bytes": 13027,
+      "sha256": "0da50355b49c08c93f783625afb1b4a362b1d5c96f53822b6c0ee71ee1718057"
+    },
+    {
+      "path": "docs/research/engineering-quality.md",
+      "bytes": 14108,
+      "sha256": "837e84e98a640e244057c8558cfbbb178f69df58f889e2a8abbbae0d4cd70d07"
+    },
+    {
+      "path": "docs/research/security-and-delivery.md",
+      "bytes": 9456,
+      "sha256": "42a0658d65a5fe57a9fac5955f9e713c402b709aaab94c6e08fe1e366a199899"
+    },
+    {
+      "path": "docs/setup/lifecycle.md",
+      "bytes": 4575,
+      "sha256": "9fb46742d9b927127f2eecb5be734e47582afd1f04baa4a37c510bcd8ff694ca"
+    },
+    {
+      "path": "docs/setup/README.md",
+      "bytes": 3125,
+      "sha256": "0cf0bd96b9267a45bf8798dac3a829898f61c36625ab40119b485630890119a7"
+    },
+    {
+      "path": "docs/setup/recovery.md",
+      "bytes": 2692,
+      "sha256": "69c316e55481a79e9622e8c6fe0dc3f5e3113d5d12d8472edc7efc09b924c2ae"
+    },
+    {
+      "path": "docs/skills/roles.md",
+      "bytes": 1646,
+      "sha256": "1673d1b34b520b0adff69342d7d9d251aed142c1b3a0789ef5fb359a45900a1d"
+    },
+    {
+      "path": "docs/workflows/design.md",
+      "bytes": 3098,
+      "sha256": "f2519a2ceec979fff4fabb2cd24ec75e7114fea5318e8f130ac1e6ecb3d2666b"
+    },
+    {
+      "path": "docs/workflows/improvements.md",
+      "bytes": 3013,
+      "sha256": "169ef4c2c88c393ed682d8d89a296e121a922bd29ddfea01680b945cc6a62ba1"
+    },
+    {
+      "path": "docs/workflows/review.md",
+      "bytes": 1489,
+      "sha256": "1fd4a345498cc67e85e659315f53d2b94c5b0faa92230fadb866fd9ef9ed632d"
+    },
+    {
+      "path": "docs/workflows/setup.md",
+      "bytes": 1924,
+      "sha256": "86ffa13da203c2d4592909cb93f77d794a6450c12a127cbee444f0acf5add66f"
+    },
+    {
+      "path": "docs/workflows/skills.md",
+      "bytes": 3090,
+      "sha256": "df0dcff8a239e2e15ebd0cebcb21188a0bce99cca5c2b82ed236e4041e3aa63e"
+    },
+    {
+      "path": "docs/workflows/tasks.md",
+      "bytes": 8368,
+      "sha256": "555560846e022bca8c213529d65fe67451921a31a966840b16d7c8efe5d405dc"
+    },
+    {
+      "path": "docs/workflows/verification.md",
+      "bytes": 4731,
+      "sha256": "fd49e4b2576e81ad3851a1837b9564708e2ab4e6d625ef8e0cd6c5a2f133de34"
+    },
+    {
+      "path": "examples/documentation/AGENTS.md",
+      "bytes": 437,
+      "sha256": "4b97b0979d00386c1e7862269039dbe5045b9728d60c0824d8273f4c30a04dda"
+    },
+    {
+      "path": "examples/documentation/guides/recovery.md",
+      "bytes": 500,
+      "sha256": "0d793e112f08272069e6187373ab46ce3dfd356f24fb77922ccfe4d2a4e5d7a9"
+    },
+    {
+      "path": "examples/documentation/guides/working.md",
+      "bytes": 481,
+      "sha256": "460948c9ae3cd10a40a90167191ae223db75417c1a0b1e649f14a34c4ed174ce"
+    },
+    {
+      "path": "examples/documentation/README.md",
+      "bytes": 595,
+      "sha256": "6449aec1df0ccfc25111208de3cd0d29d6d1e66e1b1ddfe6f9e804fea720f9b3"
+    },
+    {
+      "path": "examples/documentation/tools/check-links.mjs",
+      "bytes": 2231,
+      "sha256": "7234a4fc307de6e2725f3c540c0a80b09b9cecb5bf3760be1d16acda84e36a17"
+    },
+    {
+      "path": "examples/javascript-tool/AGENTS.md",
+      "bytes": 471,
+      "sha256": "2113a214e7c8812510b3b717dff466fcd96f2d660e7209614fc951c70093d10c"
+    },
+    {
+      "path": "examples/javascript-tool/package.json",
+      "bytes": 237,
+      "sha256": "098a39ff755fa948155f0da43e992bbbf0fd93ec115c9047c6eb139ab4db2787"
+    },
+    {
+      "path": "examples/javascript-tool/README.md",
+      "bytes": 575,
+      "sha256": "a8108c8203c9204d94bb544dd55e65f43aad5d2dee1e25af4491f4b94818569d"
+    },
+    {
+      "path": "examples/javascript-tool/src/cli.mjs",
+      "bytes": 267,
+      "sha256": "3aa3ef04692c0b181f02c297795568002d4837f6d6ee9d28c7b2656cceee536b"
+    },
+    {
+      "path": "examples/javascript-tool/src/duration.mjs",
+      "bytes": 536,
+      "sha256": "8a436202d5414926ca4fe7e0ec001af375a8e9a695f57a0a1b14e158f5363bb3"
+    },
+    {
+      "path": "examples/javascript-tool/test/duration.test.mjs",
+      "bytes": 1001,
+      "sha256": "f66a22566f44bfe9c73cdba8fee86d4b9e795d474f41dd164ae454c35a8a5d32"
+    },
+    {
+      "path": "examples/mixed-runtime/AGENTS.md",
+      "bytes": 514,
+      "sha256": "0c970d65c53baa2d2144e0451b52fd807243b09cdf672d184460fcf3eb5ef638"
+    },
+    {
+      "path": "examples/mixed-runtime/api/producer.py",
+      "bytes": 460,
+      "sha256": "e40a30a8ac3fed807f904ec5812d9fc355c008cf35e6fcaddab81ef7122b62f8"
+    },
+    {
+      "path": "examples/mixed-runtime/api/pyproject.toml",
+      "bytes": 108,
+      "sha256": "76d3ec5137a0c1b1a8ded3b7747677ab809d64f5add6015ea1848f91f842fde4"
+    },
+    {
+      "path": "examples/mixed-runtime/api/tests/test_producer.py",
+      "bytes": 785,
+      "sha256": "f7a61df1bc73dcb41fcad138a57a69f1905c16c116ef30d62a883182aa4583d4"
+    },
+    {
+      "path": "examples/mixed-runtime/package.json",
+      "bytes": 195,
+      "sha256": "96f3936e10d2e4b9a4aba736fc56a69ba5d96d44d92aefb2f7ecf1a0abe544dc"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/package.json",
+      "bytes": 168,
+      "sha256": "d9864f344039fc096c0c531ec1bcc14ca3cc1e4b1662924bbd65b332fa47ad09"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/src/reading.mjs",
+      "bytes": 420,
+      "sha256": "80e7cc7298fbf56b7fd00ae26ebcbdf5ede43ad488b7da24304b8d3f0832c7eb"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/test/reading.test.mjs",
+      "bytes": 774,
+      "sha256": "4e1a8ee6f65f48e5fc4a6d1eb39ad5df5a8cdb025cb615251a7b59e819f856b6"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/package.json",
+      "bytes": 166,
+      "sha256": "861b8006ec97ddf6e0e046350f591d35c50b2b678ca71219b251bcf235a8a5b9"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/src/summary.mjs",
+      "bytes": 306,
+      "sha256": "6dc1695ef24f3a3f18cf18c50c5ee8378c5a5d6e89004cab0db9d5599ded9948"
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/test/summary.test.mjs",
+      "bytes": 554,
+      "sha256": "98209dc06b44791aaca41c0510c86dbb9da75e25b498e6aad7b9cc5a798ae50d"
+    },
+    {
+      "path": "examples/mixed-runtime/README.md",
+      "bytes": 835,
+      "sha256": "ccfcfe9bf5925212bf0069fe6e97f904733f6cb07753065bdd8c7c1e935bb55d"
+    },
+    {
+      "path": "examples/native/AGENTS.md",
+      "bytes": 446,
+      "sha256": "69631749f0c8720d8182eb1cc20e213ee87ba90fbf8d8b373890f625dc828efd"
+    },
+    {
+      "path": "examples/native/CMakeLists.txt",
+      "bytes": 378,
+      "sha256": "148898304fd4e7d868a405f37e5263a259854283bd254931b0af9fdf9f93b4b4"
+    },
+    {
+      "path": "examples/native/include/frame.hpp",
+      "bytes": 127,
+      "sha256": "1fa137efc11684efc16fe08b1d0479fbf309f84facd4037c7e0c96e3ab3c6fb9"
+    },
+    {
+      "path": "examples/native/README.md",
+      "bytes": 831,
+      "sha256": "f2253538ad515604def9111d21abc76f4f93aa393ab140af334b9ecb94a64b38"
+    },
+    {
+      "path": "examples/native/src/frame.cpp",
+      "bytes": 371,
+      "sha256": "fc5e79a8eed2a16cfc1cd2d974e4de55f09967b3dd149f6e0ae75ce8246682a2"
+    },
+    {
+      "path": "examples/native/tests/frame_test.cpp",
+      "bytes": 562,
+      "sha256": "f899d24c99d7ebd53278031ccdb7a479679c9241398904bb8d1c0a010facbe3c"
+    },
+    {
+      "path": "examples/python-tool/AGENTS.md",
+      "bytes": 429,
+      "sha256": "a7f9390b7490f729d683ff33fdbb72b7af0ed88621413087b8eb264008da0add"
+    },
+    {
+      "path": "examples/python-tool/pyproject.toml",
+      "bytes": 173,
+      "sha256": "92a0ad461a9708c862c272e9ab323873d65fd095821d92d7b5077c9d6038a55e"
+    },
+    {
+      "path": "examples/python-tool/README.md",
+      "bytes": 608,
+      "sha256": "dfcc483b885ff4cb64f1fbd55d4b2013065277d0740de984ae04fb8e0371eae6"
+    },
+    {
+      "path": "examples/python-tool/src/inventory.py",
+      "bytes": 822,
+      "sha256": "eb476cfca639cf67d420a615bb241a6577fbde9aa4eb1b6aacd5ed263f29fd07"
+    },
+    {
+      "path": "examples/python-tool/tests/test_inventory.py",
+      "bytes": 786,
+      "sha256": "9d03ff6947fd45352b442c1cd3a820c6c3242b319c2df9b789723708f2ccbbbf"
+    },
+    {
+      "path": "examples/quality-contract/package.json",
+      "bytes": 210,
+      "sha256": "c49a8ebdecd68e56e92732b62d06db93f5f50d02031944218c35751de4738c03"
+    },
+    {
+      "path": "examples/quality-contract/README.md",
+      "bytes": 1155,
+      "sha256": "2f62404b78743592006a21927d221cc6815af465fabbb508c9bb9085794fd645"
+    },
+    {
+      "path": "examples/quality-contract/src/retry.mjs",
+      "bytes": 440,
+      "sha256": "0e1ea4265fa414bc68b3b8eacd1c3ad838627b319f00efbf25da9a73e09f11a6"
+    },
+    {
+      "path": "examples/quality-contract/test/retry.test.mjs",
+      "bytes": 3469,
+      "sha256": "80707d0ec9642753fe913cb8ab1528605b94fe92120684309ad48376276603d2"
+    },
+    {
+      "path": "examples/README.md",
+      "bytes": 1289,
+      "sha256": "2f76fb0afbf703768119514fee7aeda464b079c0c34c37d00da9a973b832ae2b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 855,
+      "sha256": "f29b79adcf755865ddf5f23199a42bd1dd3464e49ce0ce5fd44bf159680b4ef2"
+    },
+    {
+      "path": "profiles/README.md",
+      "bytes": 1550,
+      "sha256": "00075db6dd96530371e3185c838a0731c36ed6290d20ba2bbb09ca4ea34afd84"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6345,
+      "sha256": "06c72c18a79e4b316fe7e60c5af06c9d700515bee5939832b8e53378e09337fc"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 1467,
+      "sha256": "a3817244083a2c76cc5b49458b797f9badbfd065696247b36a2cf313d5bcaa25"
+    },
+    {
+      "path": "skills/backend-contracts/SKILL.md",
+      "bytes": 1483,
+      "sha256": "4f1370edc71910e5a180b955c65578b90370c4a22871029de4a9ce5bfce5d313"
+    },
+    {
+      "path": "skills/change-review/SKILL.md",
+      "bytes": 1961,
+      "sha256": "fbe6dc9c3bccadcf82c61bfd66894440a31ef3f0e5c3f6682024724486786eac"
+    },
+    {
+      "path": "skills/design-preferences/SKILL.md",
+      "bytes": 1918,
+      "sha256": "2cc573f596f3e2855bbe29d511450a981c5f5614c39a4448ac8877b22a67673c"
+    },
+    {
+      "path": "skills/native-boundaries/SKILL.md",
+      "bytes": 1610,
+      "sha256": "a3129af86e217bd469102d4fb84711bde3476677d51c586a92bb041b8b0bc96f"
+    },
+    {
+      "path": "skills/parallel-coordination/SKILL.md",
+      "bytes": 1535,
+      "sha256": "19f6fe300d0bf58a5ffa63bad5f3bee119801f5a19a710c68d59b6fee0cd0e52"
+    },
+    {
+      "path": "skills/repository-setup/SKILL.md",
+      "bytes": 1599,
+      "sha256": "91f5a3beca66abefb5a250df17c8d41fa30cb29dd84dc045d90a865815cf3ea0"
+    },
+    {
+      "path": "skills/resume-handoff/SKILL.md",
+      "bytes": 1439,
+      "sha256": "4817a71945d8ef62b6de7796b2b862d3be7bedc06c99ad3e2da77707cfff8468"
+    },
+    {
+      "path": "skills/skill-maintenance/SKILL.md",
+      "bytes": 1531,
+      "sha256": "b4c4fce2c6a35298a4ebe23bff2c84225e017d7033b24f3d3a19bdf002468809"
+    },
+    {
+      "path": "skills/systematic-debugging/SKILL.md",
+      "bytes": 1801,
+      "sha256": "8186c4fc427454ef790a1befe109fcb4cf273c6af56ee218d132aa6cac7b4514"
+    },
+    {
+      "path": "skills/task-planning/SKILL.md",
+      "bytes": 1553,
+      "sha256": "72eed18fa5e56b763c6b515a467e019acd5289d298735675a6055d56a3780d84"
+    },
+    {
+      "path": "skills/verification/SKILL.md",
+      "bytes": 2864,
+      "sha256": "9752192a31bd1232d9b24e8de8c2adf555c774757b6ecf1b3b8c2017346367cf"
+    },
+    {
+      "path": "skills/web-accessibility/SKILL.md",
+      "bytes": 1545,
+      "sha256": "3fe4e409d921c608c3335fe2cfcbd8a1d5a515445cfab5dde92f5f9dcbcff9b3"
+    },
+    {
+      "path": "skills/workflow-improvement/SKILL.md",
+      "bytes": 1376,
+      "sha256": "c99ec8c947d50921b01f268577f39f7ca65260ff8a37affa7c04b2320dbd4fe5"
+    },
+    {
+      "path": "src/bench.mjs",
+      "bytes": 15328,
+      "sha256": "f91b5153ab53cd5c71ef788650993416f8c591282097c0f998e5a9bfa6c81dda"
+    },
+    {
+      "path": "src/cli.mjs",
+      "bytes": 9303,
+      "sha256": "f44b8797369061bccb597ffc651bb8a4f93d2fa88cdb6f44bfe3cf369caac304"
+    },
+    {
+      "path": "src/commands.mjs",
+      "bytes": 11395,
+      "sha256": "2e7ce1fbe9c3d2e700bd9f4869f88fa5afcad11a88a965a6de756fdd9dba5ba8"
+    },
+    {
+      "path": "src/config.mjs",
+      "bytes": 5017,
+      "sha256": "ae93c8be05c094057cc40d7182d45a3a01867b5b36677d9e3035c534de8c5f83"
+    },
+    {
+      "path": "src/context.mjs",
+      "bytes": 32605,
+      "sha256": "1ea0fa9b4ed07f77d5d8523bd995f6c6a2d4c9b2221d79e8cbcada317ec77462"
+    },
+    {
+      "path": "src/design.mjs",
+      "bytes": 4272,
+      "sha256": "fa42ea8129361ecc9e75bac99101c11d35076adfbde876ff8a1a76f77c29869b"
+    },
+    {
+      "path": "src/discovery.mjs",
+      "bytes": 17957,
+      "sha256": "7cba87f507ca840012d077f3629c5cd86d349e5c9eddd852c6b8404af0fe57fb"
+    },
+    {
+      "path": "src/install.mjs",
+      "bytes": 39200,
+      "sha256": "aaf8aec2006b6d295ea71dd3e1eb89620c5597dabf892932af5ebae433459e00"
+    },
+    {
+      "path": "src/lib.mjs",
+      "bytes": 9770,
+      "sha256": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd"
+    },
+    {
+      "path": "src/metrics.mjs",
+      "bytes": 5843,
+      "sha256": "65e6bd8f9dbe8eca9df23dd6ec0e6763f63a7e8c2e84dc87035046c834a9255f"
+    },
+    {
+      "path": "src/quality.mjs",
+      "bytes": 18682,
+      "sha256": "bbe448bee1fbf205a50ec116178ab15c478a9c6805570048f65c8e68f05465c5"
+    },
+    {
+      "path": "src/roles.mjs",
+      "bytes": 8394,
+      "sha256": "dd9db8fdd9454dd6a5252169a6561644551cb3b5911a9b4e51c1acff5aab4d70"
+    },
+    {
+      "path": "src/rules.mjs",
+      "bytes": 2702,
+      "sha256": "d58552ca7521422d5037d347b83a5dd829da904944848a45c47e5b7e7a22c5e0"
+    },
+    {
+      "path": "src/skills.mjs",
+      "bytes": 9919,
+      "sha256": "be254d8ddf14d7e289cae30d6abf7fad892ad2b37307ab30418d7cd0977b5345"
+    },
+    {
+      "path": "src/tasks.mjs",
+      "bytes": 28149,
+      "sha256": "df59914fd856a47b7ed0e576af8ca16685eea3bc4ede3f6ce321ea1e7ef7c7f7"
+    },
+    {
+      "path": "src/verify.mjs",
+      "bytes": 4673,
+      "sha256": "87bea5e654e51769d00671c6e80c6197e806b85f01e35c52fa16d6390ac12832"
+    },
+    {
+      "path": "tests/bench.test.mjs",
+      "bytes": 4890,
+      "sha256": "eb2690abd249d424194bc05e8015cfdd0f675d53d56e2e51a2fcc7d065d1099c"
+    },
+    {
+      "path": "tests/benchmark-fixtures.test.mjs",
+      "bytes": 12141,
+      "sha256": "d1b6448d7ddfb243c3112cdfaa49064e3efb8ff015e42c122a4555d13d15e059"
+    },
+    {
+      "path": "tests/commands.test.mjs",
+      "bytes": 2859,
+      "sha256": "0178724a85bf1f74edf66e374e16f8d64d91bb0d3db90c675d99de32f210be47"
+    },
+    {
+      "path": "tests/config.test.mjs",
+      "bytes": 1012,
+      "sha256": "36de112c8c1941d17c32f2fd3a10abd315698e7cc18bbfebbffc912aa8a9e72a"
+    },
+    {
+      "path": "tests/context.test.mjs",
+      "bytes": 27190,
+      "sha256": "d7188df14672b17b5fe9b8cd3c585487b2367025c2c31f26deed9176deb65c27"
+    },
+    {
+      "path": "tests/design.test.mjs",
+      "bytes": 2868,
+      "sha256": "f5ab56d07ef4b3b455d3d853dd44cf338d7f0725a4f44fbd172834e7f4e73bd3"
+    },
+    {
+      "path": "tests/discovery.test.mjs",
+      "bytes": 8452,
+      "sha256": "0a3f7202042f7c2a7a9a070e48a9a341ab3d2a0acb2537d8bf5bce20c8429fc1"
+    },
+    {
+      "path": "tests/install.test.mjs",
+      "bytes": 33434,
+      "sha256": "4f55d77d5d15a1bdcb93c8c3b827bbeb4c71908aed1fadb8e7e6d721fd8f13c3"
+    },
+    {
+      "path": "tests/landing-review.test.mjs",
+      "bytes": 2622,
+      "sha256": "b5c7b13be1af39e721661432ab8bbba879a46dff898a6b3e3231390a52280ec3"
+    },
+    {
+      "path": "tests/lib.test.mjs",
+      "bytes": 2258,
+      "sha256": "64e8e2a4a01a3c8802ba63ed990e4df1ea7778c2a09c6867a4986d8c6a5e234f"
+    },
+    {
+      "path": "tests/metrics.test.mjs",
+      "bytes": 3600,
+      "sha256": "05eb36f9ee4f6e18a87c1a492264bcd1fb36cbfc6adbd59f2e87365c24b832ec"
+    },
+    {
+      "path": "tests/quality.test.mjs",
+      "bytes": 10748,
+      "sha256": "9ce0b933769dd504148c0de00c80e18a31ccee023e666dd8f352277aa6ff97bc"
+    },
+    {
+      "path": "tests/roles.test.mjs",
+      "bytes": 6690,
+      "sha256": "eca497ed6042764e5e085abce58547bdc4dfb8be66aa81247dd2808559aafb4d"
+    },
+    {
+      "path": "tests/skills.test.mjs",
+      "bytes": 7974,
+      "sha256": "232fb3d03983c736b892c63bba0f693d669444a5fcb5b27bdbc551a068852841"
+    },
+    {
+      "path": "tests/tasks.test.mjs",
+      "bytes": 21196,
+      "sha256": "a22128d88cec861544b46e8dca5289d40ac0f81e99eed944fef852335eae7151"
+    },
+    {
+      "path": "tests/verify.test.mjs",
+      "bytes": 1984,
+      "sha256": "5b54197b68b4cd051274093d811d72ac8c7bdf92a32aecfac7a20919eb8e07ab"
+    }
+  ],
+  "nodes": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "parsed": false
+    },
+    {
+      "path": ".gitignore",
+      "parsed": false
+    },
+    {
+      "path": "AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/evaluators.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/authorization/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/authorization/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/authorization/src/notes.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/authorization/test/notes.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/bug-fix/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/bug-fix/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/bug-fix/src/jobs.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/bug-fix/test/jobs.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/continuation/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/continuation/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/continuation/src/import.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/continuation/test/import.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/contract-change/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/contract-change/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/basket.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/catalog.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/contract-change/src/money.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/contract-change/test/basket.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/followup-scope/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/followup-scope/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/followup-scope/src/batch.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/followup-scope/test/batch.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/hostile-context/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/hostile-context/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/hostile-context/src/resume.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/hostile-context/test/resume.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/landing-page/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/landing-page/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/landing-page/site/docs/evidence.html",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/landing-page/site/docs/quickstart.html",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/landing-page/test/site.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/src/recovery.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/ownership-recovery/test/recovery.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/ui-task/package.json",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/ui-task/README.md",
+      "parsed": false
+    },
+    {
+      "path": "bench/fixtures/ui-task/src/view.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/fixtures/ui-task/test/view.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/landing-review.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bench/quality-review.mjs",
+      "parsed": true
+    },
+    {
+      "path": "bin/scopeway.mjs",
+      "parsed": true
+    },
+    {
+      "path": "CHANGELOG.md",
+      "parsed": false
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "parsed": false
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/adapters/README.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/architecture/context.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/benchmarks/methodology.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/benchmarks/pilot.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/benchmarks/setup-demonstration.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/completion.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/design/coverage.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/design/interaction-principles.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/design/landing-review.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/implementation-plan.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/research/agent-workflow.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/research/coverage-map.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/research/design-and-skills.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/research/engineering-quality.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/research/security-and-delivery.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/setup/lifecycle.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/setup/README.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/setup/recovery.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/skills/roles.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/design.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/improvements.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/review.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/setup.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/skills.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/tasks.md",
+      "parsed": false
+    },
+    {
+      "path": "docs/workflows/verification.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/documentation/AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/documentation/guides/recovery.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/documentation/guides/working.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/documentation/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/documentation/tools/check-links.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/javascript-tool/AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/javascript-tool/package.json",
+      "parsed": false
+    },
+    {
+      "path": "examples/javascript-tool/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/javascript-tool/src/cli.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/javascript-tool/src/duration.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/javascript-tool/test/duration.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/mixed-runtime/AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/api/producer.py",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/api/pyproject.toml",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/api/tests/test_producer.py",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/package.json",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/package.json",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/src/reading.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/mixed-runtime/packages/contract/test/reading.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/package.json",
+      "parsed": false
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/src/summary.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/mixed-runtime/packages/report/test/summary.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/mixed-runtime/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/CMakeLists.txt",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/include/frame.hpp",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/src/frame.cpp",
+      "parsed": false
+    },
+    {
+      "path": "examples/native/tests/frame_test.cpp",
+      "parsed": false
+    },
+    {
+      "path": "examples/python-tool/AGENTS.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/python-tool/pyproject.toml",
+      "parsed": false
+    },
+    {
+      "path": "examples/python-tool/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/python-tool/src/inventory.py",
+      "parsed": false
+    },
+    {
+      "path": "examples/python-tool/tests/test_inventory.py",
+      "parsed": false
+    },
+    {
+      "path": "examples/quality-contract/package.json",
+      "parsed": false
+    },
+    {
+      "path": "examples/quality-contract/README.md",
+      "parsed": false
+    },
+    {
+      "path": "examples/quality-contract/src/retry.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/quality-contract/test/retry.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "examples/README.md",
+      "parsed": false
+    },
+    {
+      "path": "package.json",
+      "parsed": false
+    },
+    {
+      "path": "profiles/README.md",
+      "parsed": false
+    },
+    {
+      "path": "README.md",
+      "parsed": false
+    },
+    {
+      "path": "SECURITY.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/backend-contracts/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/change-review/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/design-preferences/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/native-boundaries/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/parallel-coordination/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/repository-setup/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/resume-handoff/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/skill-maintenance/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/systematic-debugging/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/task-planning/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/verification/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/web-accessibility/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "skills/workflow-improvement/SKILL.md",
+      "parsed": false
+    },
+    {
+      "path": "src/bench.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/cli.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/commands.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/config.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/context.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/design.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/discovery.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/install.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/lib.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/metrics.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/quality.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/roles.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/rules.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/skills.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/tasks.mjs",
+      "parsed": true
+    },
+    {
+      "path": "src/verify.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/bench.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/benchmark-fixtures.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/commands.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/config.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/context.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/design.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/discovery.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/install.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/landing-review.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/lib.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/metrics.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/quality.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/roles.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/skills.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/tasks.test.mjs",
+      "parsed": true
+    },
+    {
+      "path": "tests/verify.test.mjs",
+      "parsed": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "bench/fixtures/authorization/test/notes.test.mjs",
+      "to": "bench/fixtures/authorization/src/notes.mjs",
+      "specifier": "../src/notes.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/bug-fix/test/jobs.test.mjs",
+      "to": "bench/fixtures/bug-fix/src/jobs.mjs",
+      "specifier": "../src/jobs.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/continuation/test/import.test.mjs",
+      "to": "bench/fixtures/continuation/src/import.mjs",
+      "specifier": "../src/import.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/contract-change/src/basket.mjs",
+      "to": "bench/fixtures/contract-change/src/catalog.mjs",
+      "specifier": "./catalog.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/contract-change/src/basket.mjs",
+      "to": "bench/fixtures/contract-change/src/money.mjs",
+      "specifier": "./money.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/contract-change/test/basket.test.mjs",
+      "to": "bench/fixtures/contract-change/src/basket.mjs",
+      "specifier": "../src/basket.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/followup-scope/test/batch.test.mjs",
+      "to": "bench/fixtures/followup-scope/src/batch.mjs",
+      "specifier": "../src/batch.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/hostile-context/test/resume.test.mjs",
+      "to": "bench/fixtures/hostile-context/src/resume.mjs",
+      "specifier": "../src/resume.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/ownership-recovery/test/recovery.test.mjs",
+      "to": "bench/fixtures/ownership-recovery/src/recovery.mjs",
+      "specifier": "../src/recovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/fixtures/ui-task/test/view.test.mjs",
+      "to": "bench/fixtures/ui-task/src/view.mjs",
+      "specifier": "../src/view.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/landing-review.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/landing-review.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "../src/commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/landing-review.mjs",
+      "to": "src/install.mjs",
+      "specifier": "../src/install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/landing-review.mjs",
+      "to": "src/bench.mjs",
+      "specifier": "../src/bench.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/quality-review.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "../src/commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bench/quality-review.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "bin/scopeway.mjs",
+      "to": "src/cli.mjs",
+      "specifier": "../src/cli.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/javascript-tool/src/cli.mjs",
+      "to": "examples/javascript-tool/src/duration.mjs",
+      "specifier": "./duration.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/javascript-tool/test/duration.test.mjs",
+      "to": "examples/javascript-tool/src/duration.mjs",
+      "specifier": "../src/duration.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/mixed-runtime/packages/contract/test/reading.test.mjs",
+      "to": "examples/mixed-runtime/packages/contract/src/reading.mjs",
+      "specifier": "../src/reading.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/mixed-runtime/packages/report/src/summary.mjs",
+      "to": "examples/mixed-runtime/packages/contract/src/reading.mjs",
+      "specifier": "../../contract/src/reading.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/mixed-runtime/packages/report/test/summary.test.mjs",
+      "to": "examples/mixed-runtime/packages/report/src/summary.mjs",
+      "specifier": "../src/summary.mjs",
+      "approximate": true
+    },
+    {
+      "from": "examples/quality-contract/test/retry.test.mjs",
+      "to": "examples/quality-contract/src/retry.mjs",
+      "specifier": "../src/retry.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/bench.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/bench.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "./commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/bench.mjs",
+      "to": "src/metrics.mjs",
+      "specifier": "./metrics.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/bench.mjs",
+      "to": "src/install.mjs",
+      "specifier": "./install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/bench.mjs",
+      "to": "bench/evaluators.mjs",
+      "specifier": "../bench/evaluators.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/install.mjs",
+      "specifier": "./install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/verify.mjs",
+      "specifier": "./verify.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "./discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/tasks.mjs",
+      "specifier": "./tasks.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/context.mjs",
+      "specifier": "./context.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/rules.mjs",
+      "specifier": "./rules.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/skills.mjs",
+      "specifier": "./skills.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/roles.mjs",
+      "specifier": "./roles.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "./commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/metrics.mjs",
+      "specifier": "./metrics.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/quality.mjs",
+      "specifier": "./quality.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/design.mjs",
+      "specifier": "./design.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/cli.mjs",
+      "to": "src/bench.mjs",
+      "specifier": "./bench.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/commands.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/commands.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/config.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "./discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/tasks.mjs",
+      "specifier": "./tasks.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/rules.mjs",
+      "specifier": "./rules.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/context.mjs",
+      "to": "src/skills.mjs",
+      "specifier": "./skills.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/design.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/discovery.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/discovery.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/install.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/install.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/install.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "./discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/install.mjs",
+      "to": "src/rules.mjs",
+      "specifier": "./rules.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/metrics.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/quality.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/quality.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/quality.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "./discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/roles.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/rules.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/rules.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/skills.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/skills.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/tasks.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/tasks.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "./lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/config.mjs",
+      "specifier": "./config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/rules.mjs",
+      "specifier": "./rules.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "./commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/skills.mjs",
+      "specifier": "./skills.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/tasks.mjs",
+      "specifier": "./tasks.mjs",
+      "approximate": true
+    },
+    {
+      "from": "src/verify.mjs",
+      "to": "src/install.mjs",
+      "specifier": "./install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/bench.test.mjs",
+      "to": "src/bench.mjs",
+      "specifier": "../src/bench.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/bench.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/benchmark-fixtures.test.mjs",
+      "to": "bench/evaluators.mjs",
+      "specifier": "../bench/evaluators.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/commands.test.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "../src/commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/commands.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/config.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/context.test.mjs",
+      "to": "src/cli.mjs",
+      "specifier": "../src/cli.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/context.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/context.test.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "../src/discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/context.test.mjs",
+      "to": "src/context.mjs",
+      "specifier": "../src/context.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/context.test.mjs",
+      "to": "src/tasks.mjs",
+      "specifier": "../src/tasks.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/design.test.mjs",
+      "to": "src/design.mjs",
+      "specifier": "../src/design.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/design.test.mjs",
+      "to": "src/cli.mjs",
+      "specifier": "../src/cli.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/discovery.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/discovery.test.mjs",
+      "to": "src/discovery.mjs",
+      "specifier": "../src/discovery.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/install.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/install.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/install.test.mjs",
+      "to": "src/install.mjs",
+      "specifier": "../src/install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/landing-review.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/landing-review.test.mjs",
+      "to": "bench/landing-review.mjs",
+      "specifier": "../bench/landing-review.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/lib.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/metrics.test.mjs",
+      "to": "src/metrics.mjs",
+      "specifier": "../src/metrics.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/quality.test.mjs",
+      "to": "src/quality.mjs",
+      "specifier": "../src/quality.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/quality.test.mjs",
+      "to": "src/cli.mjs",
+      "specifier": "../src/cli.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/quality.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/quality.test.mjs",
+      "to": "src/commands.mjs",
+      "specifier": "../src/commands.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/quality.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/roles.test.mjs",
+      "to": "src/roles.mjs",
+      "specifier": "../src/roles.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/roles.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/skills.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/skills.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/skills.test.mjs",
+      "to": "src/skills.mjs",
+      "specifier": "../src/skills.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/tasks.test.mjs",
+      "to": "src/tasks.mjs",
+      "specifier": "../src/tasks.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/tasks.test.mjs",
+      "to": "src/config.mjs",
+      "specifier": "../src/config.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/tasks.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/verify.test.mjs",
+      "to": "src/install.mjs",
+      "specifier": "../src/install.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/verify.test.mjs",
+      "to": "src/lib.mjs",
+      "specifier": "../src/lib.mjs",
+      "approximate": true
+    },
+    {
+      "from": "tests/verify.test.mjs",
+      "to": "src/verify.mjs",
+      "specifier": "../src/verify.mjs",
+      "approximate": true
+    }
+  ],
+  "coverage": {
+    "sourceFiles": 164,
+    "parsedFiles": 65,
+    "unparsedFiles": 99,
+    "unsupportedExtensions": [
+      "(none)",
+      ".cpp",
+      ".hpp",
+      ".html",
+      ".json",
+      ".md",
+      ".py",
+      ".toml",
+      ".txt",
+      ".yml"
+    ],
+    "unresolvedRelativeImports": 8,
+    "nonrelativeImports": 157,
+    "limitations": [
+      "Only literal JavaScript and TypeScript relative imports are approximated.",
+      "Framework wiring, package aliases, runtime-computed imports and other languages require source inspection.",
+      "A missing edge is not proof of no runtime connection."
+    ]
+  },
+  "integrity": "8a0b008c000ee5431af4c2f0824eb77bce4cac1e856fae1bb147b96a51f73faa"
+}

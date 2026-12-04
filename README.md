@@ -74,6 +74,10 @@ Local records and claims are cooperative coordination, not a sandbox, authentica
 
 ## Benchmark evidence
 
+The latest [matched room-booking comparison](docs/benchmarks/room-booking-results.md) grades two actual sessions on the same fresh task. It separates delivered behavior, regression sensitivity, timing, token telemetry, and installation effort. The report retains the baseline timeout and its usable delivery.
+
+Earlier studies remain available as historical evidence.
+
 The [general-purpose evaluation](docs/benchmarks/general-purpose.md) records the mixed time and token results from paired coding trials. The [quality benchmark](docs/benchmarks/quality.md) retains an unfavorable JavaScript regression audit and the Python replay, where both implementations passed 45 behavior checks and both suites confirmed 18 fault detections. These are results for the selected tasks. The [landing review](docs/benchmarks/landing-review.md) and [instruction-conformance example](docs/benchmarks/conformance.md) retain separate evidence for rendered behavior and explicit requirement verification.
 
 ## Develop and verify
