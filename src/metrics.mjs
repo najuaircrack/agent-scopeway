@@ -52,10 +52,25 @@ export function aggregateRuns(runs) {
     const totalTokens = usageComplete ? selected.reduce((sum, run) => sum + run.usage.input_tokens + run.usage.output_tokens, 0) : null;
     arms[arm] = { attempted: selected.length, accepted, acceptanceRate: selected.length ? accepted / selected.length : null, usageComplete, totalTokens, elapsedMs, tokensPerAccepted: usageComplete && accepted ? totalTokens / accepted : null, msPerAccepted: accepted ? elapsedMs / accepted : null };
   }
-  const matched=arms.baseline.attempted>0&&arms.treatment.attempted===arms.baseline.attempted;
-  const comparable=matched&&arms.baseline.accepted>0&&arms.baseline.accepted===arms.treatment.accepted&&
+  const matches=new Map();
+  let identitiesValid=true;
+  for(const run of runs) {
+    if(!['baseline','treatment'].includes(run.arm)||typeof run.scenario!=='string'||
+      !Number.isInteger(run.repetition)||run.repetition<1) { identitiesValid=false; break; }
+    const key=JSON.stringify([run.scenario,run.repetition]), pair=matches.get(key)??{};
+    if(Object.hasOwn(pair,run.arm)) { identitiesValid=false; break; }
+    pair[run.arm]=run;
+    matches.set(key,pair);
+  }
+  const pairs=[...matches.values()];
+  const matched=identitiesValid&&pairs.length>0&&pairs.every(pair=>pair.baseline&&pair.treatment);
+  const known=value=>typeof value==='boolean';
+  const comparable=matched&&arms.baseline.accepted>0&&pairs.every(({baseline,treatment})=>
+    known(baseline.acceptance?.accepted)&&baseline.acceptance.accepted===treatment.acceptance?.accepted)&&
     runs.every(run=>run.execution?.status==='completed'&&!run.execution.timedOut);
-  const comparison={acceptancePreserved:matched&&arms.treatment.accepted>=arms.baseline.accepted,
+  const comparison={acceptancePreserved:matched&&pairs.every(({baseline,treatment})=>
+    known(baseline.acceptance?.accepted)&&known(treatment.acceptance?.accepted)&&
+    (!baseline.acceptance.accepted||treatment.acceptance.accepted)),
     tokenReductionPercent:comparable&&arms.baseline.tokensPerAccepted>0&&arms.treatment.tokensPerAccepted!==null
       ?100*(1-arms.treatment.tokensPerAccepted/arms.baseline.tokensPerAccepted):null,
     elapsedReductionPercent:comparable&&arms.baseline.msPerAccepted>0&&arms.treatment.msPerAccepted!==null

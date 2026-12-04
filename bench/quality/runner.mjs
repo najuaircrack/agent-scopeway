@@ -5,8 +5,10 @@ import {assert,digest,ensure,packageRoot,safePath,snapshot,writeAtomic} from '..
 import {contractCase} from './contract.mjs';
 import {importerCase} from './importer.mjs';
 import {bookingCase} from './booking.mjs';
+import {dependencyPlanCase} from './dependency-plan.mjs';
 
-export const definitions={'contract-change':contractCase,'quality-importer':importerCase,'room-booking':bookingCase};
+export const definitions={'contract-change':contractCase,'quality-importer':importerCase,'room-booking':bookingCase,
+  'dependency-plan':dependencyPlanCase};
 const marker='QUALITY_RESULT=';
 const env={PYTHONDONTWRITEBYTECODE:'1',PYTHONIOENCODING:'utf-8',NODE_TEST_CONTEXT:undefined};
 const nodeSuiteReporter = `

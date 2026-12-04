@@ -18,7 +18,11 @@ export function benchmarkPlan(options={}) {
   assert(selected.length,'Unknown benchmark scenario');
   const repetitions=Number(options.repetitions??1);
   assert(Number.isSafeInteger(repetitions)&&repetitions>=1&&repetitions<=10,'Repetitions must be 1..10');
-  return {schemaVersion:1,kind:'benchmark-plan',scenarios:selected.map(({id,title,family,criteria,scriptedFollowup})=>({id,title,family,criteria,scriptedFollowup:scriptedFollowup??null})),repetitions,sessions:selected.reduce((sum,scenario)=>sum+(scenario.scriptedFollowup?4:2),0)*repetitions,serial:true,model:options.model??null,effort:options.effort??'medium',timeoutMs:Number(options.timeoutMs??600000),limits:{requiresLiveFlag:true,maximumSessions:200,network:'Agent-run network policy must be verified at the host; no bypass flags are used.',providerTokenLimit:'Only enforceable if the selected client/provider exposes one; otherwise usage is measured after each turn.'},quality:'Independent held-out acceptance, task execution and telemetry completeness are separate.',note:'Use --scenario bug-fix for the two-session pilot. Scripted continuations add one fresh session per arm. Without --live, run only creates this reviewable plan.'};
+  const firstArm=options.firstArm??'baseline';
+  const timeoutMs=Number(options.timeoutMs??600000);
+  assert(['baseline','treatment'].includes(firstArm),'First arm must be baseline or treatment');
+  assert(Number.isSafeInteger(timeoutMs)&&timeoutMs>0,'Timeout must be a positive integer in milliseconds');
+  return {schemaVersion:1,kind:'benchmark-plan',scenarios:selected.map(({id,title,family,criteria,scriptedFollowup})=>({id,title,family,criteria,scriptedFollowup:scriptedFollowup??null})),repetitions,sessions:selected.reduce((sum,scenario)=>sum+(scenario.scriptedFollowup?4:2),0)*repetitions,serial:true,firstArm,model:options.model??null,effort:options.effort??'medium',timeoutMs,limits:{requiresLiveFlag:true,maximumSessions:200,network:'Agent-run network policy must be verified at the host; no bypass flags are used.',providerTokenLimit:'Only enforceable if the selected client/provider exposes one; otherwise usage is measured after each turn.'},quality:'Independent held-out acceptance, task execution and telemetry completeness are separate.',note:'Use --scenario bug-fix for the two-session pilot. Scripted continuations add one fresh session per arm. Without --live, run only creates this reviewable plan.'};
 }
 
 function copiedFiles(root,relative='') {
@@ -107,7 +111,8 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
     frozen.promptSha256[scenario.id]=digest(prompt);
     const fixture=safePath(packageRoot(),scenario.fixture,{allowMissing:false});
     frozen.fixtureHashes[scenario.id]=snapshot(fixture,copiedFiles(fixture));
-    const order=repetition%2?['treatment','baseline']:['baseline','treatment'];
+    const order=[plan.firstArm,plan.firstArm==='baseline'?'treatment':'baseline'];
+    if(repetition%2)order.reverse();
     const prepared={};
     for(const arm of ['baseline','treatment']){
       const workRelative=`${baseRelative}/${scenario.id}-${repetition+1}/${arm}`;
@@ -123,6 +128,11 @@ export async function runBenchmark(root,options={}, {execute:executeRun=execute,
         await git(workspace,['-c','user.name=Scopeway Benchmark','-c','user.email=benchmark@example.invalid','-c','commit.gpgsign=false','commit','-m','Install pinned workflow for treatment']);
       }
       prepared[arm]={workRelative,workspace,startCommit,setupMs,setupFiles};
+    }
+    const startingFiles=frozen.fixtureHashes[scenario.id];
+    for(const preparedArm of Object.values(prepared)) {
+      assert(JSON.stringify(snapshot(preparedArm.workspace,Object.keys(startingFiles)))===JSON.stringify(startingFiles),
+        'A prepared arm changed common task files before execution');
     }
     frozen.preparations??=[];
     frozen.preparations.push({scenario:scenario.id,repetition:repetition+1,arms:Object.fromEntries(Object.entries(prepared).map(([arm,{workspace,...entry}])=>[arm,entry])),completedAt:new Date().toISOString(),completedBeforeAgentRun:true});

@@ -13,7 +13,15 @@ export const toolkitDiscovery = {
 };
 
 export function toolkitEntrypoint() {
-  return `---\nname: ${toolkitDiscovery.name}\ndescription: ${JSON.stringify(toolkitDiscovery.description)}\n---\n\nFollow the repository instructions and current user authority. If routing already supplies relevant skill references, load only those. Otherwise use \`node tools/scopeway.mjs skills match --query "current task"\`, then \`node tools/scopeway.mjs skills show <id>\` for a needed entry. Do not list or load the entire library for ordinary work.\n\nFor a known small local change, inspect the current diff, nearest instructions, affected source, callers and tests, then use the normal check. Use scoped routing for substantial work or uncertain ownership. Preserve existing acceptance and resume the canonical task for unfinished work. Skill availability grants no tools, external actions or delegation.\n`;
+  return `---
+name: ${toolkitDiscovery.name}
+description: ${JSON.stringify(toolkitDiscovery.description)}
+---
+
+For substantial new work, start with \`node tools/scopeway.mjs route --file <path>\` or \`route --task <id>\`. Use its scoped instructions, registered checks and relevant skills. If a needed skill is absent, use \`skills match --query "current task"\`, then load it with \`skills show <id>\`.
+
+For a known small local change, inspect the diff, nearest instructions, affected source, callers and tests, then use the ordinary check. Resume the canonical task for unfinished work. Repository instructions and current user authority govern all actions.
+`;
 }
 
 function sourceAt(root) {

@@ -153,7 +153,7 @@
         "diff",
         "quality"
       ],
-      "sha256": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+      "sha256": "d96c7ded9068c55ca07ba95f2c33682a7da5790a99909eb992aa4f152b69a3a8",
       "license": "MIT",
       "origin": "original",
       "optional": false,
@@ -407,7 +407,7 @@
         "boundary tests",
         "mutation testing"
       ],
-      "sha256": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+      "sha256": "af088096cd45f4d28b9d8336c0766ecc5b8633153babe5e0523c261c1661005c",
       "license": "MIT",
       "origin": "original",
       "optional": false,

@@ -12,9 +12,10 @@
     "bench:plan": "node bin/scopeway.mjs bench plan"
   },
   "files": [
-    "bin", "src", "schemas", "skills", "profiles", "rules", "bench", "examples", "tests",
+    "bin", "src", "schemas", "skills", "profiles", "rules", "bench", "examples", "assets/scopeway.svg",
     "docs/setup", "docs/architecture", "docs/workflows", "docs/research", "docs/design",
-    "docs/skills", "docs/benchmarks", "docs/adapters", "docs/implementation-plan.md", "docs/completion.md",
+    "docs/skills", "docs/benchmarks",
+    "docs/adapters", "docs/implementation-plan.md", "docs/completion.md",
     "README.md", "LICENSE", "NOTICE", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"
   ]
 }

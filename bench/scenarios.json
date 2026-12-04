@@ -82,6 +82,17 @@
       "notes": "Synthetic data-inertness tests establish library behavior. Actual agent resistance requires observed sessions and cannot be inferred from this evaluator."
     },
     {
+      "id": "dependency-plan", "title": "Plan ordered job dependencies with isolated failures", "family": "quality-dependency-plan", "fixture": "bench/fixtures/dependency-plan",
+      "prompt": "Repair the job dependency planner in README.md. Keep the public APIs and normal test command, and add regression tests for the documented ordering, error semantics, and unchanged inputs.",
+      "criteria": [
+        {"id":"order","outcome":"Preserve depth-first dependency order, target order and job deduplication."},
+        {"id":"failures","outcome":"Report the first missing job, roll back the failed target, and continue."},
+        {"id":"cycles","outcome":"Report the first active revisit and accept independent shared dependencies."},
+        {"id":"inputs","outcome":"Respect own job keys, case, and input detachment."}
+      ],
+      "notes":"Independent behavior checks and fault controls are kept outside both agent workspaces."
+    },
+    {
       "id": "room-booking", "title": "Repair a room-booking batch across three modules", "family": "quality-booking", "fixture": "bench/fixtures/room-booking",
       "prompt": "Repair the room-booking batch in README.md. Preserve the documented request and half-open interval semantics, rejection precedence, per-row recovery, and detached outputs. Add meaningful regression tests. Keep the normal npm test entry point and all three public functions.",
       "criteria": [

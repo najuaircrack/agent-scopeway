@@ -8,7 +8,16 @@ Executable guards need meaningful failure and allowed counterexample checks. Wor
 
 Publish an efficiency claim only after comparable runs preserve acceptance. Include installation cost separately, failures, retries, review, total effort, and missing usage as unknown. A single favorable example or a popular skill is a hypothesis for further study. Record the result and revisit trigger, keeping prior reports immutable and correcting claims visibly.
 
-## Current improvement backlog
+## Product roadmap
+
+| Priority | Proposed improvement | Evidence of value |
+| --- | --- | --- |
+| 1 | **Changed-file route.** Resolve a change set to scoped instructions, affected contracts and a short list of relevant checks. | An agent reaches the correct checks with fewer lookups on a multi-module change. Small edits stay on the direct path. |
+| 2 | **Structured test receipts.** Import per-test outcomes from Node, pytest and JUnit-compatible runners. Bind the selected case to a current execution result. | A skipped, filtered, renamed or stale test cannot satisfy a bound criterion. |
+| 3 | **Pull request evidence.** Surface verified acceptance and unresolved criteria in a compact CI summary. | Reviewers can reproduce a failure and see which conclusions depend on a device, browser or external environment. |
+| 4 | **Matched benchmark suite.** Rotate arm order across unfamiliar tasks and record what toolkit guidance agents actually used. | Repeated delivered-behavior and fault-detection results support conclusions across more than one task. |
+
+## Retained research backlog
 
 | Observation | Next change or experiment | Preserve and measure |
 | --- | --- | --- |

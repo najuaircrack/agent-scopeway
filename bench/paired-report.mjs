@@ -75,8 +75,10 @@ async function gradeDelivered(root,run,summary,definition) {
     normalExecution=ordinary;
     assert(!ordinary.processTreeTermination?.required||ordinary.processTreeTermination.confirmed,'Normal test process cleanup is unconfirmed');
     const testCount=/^(?:#|ℹ) tests (\d+)\s*$/m.exec(ordinary.output)?.[1];
-    summary.normalTest={passed:ordinary.exitCode===0&&!ordinary.timedOut,exitCode:ordinary.exitCode,elapsedMs:ordinary.elapsedMs,
-      testCount:testCount===undefined?null:Number(testCount)};
+    const observedCount=testCount===undefined?null:Number(testCount);
+    const passed=ordinary.exitCode===0&&!ordinary.timedOut;
+    summary.normalTest={passed:passed&&observedCount===null?null:passed&&observedCount>0,
+      exitCode:ordinary.exitCode,elapsedMs:ordinary.elapsedMs,testCount:observedCount};
   }
   assert(digest(await gitDiff(workspace))===run.patchSha256,'Project test changed the delivered patch');
   writeAtomic(root,run.workRelative+'.normal-check.json',{workspacePatchSha256:run.patchSha256,test:summary.normalTest,execution:normalExecution});
@@ -111,9 +113,9 @@ export async function pairedReport(root,runId,protocolCommit) {
     if(candidate)candidates.push(candidate);
   }
   let regression=null;
-  if(candidates.length===2&&armOrder.every(arm=>arms[arm].behavior?.accepted===true)) {
+  if(candidates.length===2&&armOrder.every(arm=>arms[arm].behavior)) {
     const started=performance.now();
-    const audit=await auditQuality(definition,candidates);
+    const audit=await auditQuality(definition,armOrder.map(arm=>candidates.find(candidate=>candidate.arm===arm)));
     const elapsedMs=Math.round(performance.now()-started);
     regression=regressionSummary(audit,elapsedMs);
     writeAtomic(root,`.work/scopeway/benchmarks/${runId}/regression-audit.json`,{receipt:audit.receipt,elapsedMs});

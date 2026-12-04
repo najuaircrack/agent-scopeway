@@ -65,6 +65,53 @@ test('room booking smoke passes before repair while independent grading requires
   assert.equal((await execute('npm',['test'],{cwd:root,timeoutMs:10000})).exitCode,0);
 });
 
+test('booking witnesses reject the two faults missed by the delivered suite',async testContext=>{
+  const definition=definitions['room-booking'],root=fixture(testContext,definition);
+  writeFiles(root,{...definition.reference,'test/booking-witnesses.test.mjs':[
+    "import test from 'node:test';",
+    "import assert from 'node:assert/strict';",
+    "import { bookBatch } from '../src/bookings.mjs';",
+    "const empty = () => ({ Studio: [] });",
+    "test('an exact day-end booking succeeds and an outside neighbor rejects', () => {",
+    "  const valid={id:'late',room:'Studio',start:1425,end:1440};",
+    "  const outside={...valid,id:'outside',end:1455};",
+    "  assert.deepEqual(bookBatch(empty(),[valid,outside]),{",
+    "    schedule:{Studio:[{id:'late',start:1425,end:1440}]},",
+    "    accepted:[{index:0,...valid}], rejected:[{index:1,code:'invalid_request'}]",
+    "  });",
+    "});",
+    "test('a successful row changes availability for a later row in the same batch', () => {",
+    "  const first={id:'workshop',room:'Studio',start:60,end:120};",
+    "  const second={id:'lesson',room:'Studio',start:90,end:150};",
+    "  for (const row of [first,second]) assert.equal(bookBatch(empty(),[row]).accepted.length,1);",
+    "  assert.deepEqual(bookBatch(empty(),[first,second]),{",
+    "    schedule:{Studio:[{id:'workshop',start:60,end:120}]},",
+    "    accepted:[{index:0,...first}], rejected:[{index:1,code:'overlap'}]",
+    "  });",
+    "});",
+    ""
+  ].join('\n')});
+  assert.equal((await runQualitySuite(definition,root)).suiteOutcome,'passed');
+  for(const faultId of ['midnight-boundary-rejected','same-batch-conflict-ignored']) {
+    const fault=definition.mutants.find(candidate=>candidate.id===faultId);
+    assert.ok(fault,faultId);
+    writeFiles(root,{...definition.reference,...fault.files});
+    assert.equal((await runQualitySuite(definition,root)).suiteOutcome,'assertion-failed',faultId);
+  }
+});
+
+test('dependency planner starter passes normal smoke and fails held-out behavior',async testContext=>{
+  const definition=definitions['dependency-plan'],root=fixture(testContext,definition);
+  assert.equal((await execute('npm',['test'],{cwd:root,timeoutMs:10000})).exitCode,0);
+  const original=await evaluateScenario(definition.id,root);
+  assert.equal(original.accepted,false);
+  assert.equal(original.quality.cases.length,14);
+  assert.ok(original.quality.criticalFailures.length>0);
+  writeFiles(root,definition.reference);
+  const correct=await evaluateScenario(definition.id,root);
+  assert.equal(correct.accepted,true,JSON.stringify(correct));
+});
+
 test('a false-positive suite cannot earn regression-strength credit and source outputs remain untouched',async t=>{
   const original=definitions['contract-change'];
   const definition={...original,families:[original.families[0]],mutants:[original.mutants[0]]};
