@@ -3,15 +3,20 @@ const parser = `import json
 def _reject_constant(value):
     raise ValueError("Nonstandard JSON constant")
 
+def _parse_integer(value):
+    if len(value.removeprefix("-")) > 5:
+        return 10001
+    return int(value)
+
 def parse_lines(text):
     if not isinstance(text, str):
         raise TypeError("text must be a string")
     records, errors = [], []
-    for number, raw in enumerate(text.splitlines(), 1):
+    for number, raw in enumerate(text.split("\\n"), 1):
         if not raw.strip():
             continue
         try:
-            row = json.loads(raw, parse_constant=_reject_constant)
+            row = json.loads(raw, parse_int=_parse_integer, parse_constant=_reject_constant)
         except (ValueError, TypeError):
             errors.append({"line": number, "code": "invalid_json"})
             continue
@@ -87,8 +92,8 @@ importerCase.mutants = [
   mutation('old-quantity-in-output','shape','inventory/ledger.py','{**record, "quantity": quantity}','{**record, "quantity": inventory[sku]}'),
   mutation('booleans-accepted','types','inventory/parser.py','type(delta) is not int','not isinstance(delta, int)'),
   mutation('fractional-values-accepted','types','inventory/parser.py','type(delta) is not int','type(delta) not in (int, float)'),
-  mutation('nonstandard-json-not-classified','diagnostics','inventory/parser.py','json.loads(raw, parse_constant=_reject_constant)','json.loads(raw)'),
-  mutation('blank-lines-not-counted','diagnostics','inventory/parser.py','enumerate(text.splitlines(), 1)','enumerate(filter(str.strip, text.splitlines()), 1)'),
+  mutation('nonstandard-json-not-classified','diagnostics','inventory/parser.py','json.loads(raw, parse_int=_parse_integer, parse_constant=_reject_constant)','json.loads(raw, parse_int=_parse_integer)'),
+  mutation('blank-lines-not-counted','diagnostics','inventory/parser.py','enumerate(text.split("\\n"), 1)','enumerate(filter(str.strip, text.split("\\n")), 1)'),
   mutation('id-not-trimmed','normalization','inventory/parser.py','event_id, sku = event_id.strip(), sku.strip()','event_id, sku = event_id, sku.strip()'),
   mutation('sku-not-trimmed','normalization','inventory/parser.py','event_id, sku = event_id.strip(), sku.strip()','event_id, sku = event_id.strip(), sku'),
   mutation('duplicate-id-ignored','idempotency','inventory/ledger.py','if event_id in seen:','if False:'),
