@@ -1,0 +1,682 @@
+{
+  "schemaVersion": 1,
+  "id": "quality-grading-controls-20261204",
+  "title": "Require measured downstream quality outcomes",
+  "objective": "Prevent unrelated suite failures, missing evaluations and replayed archives from yielding a positive quality claim.",
+  "authorization": "Continue Scopeway and fix the serious problems found in its quality measurement.",
+  "parentObjective": null,
+  "parentTask": "quality-reference-controls-20261204",
+  "scope": "Prevent unrelated suite failures, missing evaluations and replayed archives from yielding a positive quality claim.",
+  "currentMilestone": null,
+  "releaseOrder": [],
+  "nextParentMilestone": null,
+  "mode": "solo",
+  "state": "done",
+  "revision": 4,
+  "owner": null,
+  "owns": [
+    "bench/quality-benchmark.mjs",
+    "bench/quality-review.mjs",
+    "bench/quality/runner.mjs",
+    "docs/benchmarks/pilot.md",
+    "docs/benchmarks/quality.md",
+    "src/bench.mjs",
+    "tests/quality-benchmark.test.mjs"
+  ],
+  "resources": [],
+  "dependsOn": [
+    "quality-reference-controls-20261204"
+  ],
+  "criteria": [
+    {
+      "id": "Scoring",
+      "outcome": "Count executed test assertions and keep crashes, empty suites and incomplete comparisons unscored.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "quality-controls"
+        ],
+        "inputs": [
+          "bench/quality/runner.mjs",
+          "bench/quality-benchmark.mjs",
+          "src/bench.mjs",
+          "tests/quality-benchmark.test.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "JavaScript and Python checks distinguish assertions from unexpected errors, empty suites and missing evaluation. A replayed scratch report preserves explicit unscored results."
+    },
+    {
+      "id": "Archive",
+      "outcome": "Decline an archived trial ID before invoking the live runner and preserve old results during local replays.",
+      "required": true,
+      "proof": {
+        "commands": [
+          "quality-controls"
+        ],
+        "inputs": [
+          "bench/quality/runner.mjs",
+          "bench/quality-benchmark.mjs",
+          "src/bench.mjs",
+          "tests/quality-benchmark.test.mjs"
+        ]
+      },
+      "status": "passed",
+      "evidence": "The archived-ID test uses a fake live runner that must not be called. Both offline replays produced fresh scratch receipts and left both historical hashes unchanged."
+    }
+  ],
+  "nextAction": "Run node bin/scopeway.mjs bench plan --scenario quality-importer --repetitions 2 to review a future counterbalanced plan.",
+  "acceptanceIdentity": "83d850b6c98472c4f15a0412b22e32de1c4ec3e079f37248f68cc43b8b99b854",
+  "latestAmendment": null,
+  "amendments": [],
+  "observations": [],
+  "submission": {
+    "actor": "coordinator",
+    "at": "2026-12-04T08:26:22.573Z",
+    "summary": "Hardened suite classification, quality verdicts and archived benchmark handling.",
+    "changedFiles": [
+      "bench/quality-benchmark.mjs",
+      "bench/quality-review.mjs",
+      "bench/quality/runner.mjs",
+      "docs/benchmarks/pilot.md",
+      "docs/benchmarks/quality.md",
+      "src/bench.mjs",
+      "tests/quality-benchmark.test.mjs"
+    ],
+    "criteria": [
+      {
+        "id": "Scoring",
+        "status": "passed",
+        "evidence": "JavaScript and Python checks distinguish assertions from unexpected errors, empty suites and missing evaluation. A replayed scratch report preserves explicit unscored results."
+      },
+      {
+        "id": "Archive",
+        "status": "passed",
+        "evidence": "The archived-ID test uses a fake live runner that must not be called. Both offline replays produced fresh scratch receipts and left both historical hashes unchanged."
+      }
+    ],
+    "checks": [
+      {
+        "command": "node bin/scopeway.mjs run quality-controls",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Registered grading controls passed.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null,
+        "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json"
+      },
+      {
+        "command": "node bench/quality-benchmark.mjs audit-contract general-contract-20261204-r3",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Offline contract recheck saved a new report and preserved archive bytes.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": ".work/quality-benchmark/contract-change-4uzi2R/summary.json"
+      },
+      {
+        "command": "node bench/quality-review.mjs prepared-pilot-20261203",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Offline pilot recheck saved a new report and preserved archive bytes.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": ".work/quality-review/review-NgnSiC/summary.json"
+      },
+      {
+        "command": "Run the offline quality audit on both retained Python workspaces",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Both implementations passed 45 behavior cases. Both suites confirmed 18 detections and left the same mixed-failure variant unscored.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": ".work/quality-benchmark/quality-importer-ny6uBf/summary.json"
+      },
+      {
+        "command": "npm test",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Full repository suite passed its executable tests.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null
+      },
+      {
+        "command": "npm run check",
+        "cwd": ".",
+        "exitCode": 0,
+        "status": "passed",
+        "outcome": "Repository verification passed.",
+        "criteria": [
+          "Scoring",
+          "Archive"
+        ],
+        "inputFiles": [],
+        "evidenceRef": null
+      }
+    ],
+    "proofs": [
+      {
+        "criterion": "Scoring",
+        "commandId": "quality-controls",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json",
+        "inputs": [
+          "bench/quality-benchmark.mjs",
+          "bench/quality/runner.mjs",
+          "bench/quality/contract.mjs",
+          "bench/quality/importer.mjs",
+          "bench/quality/probe-contract.mjs",
+          "bench/quality/probe-importer.py",
+          "src/bench.mjs",
+          "src/commands.mjs",
+          "src/lib.mjs",
+          "bench/evaluators.mjs",
+          "bench/scenarios.json",
+          "bench/fixtures/quality-importer/README.md",
+          "bench/fixtures/quality-importer/pyproject.toml",
+          "bench/fixtures/quality-importer/inventory/__init__.py",
+          "bench/fixtures/quality-importer/inventory/parser.py",
+          "bench/fixtures/quality-importer/inventory/ledger.py",
+          "bench/fixtures/quality-importer/inventory/importer.py",
+          "bench/fixtures/quality-importer/tests/test_importer.py",
+          "tests/quality-benchmark.test.mjs",
+          "tests/benchmark-fixtures.test.mjs",
+          "tests/skills.test.mjs",
+          "skills/catalog.json",
+          "skills/test-design/SKILL.md",
+          "skills/change-review/SKILL.md",
+          ".scopeway/config.json"
+        ]
+      },
+      {
+        "criterion": "Archive",
+        "commandId": "quality-controls",
+        "status": "passed",
+        "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json",
+        "inputs": [
+          "bench/quality-benchmark.mjs",
+          "bench/quality/runner.mjs",
+          "bench/quality/contract.mjs",
+          "bench/quality/importer.mjs",
+          "bench/quality/probe-contract.mjs",
+          "bench/quality/probe-importer.py",
+          "src/bench.mjs",
+          "src/commands.mjs",
+          "src/lib.mjs",
+          "bench/evaluators.mjs",
+          "bench/scenarios.json",
+          "bench/fixtures/quality-importer/README.md",
+          "bench/fixtures/quality-importer/pyproject.toml",
+          "bench/fixtures/quality-importer/inventory/__init__.py",
+          "bench/fixtures/quality-importer/inventory/parser.py",
+          "bench/fixtures/quality-importer/inventory/ledger.py",
+          "bench/fixtures/quality-importer/inventory/importer.py",
+          "bench/fixtures/quality-importer/tests/test_importer.py",
+          "tests/quality-benchmark.test.mjs",
+          "tests/benchmark-fixtures.test.mjs",
+          "tests/skills.test.mjs",
+          "skills/catalog.json",
+          "skills/test-design/SKILL.md",
+          "skills/change-review/SKILL.md",
+          ".scopeway/config.json"
+        ]
+      }
+    ],
+    "review": {
+      "actor": "coordinator",
+      "method": "source-and-evidence",
+      "evidence": "Audited grading failure categories, reran both archived comparisons offline, inspected the diff and verified all saved required checks."
+    },
+    "limitations": [
+      "Regression sensitivity measures explicit distinguishing assertions. A runtime error on a variant is left unscored."
+    ],
+    "nextAction": "Run node bin/scopeway.mjs bench plan --scenario quality-importer --repetitions 2 to review a future counterbalanced plan.",
+    "integrationEvidence": null,
+    "acceptanceIdentity": "83d850b6c98472c4f15a0412b22e32de1c4ec3e079f37248f68cc43b8b99b854",
+    "snapshots": {
+      "bench/quality-benchmark.mjs": "f795b5c373bdbfd96e07dbbcb78518a439df5d1419156cbd3b30c795b472b227",
+      "bench/quality-review.mjs": "c487a23e017a03f99bb4e0afaf2d3b62e03fe6c9a50861604b7ce1e9ad568130",
+      "bench/quality/runner.mjs": "92dcb0c31613a86d921ead67c226a87d64f521d1389f8f512a46302e489184bf",
+      "docs/benchmarks/pilot.md": "b9040101c1cb5d794746223fd429b2bbf86fecad7ea161fb82f0cfbfd9aa512f",
+      "docs/benchmarks/quality.md": "b16e47fc4fcc9bf4d040bd03f39c1412bc0c26d66f58676a468175fe427b153f",
+      "src/bench.mjs": "067c344cc1e0ab955c5e8bc0482f7a1b4b93c8c3e301895c86dcb0449b1d6f3c",
+      "tests/quality-benchmark.test.mjs": "710cd1206acf4760120ebcdc94eb30719c42c317aefe114c6c1d2bed1df72781"
+    },
+    "evidenceInputs": [
+      ".scopeway/config.json",
+      "bench/quality/runner.mjs",
+      "bench/quality-benchmark.mjs",
+      "src/bench.mjs",
+      "tests/quality-benchmark.test.mjs",
+      "bench/quality/contract.mjs",
+      "bench/quality/importer.mjs",
+      "bench/quality/probe-contract.mjs",
+      "bench/quality/probe-importer.py",
+      "src/commands.mjs",
+      "src/lib.mjs",
+      "bench/evaluators.mjs",
+      "bench/scenarios.json",
+      "bench/fixtures/quality-importer/README.md",
+      "bench/fixtures/quality-importer/pyproject.toml",
+      "bench/fixtures/quality-importer/inventory/__init__.py",
+      "bench/fixtures/quality-importer/inventory/parser.py",
+      "bench/fixtures/quality-importer/inventory/ledger.py",
+      "bench/fixtures/quality-importer/inventory/importer.py",
+      "bench/fixtures/quality-importer/tests/test_importer.py",
+      "tests/benchmark-fixtures.test.mjs",
+      "tests/skills.test.mjs",
+      "skills/catalog.json",
+      "skills/test-design/SKILL.md",
+      "skills/change-review/SKILL.md",
+      ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json"
+    ],
+    "inputSnapshots": {
+      ".scopeway/config.json": "a8a39d8c459a75f81783aadc38f1e026492e0f808389dd3da5fca3ac4b9ac331",
+      "bench/quality/runner.mjs": "92dcb0c31613a86d921ead67c226a87d64f521d1389f8f512a46302e489184bf",
+      "bench/quality-benchmark.mjs": "f795b5c373bdbfd96e07dbbcb78518a439df5d1419156cbd3b30c795b472b227",
+      "src/bench.mjs": "067c344cc1e0ab955c5e8bc0482f7a1b4b93c8c3e301895c86dcb0449b1d6f3c",
+      "tests/quality-benchmark.test.mjs": "710cd1206acf4760120ebcdc94eb30719c42c317aefe114c6c1d2bed1df72781",
+      "bench/quality/contract.mjs": "f3b61e6cc66549fd74e2d49668a9c29238f49cbec1e372f7d0f4f9b6d55ee6bc",
+      "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+      "bench/quality/probe-contract.mjs": "9c4e219a2f5a3f2609005dc0fc7460f4d41e6bbda1859023205d5d675cee76f9",
+      "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb",
+      "src/commands.mjs": "719bd6aa3a7a7861862393758dd139978e94541c72aa5c9d083070a3b8d74fba",
+      "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+      "bench/evaluators.mjs": "dfab4448749eb75e6944dbf1bc0321287fc0b7b785e05814753818b3ad6f7335",
+      "bench/scenarios.json": "c35e471501e21c1317dc389de79747d12f84400eb14f3b47123c41fb577a5e9d",
+      "bench/fixtures/quality-importer/README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
+      "bench/fixtures/quality-importer/pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
+      "bench/fixtures/quality-importer/inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "bench/fixtures/quality-importer/inventory/parser.py": "70496e7ee2d569d62b7a0a4f8c2c3ff08d76dc7efa39f05ffb9cd965917d7373",
+      "bench/fixtures/quality-importer/inventory/ledger.py": "5b2510b29e2e939890a22ffd84ef045e4230ec483d2ee2eba97766317013e34d",
+      "bench/fixtures/quality-importer/inventory/importer.py": "4c51deb4b7fce2080dfeb4b5e68d211448614913d3f0c25cbe57d42ca65f74b3",
+      "bench/fixtures/quality-importer/tests/test_importer.py": "4cc0a083339b655669c8091ea2a8365f80f516b3818391d60aa9a3ecd71e723e",
+      "tests/benchmark-fixtures.test.mjs": "1502cd7fa1eca6aa14c1fba4bba447546e948ec888d2534d826b80e91cab8469",
+      "tests/skills.test.mjs": "41d94cb18abe6ec48526102841e92817fe593b59d575288f199d16bd1e0cbee8",
+      "skills/catalog.json": "eab1bbb8db49d68c723b21ed8043a2fe992d9d76bc0d3bdc91de4a4956e691f3",
+      "skills/test-design/SKILL.md": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+      "skills/change-review/SKILL.md": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+      ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json": "3114d7ba673d0868dceaae4757198903f18d7e44b1002bd12a8238a6c3fe5153"
+    }
+  },
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-12-04T08:26:22.320Z",
+      "actor": "coordinator",
+      "action": "start",
+      "summary": "Created task contract",
+      "nextAction": "Claim quality-grading-controls-20261204 and implement the current acceptance contract.",
+      "details": {
+        "contract": {
+          "title": "Require measured downstream quality outcomes",
+          "objective": "Prevent unrelated suite failures, missing evaluations and replayed archives from yielding a positive quality claim.",
+          "authorization": "Continue Scopeway and fix the serious problems found in its quality measurement.",
+          "parentObjective": null,
+          "parentTask": "quality-reference-controls-20261204",
+          "scope": "Prevent unrelated suite failures, missing evaluations and replayed archives from yielding a positive quality claim.",
+          "currentMilestone": null,
+          "releaseOrder": [],
+          "nextParentMilestone": null,
+          "mode": "solo",
+          "owns": [
+            "bench/quality-benchmark.mjs",
+            "bench/quality-review.mjs",
+            "bench/quality/runner.mjs",
+            "docs/benchmarks/pilot.md",
+            "docs/benchmarks/quality.md",
+            "src/bench.mjs",
+            "tests/quality-benchmark.test.mjs"
+          ],
+          "resources": [],
+          "dependsOn": [
+            "quality-reference-controls-20261204"
+          ],
+          "criteria": [
+            {
+              "id": "Scoring",
+              "outcome": "Count executed test assertions and keep crashes, empty suites and incomplete comparisons unscored.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "quality-controls"
+                ],
+                "inputs": [
+                  "bench/quality/runner.mjs",
+                  "bench/quality-benchmark.mjs",
+                  "src/bench.mjs",
+                  "tests/quality-benchmark.test.mjs"
+                ]
+              }
+            },
+            {
+              "id": "Archive",
+              "outcome": "Decline an archived trial ID before invoking the live runner and preserve old results during local replays.",
+              "required": true,
+              "proof": {
+                "commands": [
+                  "quality-controls"
+                ],
+                "inputs": [
+                  "bench/quality/runner.mjs",
+                  "bench/quality-benchmark.mjs",
+                  "src/bench.mjs",
+                  "tests/quality-benchmark.test.mjs"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "at": "2026-12-04T08:26:22.421Z",
+      "actor": "coordinator",
+      "action": "claim",
+      "summary": "Claimed task and declared resources",
+      "nextAction": "Claim quality-grading-controls-20261204 and implement the current acceptance contract.",
+      "details": {
+        "priorState": "planned",
+        "priorOwner": null
+      }
+    },
+    {
+      "revision": 3,
+      "at": "2026-12-04T08:26:22.602Z",
+      "actor": "coordinator",
+      "action": "submit",
+      "summary": "Hardened suite classification, quality verdicts and archived benchmark handling.",
+      "nextAction": "Run node bin/scopeway.mjs bench plan --scenario quality-importer --repetitions 2 to review a future counterbalanced plan.",
+      "details": {
+        "submission": {
+          "actor": "coordinator",
+          "at": "2026-12-04T08:26:22.573Z",
+          "summary": "Hardened suite classification, quality verdicts and archived benchmark handling.",
+          "changedFiles": [
+            "bench/quality-benchmark.mjs",
+            "bench/quality-review.mjs",
+            "bench/quality/runner.mjs",
+            "docs/benchmarks/pilot.md",
+            "docs/benchmarks/quality.md",
+            "src/bench.mjs",
+            "tests/quality-benchmark.test.mjs"
+          ],
+          "criteria": [
+            {
+              "id": "Scoring",
+              "status": "passed",
+              "evidence": "JavaScript and Python checks distinguish assertions from unexpected errors, empty suites and missing evaluation. A replayed scratch report preserves explicit unscored results."
+            },
+            {
+              "id": "Archive",
+              "status": "passed",
+              "evidence": "The archived-ID test uses a fake live runner that must not be called. Both offline replays produced fresh scratch receipts and left both historical hashes unchanged."
+            }
+          ],
+          "checks": [
+            {
+              "command": "node bin/scopeway.mjs run quality-controls",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Registered grading controls passed.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null,
+              "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json"
+            },
+            {
+              "command": "node bench/quality-benchmark.mjs audit-contract general-contract-20261204-r3",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Offline contract recheck saved a new report and preserved archive bytes.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": ".work/quality-benchmark/contract-change-4uzi2R/summary.json"
+            },
+            {
+              "command": "node bench/quality-review.mjs prepared-pilot-20261203",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Offline pilot recheck saved a new report and preserved archive bytes.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": ".work/quality-review/review-NgnSiC/summary.json"
+            },
+            {
+              "command": "Run the offline quality audit on both retained Python workspaces",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Both implementations passed 45 behavior cases. Both suites confirmed 18 detections and left the same mixed-failure variant unscored.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": ".work/quality-benchmark/quality-importer-ny6uBf/summary.json"
+            },
+            {
+              "command": "npm test",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Full repository suite passed its executable tests.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null
+            },
+            {
+              "command": "npm run check",
+              "cwd": ".",
+              "exitCode": 0,
+              "status": "passed",
+              "outcome": "Repository verification passed.",
+              "criteria": [
+                "Scoring",
+                "Archive"
+              ],
+              "inputFiles": [],
+              "evidenceRef": null
+            }
+          ],
+          "proofs": [
+            {
+              "criterion": "Scoring",
+              "commandId": "quality-controls",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json",
+              "inputs": [
+                "bench/quality-benchmark.mjs",
+                "bench/quality/runner.mjs",
+                "bench/quality/contract.mjs",
+                "bench/quality/importer.mjs",
+                "bench/quality/probe-contract.mjs",
+                "bench/quality/probe-importer.py",
+                "src/bench.mjs",
+                "src/commands.mjs",
+                "src/lib.mjs",
+                "bench/evaluators.mjs",
+                "bench/scenarios.json",
+                "bench/fixtures/quality-importer/README.md",
+                "bench/fixtures/quality-importer/pyproject.toml",
+                "bench/fixtures/quality-importer/inventory/__init__.py",
+                "bench/fixtures/quality-importer/inventory/parser.py",
+                "bench/fixtures/quality-importer/inventory/ledger.py",
+                "bench/fixtures/quality-importer/inventory/importer.py",
+                "bench/fixtures/quality-importer/tests/test_importer.py",
+                "tests/quality-benchmark.test.mjs",
+                "tests/benchmark-fixtures.test.mjs",
+                "tests/skills.test.mjs",
+                "skills/catalog.json",
+                "skills/test-design/SKILL.md",
+                "skills/change-review/SKILL.md",
+                ".scopeway/config.json"
+              ]
+            },
+            {
+              "criterion": "Archive",
+              "commandId": "quality-controls",
+              "status": "passed",
+              "receipt": ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json",
+              "inputs": [
+                "bench/quality-benchmark.mjs",
+                "bench/quality/runner.mjs",
+                "bench/quality/contract.mjs",
+                "bench/quality/importer.mjs",
+                "bench/quality/probe-contract.mjs",
+                "bench/quality/probe-importer.py",
+                "src/bench.mjs",
+                "src/commands.mjs",
+                "src/lib.mjs",
+                "bench/evaluators.mjs",
+                "bench/scenarios.json",
+                "bench/fixtures/quality-importer/README.md",
+                "bench/fixtures/quality-importer/pyproject.toml",
+                "bench/fixtures/quality-importer/inventory/__init__.py",
+                "bench/fixtures/quality-importer/inventory/parser.py",
+                "bench/fixtures/quality-importer/inventory/ledger.py",
+                "bench/fixtures/quality-importer/inventory/importer.py",
+                "bench/fixtures/quality-importer/tests/test_importer.py",
+                "tests/quality-benchmark.test.mjs",
+                "tests/benchmark-fixtures.test.mjs",
+                "tests/skills.test.mjs",
+                "skills/catalog.json",
+                "skills/test-design/SKILL.md",
+                "skills/change-review/SKILL.md",
+                ".scopeway/config.json"
+              ]
+            }
+          ],
+          "review": {
+            "actor": "coordinator",
+            "method": "source-and-evidence",
+            "evidence": "Audited grading failure categories, reran both archived comparisons offline, inspected the diff and verified all saved required checks."
+          },
+          "limitations": [
+            "Regression sensitivity measures explicit distinguishing assertions. A runtime error on a variant is left unscored."
+          ],
+          "nextAction": "Run node bin/scopeway.mjs bench plan --scenario quality-importer --repetitions 2 to review a future counterbalanced plan.",
+          "integrationEvidence": null,
+          "acceptanceIdentity": "83d850b6c98472c4f15a0412b22e32de1c4ec3e079f37248f68cc43b8b99b854",
+          "snapshots": {
+            "bench/quality-benchmark.mjs": "f795b5c373bdbfd96e07dbbcb78518a439df5d1419156cbd3b30c795b472b227",
+            "bench/quality-review.mjs": "c487a23e017a03f99bb4e0afaf2d3b62e03fe6c9a50861604b7ce1e9ad568130",
+            "bench/quality/runner.mjs": "92dcb0c31613a86d921ead67c226a87d64f521d1389f8f512a46302e489184bf",
+            "docs/benchmarks/pilot.md": "b9040101c1cb5d794746223fd429b2bbf86fecad7ea161fb82f0cfbfd9aa512f",
+            "docs/benchmarks/quality.md": "b16e47fc4fcc9bf4d040bd03f39c1412bc0c26d66f58676a468175fe427b153f",
+            "src/bench.mjs": "067c344cc1e0ab955c5e8bc0482f7a1b4b93c8c3e301895c86dcb0449b1d6f3c",
+            "tests/quality-benchmark.test.mjs": "710cd1206acf4760120ebcdc94eb30719c42c317aefe114c6c1d2bed1df72781"
+          },
+          "evidenceInputs": [
+            ".scopeway/config.json",
+            "bench/quality/runner.mjs",
+            "bench/quality-benchmark.mjs",
+            "src/bench.mjs",
+            "tests/quality-benchmark.test.mjs",
+            "bench/quality/contract.mjs",
+            "bench/quality/importer.mjs",
+            "bench/quality/probe-contract.mjs",
+            "bench/quality/probe-importer.py",
+            "src/commands.mjs",
+            "src/lib.mjs",
+            "bench/evaluators.mjs",
+            "bench/scenarios.json",
+            "bench/fixtures/quality-importer/README.md",
+            "bench/fixtures/quality-importer/pyproject.toml",
+            "bench/fixtures/quality-importer/inventory/__init__.py",
+            "bench/fixtures/quality-importer/inventory/parser.py",
+            "bench/fixtures/quality-importer/inventory/ledger.py",
+            "bench/fixtures/quality-importer/inventory/importer.py",
+            "bench/fixtures/quality-importer/tests/test_importer.py",
+            "tests/benchmark-fixtures.test.mjs",
+            "tests/skills.test.mjs",
+            "skills/catalog.json",
+            "skills/test-design/SKILL.md",
+            "skills/change-review/SKILL.md",
+            ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json"
+          ],
+          "inputSnapshots": {
+            ".scopeway/config.json": "a8a39d8c459a75f81783aadc38f1e026492e0f808389dd3da5fca3ac4b9ac331",
+            "bench/quality/runner.mjs": "92dcb0c31613a86d921ead67c226a87d64f521d1389f8f512a46302e489184bf",
+            "bench/quality-benchmark.mjs": "f795b5c373bdbfd96e07dbbcb78518a439df5d1419156cbd3b30c795b472b227",
+            "src/bench.mjs": "067c344cc1e0ab955c5e8bc0482f7a1b4b93c8c3e301895c86dcb0449b1d6f3c",
+            "tests/quality-benchmark.test.mjs": "710cd1206acf4760120ebcdc94eb30719c42c317aefe114c6c1d2bed1df72781",
+            "bench/quality/contract.mjs": "f3b61e6cc66549fd74e2d49668a9c29238f49cbec1e372f7d0f4f9b6d55ee6bc",
+            "bench/quality/importer.mjs": "daf0c3677d7af6af5403d0e79c85f19a2d52f261f7f55d24e526c0e88223f8c5",
+            "bench/quality/probe-contract.mjs": "9c4e219a2f5a3f2609005dc0fc7460f4d41e6bbda1859023205d5d675cee76f9",
+            "bench/quality/probe-importer.py": "e4d431c991bbcd68dc4b211d8c3b136dcf65b71e06b8094e79c98c884b366ecb",
+            "src/commands.mjs": "719bd6aa3a7a7861862393758dd139978e94541c72aa5c9d083070a3b8d74fba",
+            "src/lib.mjs": "1750321724c0ebaa08257d60ed3bf7dd990eb713e44e3ecb2e089477b36e91bd",
+            "bench/evaluators.mjs": "dfab4448749eb75e6944dbf1bc0321287fc0b7b785e05814753818b3ad6f7335",
+            "bench/scenarios.json": "c35e471501e21c1317dc389de79747d12f84400eb14f3b47123c41fb577a5e9d",
+            "bench/fixtures/quality-importer/README.md": "bfc8e7ff712976d660a2d4737a9b69b502dca2f527e94ed4f1e4ecf6a1109046",
+            "bench/fixtures/quality-importer/pyproject.toml": "4fd0f7460ccceca5e1609d1d7e3b9241f08ba8015b02e173543379c327d5a6e5",
+            "bench/fixtures/quality-importer/inventory/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+            "bench/fixtures/quality-importer/inventory/parser.py": "70496e7ee2d569d62b7a0a4f8c2c3ff08d76dc7efa39f05ffb9cd965917d7373",
+            "bench/fixtures/quality-importer/inventory/ledger.py": "5b2510b29e2e939890a22ffd84ef045e4230ec483d2ee2eba97766317013e34d",
+            "bench/fixtures/quality-importer/inventory/importer.py": "4c51deb4b7fce2080dfeb4b5e68d211448614913d3f0c25cbe57d42ca65f74b3",
+            "bench/fixtures/quality-importer/tests/test_importer.py": "4cc0a083339b655669c8091ea2a8365f80f516b3818391d60aa9a3ecd71e723e",
+            "tests/benchmark-fixtures.test.mjs": "1502cd7fa1eca6aa14c1fba4bba447546e948ec888d2534d826b80e91cab8469",
+            "tests/skills.test.mjs": "41d94cb18abe6ec48526102841e92817fe593b59d575288f199d16bd1e0cbee8",
+            "skills/catalog.json": "eab1bbb8db49d68c723b21ed8043a2fe992d9d76bc0d3bdc91de4a4956e691f3",
+            "skills/test-design/SKILL.md": "19503c4df61d4f8eaa3ca1a99c7f9fa9c099f59905fa8217bdbc97ee51d0aa20",
+            "skills/change-review/SKILL.md": "b7701575d21b186eceae6e6f5a84608ff900c5b1721f7663a8401ab5ef77ee33",
+            ".work/scopeway/runs/run-1796372658386-806a4121/receipt.json": "3114d7ba673d0868dceaae4757198903f18d7e44b1002bd12a8238a6c3fe5153"
+          }
+        }
+      }
+    },
+    {
+      "revision": 4,
+      "at": "2026-12-04T08:26:22.882Z",
+      "actor": "coordinator",
+      "action": "complete",
+      "summary": "Hardened suite classification, quality verdicts and archived benchmark handling.",
+      "nextAction": "Run node bin/scopeway.mjs bench plan --scenario quality-importer --repetitions 2 to review a future counterbalanced plan.",
+      "details": {
+        "acceptanceIdentity": "83d850b6c98472c4f15a0412b22e32de1c4ec3e079f37248f68cc43b8b99b854",
+        "submissionAt": "2026-12-04T08:26:22.573Z"
+      }
+    }
+  ],
+  "createdAt": "2026-12-04T08:26:22.315Z",
+  "updatedAt": "2026-12-04T08:26:22.882Z"
+}

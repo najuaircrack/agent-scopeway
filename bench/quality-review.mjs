@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execute} from '../src/commands.mjs';
+import {runQualitySuite} from './quality/runner.mjs';
 import {assert,digest,ensure,id,packageRoot,readJson,safePath,snapshot,writeAtomic} from '../src/lib.mjs';
 
 const arms = ['baseline','treatment'];
@@ -177,7 +178,11 @@ export async function reviewQuality(comparisonId, {root=packageRoot()}={}) {
     assert(!result.timedOut && !result.signal && (!result.processTreeTermination?.required || result.processTreeTermination.confirmed), 'A bounded audit command did not stop normally; preserve scratch and inspect its owner');
     return result;
   };
-  const suite = async (label,directory) => run(label,'node',['--test','--test-concurrency=1','test/jobs.test.mjs'],directory);
+  const suite = async (label,directory) => {
+    const result = await runQualitySuite({language:'javascript',testDirectory:'test',testExtension:'.mjs'},directory);
+    writeAtomic(root,`${scratchRelative}/receipts/${String(++sequence).padStart(3,'0')}-${label}.json`,result);
+    return result;
+  };
   const inputs = {}, suites = {}, originals = {};
   for(const arm of arms) {
     const patchFile = safePath(evidence,`${arm}.patch`,{allowMissing:false});
@@ -208,12 +213,12 @@ export async function reviewQuality(comparisonId, {root=packageRoot()}={}) {
   for(const arm of arms) {
     const produced = safePath(scratch,`produced/${arm}`);
     const ownRun = await suite(`${arm}-produced`,produced);
-    assert(ownRun.exitCode === 0,'An unchanged agent test suite rejected its produced code');
+    assert(ownRun.suiteOutcome === 'passed','An unchanged agent suite did not execute passing tests on its produced code');
     const reference = safePath(scratch,`reference/${arm}`); copyFixture(fixture,reference);
     fs.writeFileSync(safePath(reference,'src/jobs.mjs'),referenceSource);
     fs.writeFileSync(safePath(reference,'test/jobs.test.mjs'),suites[arm]);
     const referenceRun = await suite(`${arm}-reference`,reference);
-    assert(referenceRun.exitCode === 0,'A test suite rejected the independent correct reference');
+    assert(referenceRun.suiteOutcome === 'passed','An unchanged agent suite did not execute passing tests on the reference');
     controls[arm] = {producedCodePassed:true,independentReferencePassed:true,unchangedTestSha256:digest(suites[arm])};
   }
   const cases = [];
@@ -236,12 +241,13 @@ export async function reviewQuality(comparisonId, {root=packageRoot()}={}) {
       fs.writeFileSync(safePath(target,'src/jobs.mjs'),definition.source);
       fs.writeFileSync(safePath(target,'test/jobs.test.mjs'),suites[arm]);
       const checked = await suite(`${definition.id}-${arm}`,target);
-      assert(checked.exitCode === 0 || checked.exitCode === 1,'An agent suite returned an unsupported execution failure');
-      result[arm] = {detected:checked.exitCode === 1,exitCode:checked.exitCode,testSha256:digest(fs.readFileSync(safePath(target,'test/jobs.test.mjs')))};
+      const detected={passed:false,'assertion-failed':true}[checked.suiteOutcome]??null;
+      result[arm] = {detected,
+        exitCode:checked.exitCode,suiteOutcome:checked.suiteOutcome,testSha256:digest(fs.readFileSync(safePath(target,'test/jobs.test.mjs')))};
       assert(result[arm].testSha256 === inputs[arm].testSha256,'An agent suite changed during the audit');
     }
     cases.push(result);
-    process.stdout.write(`${definition.id}: baseline ${result.baseline.detected?'detected':'missed'}, treatment ${result.treatment.detected?'detected':'missed'}\n`);
+    process.stdout.write(`${definition.id}: baseline ${result.baseline.suiteOutcome}, treatment ${result.treatment.suiteOutcome}\n`);
   }
   const originalCase = cases.find(value=>value.id === 'original-defect');
   for(const arm of arms) {
@@ -249,16 +255,19 @@ export async function reviewQuality(comparisonId, {root=packageRoot()}={}) {
     controls[arm].originalDefectRejected = true;
     if(originals[arm]) assert(JSON.stringify(snapshot(originals[arm].root,fixtureFiles)) === JSON.stringify(originals[arm].identity),'Original comparison files changed during review');
   }
-  const summary = {selectedDefectVariants:cases.length,baselineDetected:cases.filter(value=>value.baseline.detected).length,treatmentDetected:cases.filter(value=>value.treatment.detected).length,bothDetected:cases.filter(value=>value.baseline.detected&&value.treatment.detected).map(value=>value.id),baselineOnly:cases.filter(value=>value.baseline.detected&&!value.treatment.detected).map(value=>value.id),treatmentOnly:cases.filter(value=>!value.baseline.detected&&value.treatment.detected).map(value=>value.id),neitherDetected:cases.filter(value=>!value.baseline.detected&&!value.treatment.detected).map(value=>value.id)};
+  const total = arm => cases.some(value=>value[arm].detected===null) ? null : cases.filter(value=>value[arm].detected).length;
+  const joint = (baseline,treatment) => cases.filter(value=>value.baseline.detected===baseline&&value.treatment.detected===treatment).map(value=>value.id);
+  const summary = {selectedDefectVariants:cases.length,baselineDetected:total('baseline'),treatmentDetected:total('treatment'),
+    bothDetected:joint(true,true),baselineOnly:joint(true,false),treatmentOnly:joint(false,true),neitherDetected:joint(false,false),
+    unscored:cases.filter(value=>arms.some(arm=>value[arm].detected===null)).map(value=>value.id)};
   const report = {schemaVersion:1,kind:'supplemental-test-strength-review',comparisonId,reviewedAt:new Date().toISOString(),postHoc:true,blinded:false,preRegistered:false,scriptSha256:digest(fs.readFileSync(fileURLToPath(import.meta.url))),referenceSha256:digest(referenceSource),contractSha256:digest(fs.readFileSync(safePath(fixture,'README.md'))),environment:{node:process.version,platform:process.platform,serial:true,perProcessTimeoutMs:timeoutMs},reproduce:`node bench/quality-review.mjs ${comparisonId}`,inputs,controls,originalWorkspacesVerifiedUnchanged:arms.every(arm=>Boolean(originals[arm])),summary,cases,limits:['Both original patches were inspected before selecting these cases; this audit is post-hoc, not blinded or pre-registered.','These are hand-selected documented defect variants, not an exhaustive or representative population of defects; counts are descriptive only.','Each suite runs unchanged on the same correct reference and same independently validated buggy variants. Passing produced code and reference and rejecting the original defect are required controls.','This measures selected regression-test sensitivity. It does not establish a general implementation-quality ranking, agent superiority, or an efficiency gain.','No score uses source length, comment count, number of tests, stylistic preference or duplicated assertions.','The Unicode case checks input-order independence for distinct collation-equivalent IDs. It does not prescribe a universal locale or Unicode sorting policy.']};
   writeAtomic(root,`${scratchRelative}/summary.json`,report);
-  writeAtomic(root,`${evidenceRelative}/quality.json`,report);
-  return report;
+  return {...report,receipt:`${scratchRelative}/summary.json`};
 }
 
 if(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const report = await reviewQuality(process.argv[2] ?? 'prepared-pilot-20261203');
-    process.stdout.write(JSON.stringify({comparisonId:report.comparisonId,summary:report.summary})+'\n');
+    process.stdout.write(JSON.stringify({comparisonId:report.comparisonId,summary:report.summary,receipt:report.receipt})+'\n');
   } catch(error) { process.stderr.write(error.message+'\n'); process.exitCode = 1; }
 }

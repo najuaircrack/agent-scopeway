@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execute} from '../src/commands.mjs';
 import {packageRoot,within,snapshot} from '../src/lib.mjs';
-import {definitions,writeFiles,probe,gradeImporter,auditQuality} from '../bench/quality/runner.mjs';
+import {definitions,writeFiles,probe,gradeImporter,auditQuality,runQualitySuite} from '../bench/quality/runner.mjs';
+import {qualityStudy,qualityVerdict} from '../bench/quality-benchmark.mjs';
 
 const base=path.join(packageRoot(),'.work/quality-tests');
 function fixture(t,definition) {
@@ -64,4 +65,70 @@ test('a false-positive suite cannot earn regression-strength credit and source o
   assert.equal(report.summary.treatment.familyBalancedPercent,null);
   assert.equal(report.cases[0].treatment.detected,null);
   assert.equal(report.originalOutputsUnchanged,true);
+});
+
+test('a mutant that crashes the test leaves its family and arm unscored',async t=>{
+  const fullDefinition=definitions['contract-change'];
+  const definition={...fullDefinition,families:[fullDefinition.families[0]],mutants:[fullDefinition.mutants[0]]};
+  const baseline=fixture(t,definition),treatment=fixture(t,definition);
+  const importStatements="import test from 'node:test'; import assert from 'node:assert/strict'; import {quoteProduct} from '../src/catalog.mjs';";
+  const quote="const quote = quoteProduct({x:{priceMinor:10,currency:'USD'}},'x');";
+  for(const root of [baseline,treatment])writeFiles(root,definition.reference);
+  writeFiles(baseline,{'test/basket.test.mjs':importStatements+"test('quotation',()=>{"+quote+
+    "assert.equal(quote.amountMinor,10); if ('amount' in quote) throw new Error('unexpected test error');});\n"+
+    "test('producer call',()=>{"+quote+"if (quote.amountMinor === undefined) throw new Error('missing public amount');});\n"});
+  writeFiles(treatment,{'test/basket.test.mjs':importStatements+"test('quotation',()=>{"+quote+
+    "assert.deepEqual(quote,{sku:'x',amountMinor:10,currency:'USD'});});\n"});
+  const report=await auditQuality(definition,[{arm:'baseline',root:baseline},{arm:'treatment',root:treatment}]);
+  assert.equal(report.controls.baseline.originalDefectRejected,true);
+  assert.equal(report.controls.baseline.suiteOutcomes.original,'mixed-failure');
+  assert.equal(report.cases[0].baseline.exitCode,1);
+  assert.equal(report.cases[0].baseline.suiteOutcome,'unscored');
+  assert.equal(report.cases[0].baseline.detected,null);
+  assert.equal(report.families[0].baseline,null);
+  assert.equal(report.summary.baseline.familyBalancedPercent,null);
+  assert.equal(report.summary.treatment.familyBalancedPercent,100);
+});
+
+test('empty and skipped JavaScript files cannot satisfy a suite control',async t=>{
+  const definition={...definitions['contract-change'],testDirectory:'audit-tests'};
+  const root=fixture(t,definition);
+  assert.equal((await runQualitySuite(definition,root)).suiteOutcome,'unscored');
+  const file='audit-tests/example.test.mjs';
+  writeFiles(root,{[file]:'export {};\n'});
+  assert.equal((await runQualitySuite(definition,root)).suiteOutcome,'unscored');
+  writeFiles(root,{[file]:"import test from 'node:test'; test.skip('skip',()=>{});\n"});
+  assert.equal((await runQualitySuite(definition,root)).suiteOutcome,'unscored');
+});
+
+test('Python assertion failures are scored while exceptions and skipped suites are not',async t=>{
+  if(!await pythonAvailable(t))return;
+  const definition={...definitions['quality-importer'],testDirectory:'audit_tests'};
+  const root=fixture(t,definition),file='audit_tests/test_quality.py';
+  const outcome=async source=>{
+    writeFiles(root,{[file]:source});
+    return (await runQualitySuite(definition,root)).suiteOutcome;
+  };
+  assert.equal(await outcome('import unittest\nclass Suite(unittest.TestCase):\n    def test_query(self):\n        self.assertEqual(1, 2)\n'),'assertion-failed');
+  assert.equal(await outcome('import unittest\nclass Suite(unittest.TestCase):\n    def test_query(self):\n        raise RuntimeError("test setup failed")\n'),'unscored');
+  assert.equal(await outcome('import unittest\nclass Suite(unittest.TestCase):\n    def test_query(self):\n        self.assertEqual(1, 2)\n    def test_other(self):\n        raise RuntimeError("test setup failed")\n'),'mixed-failure');
+  assert.equal(await outcome('import unittest\nclass Suite(unittest.TestCase):\n    @unittest.skip("no executable case")\n    def test_query(self):\n        self.assertEqual(1, 2)\n'),'unscored');
+});
+
+test('an archived trial ID is rejected before any live process starts',async ()=>{
+  await assert.rejects(qualityStudy({id:'quality-importer-agentrouter-20261204',live:true,profile:'agentrouter',
+    model:'gpt-6.1-sol',effort:'max',maxSessions:2,timeoutMs:900000},
+  {executeStudy:()=>assert.fail('An archived run ID reached the live runner')}),/Benchmark evidence already exists/);
+});
+
+test('incomplete evaluation cannot award a quality win or be treated as a zero score',()=>{
+  const valid={accepted:true,quality:{cases:[{passed:true}]}};
+  const rejected={accepted:false,quality:{cases:[{passed:false}]}};
+  const untested={accepted:false,criteria:[{status:'untested'}]};
+  assert.equal(qualityVerdict(valid,untested),'implementation-comparison-unscored');
+  assert.equal(qualityVerdict(valid,rejected),'baseline-required-behavior');
+  const scored={eligible:true,familyBalancedPercent:100};
+  const incomplete={eligible:true,familyBalancedPercent:null};
+  assert.equal(qualityVerdict(valid,valid,{baseline:incomplete,treatment:scored}),'implementation-tie-regression-comparison-unscored');
+  assert.equal(qualityVerdict(valid,valid,{baseline:scored,treatment:scored}),'tie-on-measured-quality');
 });
