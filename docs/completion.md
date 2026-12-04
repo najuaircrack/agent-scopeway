@@ -4,11 +4,13 @@ Agent Scopeway `0.1.0` is a local release candidate. It is an independent Node.j
 
 ## Delivered scope
 
-Four independent research scopes produced 254 conditional rules: 60 engineering, 80 workflow, 44 security and 70 design/skills. The capability and design coverage maps retain the extraction decisions and all 21 reusable interaction principles. Nine original core skills and four optional domain skills use one task engine and a pinned provenance catalog. Working code takes priority over comment volume.
+The toolkit includes 254 conditional rules across engineering, workflow, security, and design. Its skill catalog records which entries Scopeway wrote and which are based on pinned upstream sources. [Skill toolkit](skills/toolkit.md)
 
 The local CLI implements discovery, bounded context and source search, optional relative-import navigation, resumable acceptance and amendments, cooperative ownership, command receipts, resource limits, recoverable installation and optional repository adapters. Lifecycle checks preserve existing instructions, application lockfiles, custom configuration and unrelated edits. Optional public role import validates retained source, license, metadata and collisions before publishing managed files.
 
-## Verification boundary
+## Historical verification
+
+The following observations describe the original release candidate and its early pilot studies. See the benchmark index for later cases. Current local checks use `npm test` and `npm run check`. [Early verification record](https://github.com/najuaircrack/agent-scopeway/blob/45fe539/docs/completion.md) · [Benchmark evidence](benchmarks/README.md)
 
 | Check | Observed result |
 | --- | --- |
@@ -22,7 +24,7 @@ The local CLI implements discovery, bounded context and source search, optional 
 | Codex task comparisons | Two completed independent baseline/treatment pairs, with frozen inputs, held-out grading and retained patches. Both arms passed all required behavior in both pairs. |
 | Agent output quality | Both implementations pass required behavior. In a post-hoc audit of 25 selected faulty variants, unchanged baseline tests catch 24 and treatment tests catch 18; this is selected regression sensitivity, not an overall quality score. |
 
-The [benchmark report](benchmarks/pilot.md) retains both unfavorable results and the [methodology](benchmarks/methodology.md) defines the setup exclusion. The latest pair prepared both folders before either agent started. Scopeway took about 68% more reported tokens and 76% more task-plus-grading time on that small fix. No general quality, speed or cost improvement is established.
+The prepared pagination pilot started both sessions after setup. Scopeway used about 68% more reported tokens and 76% more task-plus-grading time on that fix. The report retains both unfavorable results. [Pilot report](benchmarks/pilot.md) · [Methodology](benchmarks/methodology.md)
 
 ## Compatibility
 
@@ -34,9 +36,9 @@ The [benchmark report](benchmarks/pilot.md) retains both unfavorable results and
 | Claude Code, Cursor, GitHub Copilot | Opt-in repository files and lifecycle tested; actual client loading remains untested. |
 | Other languages | Manifest/source routing implemented. Only Node scripts become automatic executable command registrations; other checks need observed project configuration. |
 | Static graph | Supported relative JavaScript/TypeScript imports only; aliases and runtime dispatch are not inferred. |
-| Local static landing pages | Two original designs, matched desktop/short-laptop/phone observations and ten independent browser checks per page; both generation sessions timed out. See the [landing comparison](benchmarks/landing-review.md). |
+| Design comparison | A matched browser and blinded review protocol is ready for a future study. See the [design comparison protocol](benchmarks/design-comparison.md). |
 | Explicit instruction conformance | Proof-bound task completion, current registered receipts and an unfamiliar rendered data/geometry example with rejected fault controls. The installed runtime is exercised; this does not authenticate arbitrary agents or certify all intent. See the [conformance report](benchmarks/conformance.md). |
-| Physical devices and production services | Not established by the local toolkit or landing-page review. |
+| Physical devices and production services | Verification is limited to local environments. |
 
 Local files, role labels, ownership claims, hashes and command receipts support cooperative coordination. They do not authenticate an adversarial local writer, isolate a process, grant permission or supply a lock across independent machines.
 

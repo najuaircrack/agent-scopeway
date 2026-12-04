@@ -72,6 +72,17 @@ test('discovery excludes protected data, task history and declared outputs befor
   assert.throws(() => inventory(root, { paths: ['../'] }), /Unsafe|escapes/);
 });
 
+test('npm discovery preserves script case and avoids root and workspace command collisions', t => {
+  const root = fixture(t);
+  write(root, 'package.json', { scripts: { 'Test': 'node first.mjs', 'test': 'node second.mjs', 'app:test': 'node third.mjs' } });
+  write(root, 'app/package.json', { scripts: { test: 'node fourth.mjs' } });
+  const result = discover(root);
+  assert.doesNotThrow(() => createConfig(root, result));
+  assert.deepEqual(Object.values(result.commands).map(command => [command.cwd, command.args[1]]).sort(),
+    [['.', 'Test'], ['.', 'app:test'], ['.', 'test'], ['app', 'test']].sort());
+  assert.deepEqual(discover(root).commands, result.commands);
+});
+
 test('bounded inventories report incomplete file, depth and oversized-file coverage', t => {
   const root = fixture(t);
   write(root, 'a.mjs', 'export const a = 1;');

@@ -313,7 +313,7 @@ function amendTask(root, task, payload, config) {
   if (payload.dependsOn !== undefined) task.dependsOn = unique(payload.dependsOn, 'dependencies', id);
   if (payload.criteria !== undefined) {
     const next = criteriaFrom(payload.criteria, task.criteria);
-    const removesProof = task.criteria.some(previous => previous.proof && next.some(item => item.id === previous.id && !item.proof));
+    const removesProof = task.criteria.some(previous => previous.proof && !next.some(item => item.id === previous.id && item.proof));
     assert(!removesProof || payload.allowProofRemoval === true, 'Proof removal requires explicit allowProofRemoval and the authorizing amendment reason');
     task.criteria = next;
   }

@@ -4,6 +4,7 @@ import {performance} from 'node:perf_hooks';
 import {fileURLToPath} from 'node:url';
 import {execute} from '../src/commands.mjs';
 import {assert,digest,id,packageRoot,readJson,safePath,writeAtomic} from '../src/lib.mjs';
+import {benchmarkEvaluatorIdentity} from '../src/bench.mjs';
 import {auditQuality,definitions} from './quality/runner.mjs';
 
 const armOrder=['baseline','treatment'];
@@ -20,9 +21,10 @@ function commands(events) {
     unknownExit:calls.filter(call=>!Number.isInteger(call.exit_code)).length,scopewayActions:actions};
 }
 
-export function pairedAnalytics(arms) {
+export function pairedAnalytics(arms,regression) {
   const baseline=arms.baseline,treatment=arms.treatment;
-  const comparable=armOrder.every(arm=>arms[arm]?.execution==='completed'&&arms[arm].normalTest?.passed===true&&arms[arm].behavior?.accepted===true);
+  const comparable=armOrder.every(arm=>arms[arm]?.execution==='completed'&&arms[arm].normalTest?.passed===true&&
+    arms[arm].behavior?.accepted===true&&regression?.arms[arm]?.eligible===true);
   const difference=(before,after)=>{
     if(!comparable||!Number.isFinite(before)||!Number.isFinite(after))return null;
     return {difference:after-before,percent:before>0?Number(((after-before)/before*100).toFixed(2)):null};
@@ -103,7 +105,17 @@ export async function pairedReport(root,runId,protocolCommit) {
   assert(manifest.id===runId&&manifest.status!=='running'&&manifest.plan.repetitions===1&&manifest.plan.scenarios.length===1,
     'Wait for the single-pair benchmark to finish before grading');
   const scenario=manifest.plan.scenarios[0].id,definition=definitions[scenario];
-  assert(definition&&manifest.plan.sessions===2,'Choose a quality scenario with exactly two planned sessions');
+  assert(definition?.language==='javascript'&&manifest.plan.sessions===2,'Choose a JavaScript quality scenario with exactly two planned sessions');
+  const evaluatorIdentity=benchmarkEvaluatorIdentity(root);
+  assert(JSON.stringify(evaluatorIdentity)===JSON.stringify(manifest.evaluatorIdentity),'The evaluator differs from its pre-execution identity');
+  const revision=await execute('git',['rev-parse','--verify',protocolCommit+'^{commit}'],{cwd:root,timeoutMs:10000});
+  const commit=revision.output.trim();
+  assert(revision.exitCode===0&&commit===manifest.protocolRevision,'The protocol revision differs from the recorded starting commit');
+  const files=[...Object.keys(evaluatorIdentity),...Object.keys(manifest.fixtureHashes[scenario]).map(file=>definition.fixture+'/'+file)];
+  const tracked=await execute('git',['ls-tree','-r','--name-only',commit,'--',...files],{cwd:root,timeoutMs:10000});
+  assert(tracked.exitCode===0&&files.every(file=>tracked.output.split(/\r?\n/).includes(file)),'The protocol commit omits fixture or evaluator files');
+  const diff=await execute('git',['diff','--quiet','--no-ext-diff',commit,'--',...files],{cwd:root,timeoutMs:10000});
+  assert(diff.exitCode===0,'The evaluator or fixture differs from the specified protocol commit');
   const arms={baseline:null,treatment:null},candidates=[];
   for(const run of manifest.runs) {
     assert(armOrder.includes(run.arm)&&arms[run.arm]===null&&run.workRelative===`.work/scopeway/benchmarks/${runId}/${scenario}-1/${run.arm}`,
@@ -134,12 +146,17 @@ export async function pairedReport(root,runId,protocolCommit) {
     conditions:{model:manifest.environment.model,effort:manifest.environment.effort,profile:manifest.environment.profile,
       timeoutMs:manifest.plan.timeoutMs,plannedSessions:manifest.plan.sessions,attemptOrder:manifest.runs.map(run=>run.arm),
       preparedBeforeBoth:manifest.preparations[0].completedBeforeAgentRun,cliVersion:manifest.cliVersion,
-      promptSha256:manifest.promptSha256[scenario],startingFiles:manifest.fixtureHashes[scenario]},
-    arms,paired:pairedAnalytics(arms),regression};
+      promptSha256:manifest.promptSha256[scenario],startingFiles:manifest.fixtureHashes[scenario],evaluatorIdentity},
+    arms,paired:pairedAnalytics(arms,regression),regression};
+  assert(JSON.stringify(benchmarkEvaluatorIdentity(root))===JSON.stringify(evaluatorIdentity),'The evaluator changed during grading');
   assert(!privateText.test(JSON.stringify(observed)),'Public report needs privacy review');
   for(const {file,patch} of exports)writeAtomic(root,`${directory}/${file}`,patch);
   if(exports.length)writeAtomic(root,`${directory}/.gitattributes`,'*.patch -text\n');
   writeAtomic(root,`${directory}/results.json`,observed);
+  writeAtomic(root,`.work/scopeway/benchmarks/${runId}/public-report-receipt.json`,{
+    resultsSha256:digest(fs.readFileSync(safePath(root,`${directory}/results.json`))),
+    patches:Object.fromEntries(exports.map(({file,patch})=>[file,digest(patch)]))
+  });
   return observed;
 }
 
@@ -155,6 +172,14 @@ export function verifyPairEvidence(root,runId,protocolCommit) {
   assert(['model','effort','profile'].every(key=>report.conditions[key]===manifest.environment[key])&&
     report.conditions.timeoutMs===manifest.plan.timeoutMs&&report.conditions.plannedSessions===manifest.plan.sessions,'Settings mismatch');
   assert(JSON.stringify(report.conditions.attemptOrder)===JSON.stringify(manifest.runs.map(run=>run.arm)),'Attempt order mismatch');
+  if(manifest.evaluatorIdentity){
+    const exported=readJson(root,`.work/scopeway/benchmarks/${runId}/public-report-receipt.json`);
+    assert(JSON.stringify(report.conditions.evaluatorIdentity)===JSON.stringify(manifest.evaluatorIdentity)&&
+      exported.resultsSha256===digest(fs.readFileSync(safePath(root,`${directory}/results.json`))),
+    'Published report diverges from the retained evaluator or export receipt');
+    assert(armOrder.every(arm=>!report.arms[arm]?.patch||exported.patches[arm+'.patch']===report.arms[arm].patch.sha256),
+      'Published patch was not recorded in the export receipt');
+  }
   for(const run of manifest.runs) {
     const {normalTest,patch,...published}=report.arms[run.arm];
     const {normalTest:unusedTest,patch:unusedPatch,...recorded}=summarize(run);
@@ -175,7 +200,9 @@ export function verifyPairEvidence(root,runId,protocolCommit) {
     assert(JSON.stringify(report.regression)===JSON.stringify(regressionSummary(readJson(root,audit.receipt),audit.elapsedMs)),
       'Regression measurements differ from the retained audit');
   }
-  assert(JSON.stringify(report.paired)===JSON.stringify(pairedAnalytics(report.arms)),'Paired analytics were not derived from reported observations');
+  const historicalControls={arms:{baseline:{eligible:true},treatment:{eligible:true}}};
+  assert(JSON.stringify(report.paired)===JSON.stringify(pairedAnalytics(report.arms,manifest.evaluatorIdentity?report.regression:historicalControls)),
+    'Paired analytics were not derived from reported observations');
   return {id:runId,verified:true,attempted:manifest.runs.length,completeAcceptedPair:report.paired.completeAcceptedPair};
 }
 

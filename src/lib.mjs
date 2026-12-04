@@ -54,6 +54,20 @@ export function readJson(root, relative, maximum = 4 * 1024 * 1024) {
   catch (error) { throw new Error(`Invalid JSON ${relative}: ${error.message}`); }
 }
 
+function replaceAtomic(root, relative, temporary, target) {
+  const delays = [15, 30, 60, 120, 240];
+  for (let attempt = 0; ; attempt++) {
+    safePath(root, relative);
+    try {
+      fs.renameSync(temporary, target);
+      return;
+    } catch (error) {
+      if (attempt === delays.length || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delays[attempt]);
+    }
+  }
+}
+
 export function writeAtomic(root, relative, value) {
   const target = safePath(root, relative);
   ensure(path.dirname(target));
@@ -61,7 +75,7 @@ export function writeAtomic(root, relative, value) {
   const descriptor = fs.openSync(temporary, 'wx', 0o600);
   try { fs.writeFileSync(descriptor, typeof value === 'string' ? value : json(value)); fs.fsyncSync(descriptor); }
   finally { fs.closeSync(descriptor); }
-  try { safePath(root, relative); fs.renameSync(temporary, target); }
+  try { replaceAtomic(root, relative, temporary, target); }
   finally { if (exists(temporary)) fs.rmSync(temporary, { force: true }); }
 }
 

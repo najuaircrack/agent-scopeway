@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "A portable, evidence-first workflow for coding agents",
   "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/najuaircrack/agent-scopeway.git" },
+  "bugs": { "url": "https://github.com/najuaircrack/agent-scopeway/issues" },
   "type": "module",
   "bin": { "scopeway": "bin/scopeway.mjs" },
   "engines": { "node": ">=22" },

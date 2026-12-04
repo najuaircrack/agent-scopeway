@@ -87,7 +87,7 @@ export async function qualityStudy(options,{executeStudy=runBenchmark}={}) {
   assert(JSON.stringify(snapshot(repository,evaluatorFiles))===JSON.stringify(evaluatorIdentity),
     'Quality evaluator inputs changed during execution; retain the run without a quality verdict');
   const before=manifest.runs.find(run=>run.arm==='baseline'),after=manifest.runs.find(run=>run.arm==='treatment');
-  const candidates=manifest.runs.map(run=>({arm:run.arm,root:path.join(repository,run.workRelative)}));
+  const candidates=[before,after].map(run=>({arm:run.arm,root:path.join(repository,run.workRelative)}));
   const quality=manifest.runs.every(run=>measuredAcceptance(run.acceptance))
     ? await auditQuality(definitions['quality-importer'],candidates,{output:`${directory}/regression-strength.json`,postHoc:false})
     : null;
@@ -103,7 +103,7 @@ export async function qualityStudy(options,{executeStudy=runBenchmark}={}) {
   }
   const final={...skeleton,status:'completed',quality:{verdict,controls:quality?.controls??null,regression:quality?.summary??null,families:quality?.families??null,criticalFailures:Object.fromEntries(manifest.runs.map(run=>[run.arm,run.acceptance.quality?.criticalFailures??null]))},artifact,
     sourceReview:{status:'pending-coordinator-review',method:'Nonblind review of frozen delivered source; no repairs or taste score.'},
-    limits:['One standard-library Python task and one baseline-first pair are not a general agent-quality ranking.','Selected fault families were frozen before the fresh sessions; their mean is a test-strength metric, not a universal code-quality score.','Token counts, time, test counts and code size are secondary observations and do not offset a failed requirement or critical fault.']};
+    limits:['One standard-library Python task and one matched pair are an exploratory comparison.','Selected fault families were frozen before the fresh sessions; their mean describes test strength on those faults.','Token counts, time, test counts and code size are secondary observations and do not offset a failed requirement or critical fault.']};
   assert(!privateText.test(JSON.stringify(final)),'Public quality report needs redaction of local information');
   writeAtomic(repository,`${directory}/quality.json`,final);
   return {id:runId,status:final.status,verdict,implementation:manifest.runs.map(run=>({arm:run.arm,accepted:run.acceptance.accepted,criteria:run.acceptance.criteria})),regression:final.quality.regression,sourceReview:final.sourceReview};

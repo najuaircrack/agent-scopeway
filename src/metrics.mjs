@@ -43,14 +43,23 @@ export function compareEvaluations(baseline, treatment) {
 }
 
 export function aggregateRuns(runs) {
+  const known=run=>typeof run.acceptance?.accepted==='boolean'&&run.acceptance.evaluated!==false&&
+    !run.acceptance.criteria?.some(criterion=>criterion.status==='untested');
+  const measured=value=>Number.isFinite(value)&&value>=0;
   const arms = {};
   for (const arm of ['baseline','treatment']) {
     const selected = runs.filter(run => run.arm === arm);
-    const accepted = selected.filter(run => run.acceptance?.accepted === true).length;
-    const usageComplete = selected.length > 0 && selected.every(run => run.usage?.complete);
-    const elapsedMs = selected.reduce((sum, run) => sum + (run.elapsedMs ?? 0) + (run.evaluationMs ?? 0), 0);
+    const evaluated = selected.filter(known);
+    const accepted = evaluated.filter(run => run.acceptance.accepted).length;
+    const usageComplete = selected.length > 0 && selected.every(run => run.usage?.complete&&measured(run.usage.input_tokens)&&measured(run.usage.output_tokens));
+    const elapsedMs = selected.length && selected.every(run => measured(run.elapsedMs))
+      ? selected.reduce((sum, run) => sum + run.elapsedMs, 0) : null;
+    const evaluationMs = selected.length && selected.every(run => measured(run.evaluationMs))
+      ? selected.reduce((sum, run) => sum + run.evaluationMs, 0) : null;
     const totalTokens = usageComplete ? selected.reduce((sum, run) => sum + run.usage.input_tokens + run.usage.output_tokens, 0) : null;
-    arms[arm] = { attempted: selected.length, accepted, acceptanceRate: selected.length ? accepted / selected.length : null, usageComplete, totalTokens, elapsedMs, tokensPerAccepted: usageComplete && accepted ? totalTokens / accepted : null, msPerAccepted: accepted ? elapsedMs / accepted : null };
+    arms[arm] = { attempted:selected.length, evaluated:evaluated.length, ungraded:selected.length-evaluated.length,
+      accepted, acceptanceRate:evaluated.length?accepted/evaluated.length:null, usageComplete, totalTokens, elapsedMs, evaluationMs,
+      tokensPerAccepted:usageComplete&&accepted?totalTokens/accepted:null, msPerAccepted:elapsedMs!==null&&accepted?elapsedMs/accepted:null };
   }
   const matches=new Map();
   let identitiesValid=true;
@@ -64,16 +73,15 @@ export function aggregateRuns(runs) {
   }
   const pairs=[...matches.values()];
   const matched=identitiesValid&&pairs.length>0&&pairs.every(pair=>pair.baseline&&pair.treatment);
-  const known=value=>typeof value==='boolean';
   const comparable=matched&&arms.baseline.accepted>0&&pairs.every(({baseline,treatment})=>
-    known(baseline.acceptance?.accepted)&&baseline.acceptance.accepted===treatment.acceptance?.accepted)&&
+    known(baseline)&&known(treatment)&&baseline.acceptance.accepted===treatment.acceptance.accepted)&&
     runs.every(run=>run.execution?.status==='completed'&&!run.execution.timedOut);
   const comparison={acceptancePreserved:matched&&pairs.every(({baseline,treatment})=>
-    known(baseline.acceptance?.accepted)&&known(treatment.acceptance?.accepted)&&
+    known(baseline)&&known(treatment)&&
     (!baseline.acceptance.accepted||treatment.acceptance.accepted)),
     tokenReductionPercent:comparable&&arms.baseline.tokensPerAccepted>0&&arms.treatment.tokensPerAccepted!==null
       ?100*(1-arms.treatment.tokensPerAccepted/arms.baseline.tokensPerAccepted):null,
     elapsedReductionPercent:comparable&&arms.baseline.msPerAccepted>0&&arms.treatment.msPerAccepted!==null
       ?100*(1-arms.treatment.msPerAccepted/arms.baseline.msPerAccepted):null};
-  return { schemaVersion: 1, arms, comparison, note: 'Exploratory paired cases describe only these tasks. Failed attempts and evaluator time remain included; zero accepted tasks has no per-accepted denominator.' };
+  return { schemaVersion:2, arms, comparison, note:'Effort includes failed attempts. Acceptance rates use evaluated attempts. Agent and evaluator time are separate. Zero accepted tasks has no per-accepted denominator.' };
 }

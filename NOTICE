@@ -4,3 +4,5 @@ private repositories, private sessions, credentials, customer data and
 operational records is not distributed by this project.
 
 NVIDIA SkillSpector: skills/skill-inspector/SKILL.md is adapted from commit d695bf06922eabf07ba2c4bc0c91d4af932c512a. Copyright 2026 NVIDIA CORPORATION & AFFILIATES, Apache-2.0. Retained license, notices and modification record: skills/skill-inspector/LICENSE.txt and skills/skill-inspector/NOTICE.txt. The external scanner engine is not bundled.
+
+BoardUI and shadcn/ui: Scopeway adapts the official MIT-licensed upstream skills and their reference text. The pinned source and modification records are in skills/boardui/NOTICE.txt and skills/shadcn/NOTICE.txt. Each directory retains its upstream license.

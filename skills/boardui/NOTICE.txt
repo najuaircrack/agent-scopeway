@@ -1,0 +1,16 @@
+BoardUI skill and reference documentation
+Copyright (c) 2026 Mertcan Dundar Esmergul (BoardUI)
+Licensed under the MIT License. See LICENSE.txt for the original license.
+
+Upstream repository: https://github.com/BoardUI/boardui
+Pinned commit: c87984b6bb7cb691a1cd560e9ae2a75a7ffb6c89
+Upstream skill: plugins/boardui/skills/boardui/
+Upstream license: LICENSE (copied verbatim as LICENSE.txt)
+
+Scopeway adapted the frontmatter for its loader and replaced unpinned CLI,
+MCP, and credential activation instructions with a workflow for approved
+local project sources. The registry catalog retains all item IDs and examples.
+The four official references are included. The motion reference is unchanged.
+This distribution contains documentation and illustrative snippets. Component
+implementation sources and BoardUI Pro entitlements are provided separately
+by BoardUI.

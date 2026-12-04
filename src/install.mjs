@@ -5,7 +5,7 @@ import { assert, digest, exists, json, packageRoot, readJson, recoverLock, safeP
 import { createConfig, loadConfig, validateConfig } from './config.mjs';
 import { discover } from './discovery.mjs';
 import { validateRulePack } from './rules.mjs';
-import { toolkitDiscovery, toolkitEntrypoint } from './skills.mjs';
+import { toolkitDiscovery, toolkitEntrypoint, validateSkillCatalog, validateSkillInstructions } from './skills.mjs';
 
 const receiptPath = '.scopeway/install.json';
 const journalPath = '.scopeway/transaction.json';
@@ -182,7 +182,7 @@ function missingDirectories(root, relative) {
 }
 
 function sourceRuntime(sourceRoot, config) {
-  const files = new Map(), sources = {};
+  const files = new Map(), destinationNames = new Map(), sources = {};
   let bytesRead = 0;
   const add = (relative, destination = relative, content) => {
     assert(sourceFiles.includes(relative) || !relative.split('/').some(part => part.startsWith('.') || excludedNames.has(part.toLowerCase())) && (permittedExtensions.has(path.posix.extname(relative)) || ['LICENSE', 'NOTICE', 'COPYING', 'COPYRIGHT'].includes(path.posix.basename(relative))), `Runtime source is not an approved public file: ${relative}`);
@@ -193,6 +193,11 @@ function sourceRuntime(sourceRoot, config) {
     else bytesRead += Buffer.byteLength(text);
     sources[relative] = state.hash;
     assert(bytesRead <= maximumRuntimeBytes && files.size < 10000, 'Runtime source inventory exceeds its limit');
+    for (let name = destination; name !== '.'; name = path.posix.dirname(name)) {
+      const folded = name.toLowerCase();
+      assert(!destinationNames.has(folded) || destinationNames.get(folded) === name, `Case-equivalent runtime destinations: ${destinationNames.get(folded)} and ${name}`);
+      destinationNames.set(folded, name);
+    }
     files.set('.scopeway/runtime/' + destination, content === undefined ? text : content);
     return text;
   };
@@ -208,14 +213,14 @@ function sourceRuntime(sourceRoot, config) {
       else if (entry.isFile() && permittedExtensions.has(path.posix.extname(child))) add(child);
     }
   };
-  let version = '0.0.0-local';
-  if (exists(safePath(sourceRoot, 'package.json'))) {
-    const manifest = JSON.parse(add('package.json'));
-    assert(manifest.name === 'agent-scopeway' && typeof manifest.version === 'string', 'Source is not an Agent Scopeway package');
-    version = manifest.version;
-  }
+  const manifest = JSON.parse(add('package.json'));
+  assert(manifest.name === 'agent-scopeway' && typeof manifest.version === 'string', 'Source is not an Agent Scopeway package');
+  const version = manifest.version;
   for (const relative of sourceFiles.filter(relative => relative !== 'package.json')) if (exists(safePath(sourceRoot, relative))) add(relative);
   for (const relative of [...sourceDirectories, ...documentationDirectories]) visit(relative);
+  for (const relative of ['bin/scopeway.mjs', 'src/cli.mjs']) {
+    assert(files.has('.scopeway/runtime/' + relative), `Missing required runtime source: ${relative}`);
+  }
   const selectedRules = config.rules?.selected ?? [];
   assert(Array.isArray(selectedRules) && selectedRules.length <= 100, 'Invalid selected rule packs');
   for (const id of [...new Set(selectedRules)]) {
@@ -224,7 +229,7 @@ function sourceRuntime(sourceRoot, config) {
     if (exists(safePath(sourceRoot, relative))) {
       const pack = validateRulePack(JSON.parse(add(relative)));
       assert(pack.id === id, `Selected rule pack identity mismatch: ${id}`);
-    } else assert(!exists(safePath(sourceRoot, 'rules')), `Selected rule pack is unavailable: ${id}`);
+    } else throw new Error(`Selected rule pack is unavailable: ${id}`);
   }
   const profileDirectory = safePath(sourceRoot, 'profiles');
   if (exists(profileDirectory)) {
@@ -236,35 +241,22 @@ function sourceRuntime(sourceRoot, config) {
     }
   }
   let catalog = { schemaVersion: 1, skills: [] };
-  if (exists(safePath(sourceRoot, 'skills/catalog.json'))) {
+  if (config.skills.selected.length || exists(safePath(sourceRoot, 'skills/catalog.json'))) {
     const original = add('skills/catalog.json');
-    catalog = JSON.parse(original);
-    assert(catalog.schemaVersion === 1 && Array.isArray(catalog.skills), 'Invalid source skill catalog');
-    if (catalog.licenseFile !== undefined) {
-      assert(typeof catalog.licenseFile === 'string' && typeof catalog.licenseSha256 === 'string', 'Missing skill collection license identity');
-      const license = add('skills/' + catalog.licenseFile);
-      assert(digest(license) === catalog.licenseSha256, 'Skill collection license integrity mismatch');
-    }
-    const byId = new Map();
-    for (const skill of catalog.skills) {
-      assert(skill && typeof skill.id === 'string' && /^[a-z][a-z0-9-]+$/.test(skill.id) && skill.path === `${skill.id}/SKILL.md` && !byId.has(skill.id), 'Invalid source skill entry');
-      byId.set(skill.id, skill);
-    }
+    catalog = validateSkillCatalog(JSON.parse(original));
+    const license = add('skills/' + catalog.licenseFile);
+    assert(digest(license) === catalog.licenseSha256, 'Skill collection license integrity mismatch');
+    const byId = new Map(catalog.skills.map(skill => [skill.id, skill]));
     const selected = [...new Set(config.skills.selected)];
     catalog = { ...catalog, skills: selected.map(id => {
       const skill = byId.get(id);
       assert(skill, `Selected skill is unavailable: ${id}`);
-      const entrypoint = stateOf(sourceRoot, 'skills/' + skill.path);
-      assert(entrypoint.hash === skill.sha256, `Skill integrity mismatch: ${id}`);
-      visit('skills/' + id);
+      const instruction = add('skills/' + skill.path);
+      assert(digest(instruction) === skill.sha256, `Skill integrity mismatch: ${id}`);
+      validateSkillInstructions(skill, instruction);
       for (const support of skill.files ?? []) {
-        assert(typeof support.path === 'string' && support.path.startsWith(id + '/'), `Invalid supporting skill path: ${id}`);
         const text = add('skills/' + support.path);
         assert(digest(text) === support.sha256, `Supporting skill integrity mismatch: ${id}`);
-      }
-      for (const notice of skill.notices ?? []) {
-        assert(typeof notice === 'string' && notice, `Invalid skill notice: ${id}`);
-        add('skills/' + notice);
       }
       return skill;
     }) };
@@ -292,7 +284,20 @@ function sourceRuntime(sourceRoot, config) {
 }
 
 function nativeEntrypoint(skill) {
-  return `---\nname: scopeway-${skill.id}\ndescription: ${JSON.stringify(skill.description ?? skill.id)}\n---\n\nRead the canonical repository skill at \`.scopeway/runtime/skills/${skill.path}\` and follow it within the current user and host authority. Use the same repository task engine and owning documentation.\n`;
+  return `---\nname: scopeway-${skill.id}\ndescription: ${JSON.stringify(skill.description ?? skill.id)}\n---\n\nRun \`node tools/scopeway.mjs skills show ${skill.id}\` to verify and read the canonical instructions at \`.scopeway/runtime/skills/${skill.path}\`. Follow them within the current user and host authority.\n`;
+}
+
+function nativeCaseAlias(root, relative) {
+  let parent = root;
+  for (const name of relative.split('/')) {
+    if (!exists(parent)) return false;
+    const stat = fs.lstatSync(parent);
+    assert(!stat.isSymbolicLink(), `Linked native skill paths are not managed: ${relative}`);
+    if (!stat.isDirectory()) return false;
+    if (fs.readdirSync(parent).some(entry => entry !== name && entry.toLowerCase() === name.toLowerCase())) return true;
+    parent = path.join(parent, name);
+  }
+  return false;
 }
 
 function planIdentity(plan) {
@@ -302,9 +307,10 @@ function planIdentity(plan) {
 function prepare(rootValue, kind, options = {}) {
   const root = canonicalRoot(rootValue);
   const expected = {}, conflicts = [], preserved = [], changes = [], operations = [];
-  const protectionConfig = options.config ? validateConfig(structuredClone(options.config)) : loadConfig(root);
+  const savedConfig = loadConfig(root);
+  const requestedConfig = options.config ? validateConfig(structuredClone(options.config)) : null;
   const blocked = relative => {
-    if (!protectedPath(protectionConfig, relative)) return false;
+    if (!protectedPath(savedConfig, relative) && !(requestedConfig && protectedPath(requestedConfig, relative))) return false;
     if (!conflicts.some(conflict => conflict.path === relative)) conflicts.push({ path: relative, reason: 'Configured protected path is not inspected or managed' });
     return true;
   };
@@ -352,8 +358,8 @@ function prepare(rootValue, kind, options = {}) {
   let config = null, runtime = { files: new Map(), sources: {}, version: receipt?.package.version ?? '0.0.0-local', catalog: { skills: [] } };
   if (kind !== 'remove') {
     const currentConfig = remember('.scopeway/config.json');
-    if (options.config) config = validateConfig(structuredClone(options.config));
-    else config = !currentConfig || currentConfig.hash !== null ? protectionConfig : createConfig(root, discover(root));
+    if (requestedConfig) config = requestedConfig;
+    else config = !currentConfig || currentConfig.hash !== null ? savedConfig : createConfig(root, discover(root));
     if (options.config && currentConfig?.hash && digest(json(config)) !== currentConfig.hash) conflicts.push({ path: '.scopeway/config.json', reason: 'Existing configuration differs; merge the requested configuration explicitly' });
     runtime = sourceRuntime(canonicalRoot(options.sourceRoot ?? packageRoot()), config);
     const desired = new Map([...runtime.files].map(([relative, content]) => [relative, { mode: 'file', content }]));
@@ -364,7 +370,6 @@ function prepare(rootValue, kind, options = {}) {
     desired.set('.scopeway/config.json', { mode: 'config', content: !currentConfig || currentConfig.hash === null ? json(config) : textOf(currentConfig, '.scopeway/config.json') });
     if (config.adapters?.codex?.enabled && options.native !== false) {
       if (config.adapters.codex.skillDiscovery === 'index') {
-        assert(!runtime.catalog.skills.some(skill => skill.id === 'toolkit'), 'The toolkit skill id is reserved for compact native discovery');
         desired.set(toolkitDiscovery.path, { mode: 'file', content: toolkitEntrypoint() });
       } else for (const skill of runtime.catalog.skills) desired.set(`.agents/skills/scopeway-${skill.id}/SKILL.md`, { mode: 'file', content: nativeEntrypoint(skill) });
     }
@@ -375,8 +380,21 @@ function prepare(rootValue, kind, options = {}) {
     }
     for (const [relative, wanted] of [...desired].sort(([a], [b]) => a.localeCompare(b))) {
       assert(managedPath(relative), `Runtime destination is not managed: ${relative}`);
+      if (blocked(relative)) continue;
+      const native = relative.startsWith('.agents/skills/');
+      if (native && nativeCaseAlias(root, relative)) {
+        conflicts.push({ path: relative, reason: 'A case-equivalent path occupies the native skill destination' });
+        continue;
+      }
       const current = remember(relative), previous = prior.get(relative);
       if (!current) continue;
+      if (native && !previous && current.hash === null) {
+        const directory = safePath(root, path.posix.dirname(relative));
+        if (exists(directory) && fs.readdirSync(directory).length) {
+          conflicts.push({ path: relative, reason: 'The unowned native skill directory already contains files' });
+          continue;
+        }
+      }
       let after = textState(wanted.content), region;
       if (wanted.mode === 'block') {
         const text = textOf(current, relative), status = blockStatus(text, wanted.markers);

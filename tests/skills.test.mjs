@@ -32,12 +32,13 @@ function fixture(t) {
   return { root, directory, catalog, config, writeCatalog };
 }
 
-test('default toolkit exposes twenty-four verified skills with one pinned adaptation', () => {
+test('default toolkit exposes fifty-four verified skills with three pinned upstream adaptations', () => {
   const selected = listSkills(packageRoot());
   const all = listSkills(packageRoot(), { all: true });
-  assert.equal(selected.skills.length, 24);
-  assert.equal(all.skills.length, 24);
-  assert.ok(all.skills.filter(entry=>entry.id!=='skill-inspector').every(entry => entry.origin === 'original' && entry.license === 'MIT'));
+  assert.equal(selected.skills.length, 54);
+  assert.equal(all.skills.length, 54);
+  assert.deepEqual(all.skills.filter(entry=>entry.origin!=='original').map(entry=>entry.id).sort(),['boardui','shadcn','skill-inspector']);
+  assert.ok(all.skills.filter(entry=>entry.origin==='original').every(entry => entry.license === 'MIT'));
   const inspector=all.skills.find(entry=>entry.id==='skill-inspector');
   assert.equal(inspector.origin,'adapted');
   assert.equal(inspector.license,'Apache-2.0');

@@ -46,7 +46,7 @@ Frequent actions remain available; occasional actions can use a labeled record m
 
 For equal-height previews, allocate title, metadata, and summary space consistently. Truncation preserves essential state and accessible text; the full content remains retrievable. Do not hide the task by squeezing type. Use content-driven layout, logical spacing, shrinkable flex/grid children, and wrapping at the owning element. A two-dimensional table can have its own named scroll region instead of widening the document.
 
-Paginated lists show a range and truthful end controls. Preserve safe, shareable filters and page state in the URL; keep private input out of URLs, prefetch, and analytics. Make selection changes explicit. After removing records, recover to an available page; after navigating pages, put focus at the relevant list. Verify a middle page and a partially filled final page.
+Use navigation supported by the pagination model. Show ranges and last-page controls when the source supplies reliable data. Preserve safe, shareable filters and page state where supported. Keep private input out of URLs, prefetch, and analytics. Make selection changes explicit. Check exhaustion, recovery after removing the last record on a page, and focus after navigation.
 
 ## Data graphics and truthful content
 
