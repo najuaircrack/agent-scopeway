@@ -8,6 +8,8 @@
   --hairline: oklch(0.905 0.005 85);
   --ink: oklch(0.185 0.008 var(--brand-hue));
   --ink-secondary: oklch(0.46 0.01 var(--brand-hue));
+  --scrollbar-thumb: oklch(0.185 0.008 var(--brand-hue) / 0.22);
+  --scrollbar-thumb-hover: oklch(0.185 0.008 var(--brand-hue) / 0.38);
   --accent: oklch(0.51 0.165 var(--brand-hue));
   --accent-hover: oklch(0.45 0.165 var(--brand-hue));
   --danger-ink: oklch(0.48 0.17 25);
@@ -41,6 +43,8 @@
   --hairline: oklch(0.285 0.007 260);
   --ink: oklch(0.955 0.004 260);
   --ink-secondary: oklch(0.68 0.008 260);
+  --scrollbar-thumb: oklch(0.955 0.004 260 / 0.2);
+  --scrollbar-thumb-hover: oklch(0.955 0.004 260 / 0.36);
   --accent: oklch(0.66 0.155 254);
   --accent-hover: oklch(0.72 0.15 254);
   --danger-ink: oklch(0.78 0.14 25);
@@ -136,4 +140,37 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hig-btn-primary, .hig-btn-secondary, .hig-row { transition: none; }
+}
+
+/* Intentional Scrollbar Styling (W3C CSS Scrollbars Level 1 + WebKit refinement) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.hig-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }

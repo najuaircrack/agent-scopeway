@@ -20,12 +20,14 @@
     "Follow an 8pt spacing grid (4, 8, 12, 16, 24, 32px) with hairline dividers instead of nested cards-inside-cards",
     "Use font-variant-numeric: tabular-nums for financial amounts, dates, and IDs so columns align optically",
     "Keep interactive targets at least 44x44px, provide visible :focus-visible rings, and honor prefers-reduced-motion (WCAG 2.2 / Fitts's Law)",
+    "Style scrollbars intentionally with design tokens: set scrollbar-width: thin, scrollbar-color: <thumb> transparent, scrollbar-gutter: stable, and matching ::-webkit-scrollbar rules; never leave harsh default OS chrome or hide scrollbars completely on scrollable regions (W3C CSS Scrollbars Level 1)",
     "Render explicit loading, empty, recoverable error, and mobile states with aria-live feedback (Nielsen Norman Group)"
   ],
   "avoid": [
     "Generic dark-slate + neon-blue/purple AI gradients or pure #000000 backgrounds",
     "Mismatched border radii (same radius on nested outer and inner containers)",
     "Cards nested inside cards inside cards instead of clean hairline list dividers",
+    "Unstyled default OS scrollbars cutting through custom light/dark surfaces, or hiding scrollbars with scrollbar-width: none on scrollable panes",
     "Blocking browser alert(), confirm(), or prompt() dialogs or Lorem ipsum text"
   ],
   "sources": [
@@ -36,6 +38,10 @@
     {
       "title": "W3C CSS Color Module Level 4 (OKLCH Perceptual Color)",
       "url": "https://www.w3.org/TR/css-color-4/#ok-lab"
+    },
+    {
+      "title": "W3C CSS Scrollbars Styling Module Level 1",
+      "url": "https://www.w3.org/TR/css-scrollbars-1/"
     },
     {
       "title": "W3C WCAG 2.2 Recommendation (Contrast & Target Size)",

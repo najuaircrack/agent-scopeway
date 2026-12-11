@@ -14,6 +14,7 @@ export const DEFAULT_UX_CONTRACT = {
     swapTestRule: 'If swapping the logo and brand name leaves a generic template, customize the layout hierarchy and tokens around the real product.',
     primaryActionRule: 'Every screen or section has one clear primary action (Hick’s Law).',
     cardAnatomyRule: 'Cap cards to 3-4 scannable data points with 1 visual anchor (logo/icon/avatar) and <=1 primary action; move secondary metadata behind progressive disclosure.',
+    scrollbarRule: 'Style scrollbars with project tokens (scrollbar-width: thin, scrollbar-color, scrollbar-gutter: stable, and matching ::-webkit-scrollbar) instead of leaving default OS chrome.',
     targetSizeMinPx: 44,
     notes: 'Use existing project design tokens. Copy universal ergonomics and math from blueprints, never the example paint job.'
   },
