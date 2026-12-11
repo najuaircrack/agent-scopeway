@@ -11,7 +11,15 @@ const NARRATING_COMMENT = /^\s*(?:\/\/|#)\s*(?:import|export|define|create|initi
 const RATIONALE_WORD = /\b(?:because|since|workaround|required|avoid|otherwise|prevent|invariant|quirk|safari|windows|linux|race)\b/i;
 const DIRECTIVE_COMMENT = /^\s*(?:\/\/|#)\s*(?:@ts-|eslint-|prettier-|biome-|istanbul|c8\s|noqa|type:|region|endregion)/i;
 const COMMENT_PLACEHOLDER = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b/i;
-const STUB_THROW = /throw\s+new\s+Error\(\s*['"`]not implemented/i;
+const COMMENT_TRUNCATION = /(?:\.\.\.\s*(?:rest|existing|unchanged|more|omitted|remaining|similar|etc)\b|omitted\s+for\s+brevity|left\s+as\s+an?\s+exercise|implement\s+the\s+rest|same\s+as\s+above)/i;
+
+function stubPatternFor(ext) {
+  if (ext === '.rs') return /\b(?:todo|unimplemented)!\s*\(/;
+  if (ext === '.py') return /\braise\s+NotImplementedError\b/;
+  if (ext === '.go') return /\bpanic\(\s*["'`]not implemented/i;
+  if (ext === '.java' || ext === '.cs') return /\bthrow\s+new\s+(?:UnsupportedOperationException|NotImplementedException)\s*\(/;
+  return /throw\s+new\s+Error\(\s*['"`]not implemented/i;
+}
 
 export function scanCodeHygiene(root, files, options = {}) {
   const maxCommentRatio = options.maxCommentRatio ?? 0.3;
@@ -24,9 +32,11 @@ export function scanCodeHygiene(root, files, options = {}) {
 
   for (const rawFile of files) {
     const file = slash(rawFile);
-    if (!CODE_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
+    const ext = path.extname(file).toLowerCase();
+    if (!CODE_EXTENSIONS.has(ext)) continue;
     if (!exists(safePath(root, file))) continue;
     const isTestFile = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/i.test(file);
+    const stubPattern = stubPatternFor(ext);
 
     const content = readText(root, file);
     const lines = content.split(/\r?\n/);
@@ -76,13 +86,23 @@ export function scanCodeHygiene(root, files, options = {}) {
         codeLines++;
       }
 
-      if (disallowPlaceholders && !isTestFile && ((isCommentLine && COMMENT_PLACEHOLDER.test(trimmed)) || (!isCommentLine && STUB_THROW.test(line)))) {
+      if (disallowPlaceholders && !isTestFile && ((isCommentLine && COMMENT_PLACEHOLDER.test(trimmed)) || (!isCommentLine && stubPattern.test(line)))) {
         issues.push({
           file,
           line: index + 1,
           rule: 'placeholder',
           severity: 'error',
-          message: 'Unresolved placeholder or TODO found in code.'
+          message: 'Unresolved placeholder, TODO, or unimplemented stub found in code.'
+        });
+      }
+
+      if (disallowPlaceholders && !isTestFile && isCommentLine && COMMENT_TRUNCATION.test(trimmed)) {
+        issues.push({
+          file,
+          line: index + 1,
+          rule: 'lazy-truncation',
+          severity: 'error',
+          message: `Lazy truncation comment found ("${trimmed.slice(0, 70)}"); write the full implementation.`
         });
       }
 

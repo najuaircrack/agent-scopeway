@@ -22,7 +22,8 @@ Follow these four rules on every task:
 - **Critical decisions** (architecture, database schema, auth/security, public API, major UX tradeoffs): Stop first, show a small Mermaid flowchart, explain the options in plain English (max 5 lines), and ask before proceeding.
 - **Task complete:** Run \`npx scopeway explain\` and include a short "How it works now" summary with a Mermaid flowchart of the changed flow.
 
-### 4. Verify Before Claiming Done
+### 4. Finish the Full Task & Verify Before Claiming Done
+- Complete every requested file, route, and edge case. Never stop midway with excuses ("you can follow the same pattern for the rest") or leave truncation comments (\`// ... existing code\`) or stubs (\`todo!()\`, \`NotImplementedError\`). Stop early only for real external blockers or critical decisions requiring user input.
 - Run \`npx scopeway check\` to pass tests, lint, and code hygiene checks.
 - If \`scopeway.acceptance.json\` exists, commit your changes and run \`npx scopeway verify run\` followed by \`npx scopeway verify check --require\`.
 ${BLOCK_END}`;

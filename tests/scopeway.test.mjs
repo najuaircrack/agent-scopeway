@@ -137,6 +137,21 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
     assert.equal(report.issues.some(i => i.rule === 'debug-log'), true);
     const narrating = report.issues.filter(i => i.rule === 'narrating-comment');
     assert.equal(narrating.length, 2);
+
+    writeAtomic(
+      root,
+      'src/lazy.rs',
+      [
+        'pub fn handle(x: i32) -> i32 {',
+        '  // ... rest of implementation omitted for brevity',
+        '  todo!("finish later")',
+        '}'
+      ].join('\n')
+    );
+    const lazyReport = scanCodeHygiene(root, ['src/lazy.rs'], { disallowPlaceholders: true });
+    assert.equal(lazyReport.passed, false);
+    assert.equal(lazyReport.issues.some(i => i.rule === 'lazy-truncation'), true);
+    assert.equal(lazyReport.issues.some(i => i.rule === 'placeholder'), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
