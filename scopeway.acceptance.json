@@ -33,6 +33,14 @@
         "file": "tests/scopeway.test.mjs",
         "name": "verify parses JUnit XML and TAP test results accurately"
       }
+    },
+    {
+      "id": "research-presets",
+      "requirement": "All built-in blueprint presets cite authoritative research sources, install cleanly, and pass strict UX checks.",
+      "test": {
+        "file": "tests/scopeway.test.mjs",
+        "name": "all built-in blueprint presets are research-backed, install cleanly, and pass checks"
+      }
     }
   ]
 }

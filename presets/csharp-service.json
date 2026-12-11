@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "id": "csharp-service",
+  "title": "Modern C# / .NET Domain Service",
+  "files": [
+    "src/**/*.cs",
+    "Services/**/*.cs"
+  ],
+  "example": "examples/CSharpService.cs",
+  "why": "Nullable reference types, sealed records, ArgumentException guards, and CancellationToken propagation make .NET services predictable under load and safe against null dereferences.",
+  "rules": [
+    "Enable nullable reference types and validate inputs with ArgumentException.ThrowIfNullOrWhiteSpace",
+    "Use sealed record types for immutable domain models and operation results",
+    "Accept and forward CancellationToken on every async method (.NET Design Guidelines)",
+    "Keep async methods suffixed with Async and avoid blocking .Result or .Wait() calls"
+  ],
+  "avoid": [
+    "Sync-over-async (.Result / .Wait()) that causes thread-pool starvation",
+    "Public mutable fields or unvalidated nullable parameters",
+    "Swallowing OperationCanceledException in generic catch blocks"
+  ],
+  "sources": [
+    {
+      "title": "Microsoft .NET Framework Design Guidelines",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/"
+    },
+    {
+      "title": "Microsoft C# Nullable Reference Types",
+      "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references"
+    }
+  ],
+  "author": "agent-scopeway"
+}

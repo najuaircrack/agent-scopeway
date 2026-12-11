@@ -38,6 +38,7 @@
   "files": [
     "bin",
     "src",
+    "presets",
     "assets/scopeway.svg",
     "README.md",
     "LICENSE",

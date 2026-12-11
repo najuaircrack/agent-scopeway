@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "id": "cli-tool",
+  "title": "Composable POSIX-Friendly CLI Command",
+  "files": [
+    "bin/**",
+    "src/cli/**",
+    "src/commands/**"
+  ],
+  "example": "examples/cli-command.mjs",
+  "why": "Reliable CLIs separate structured stdout data from stderr diagnostics, support --json for scripts, reject unknown flags explicitly, and exit with deterministic status codes.",
+  "rules": [
+    "Write machine-readable output to stdout and errors/diagnostics to stderr (clig.dev)",
+    "Support --help and --json flags cleanly without interactive prompts when non-TTY",
+    "Exit 0 on success, 2 on usage/argument errors, and 1 on runtime failures",
+    "Avoid shell: true when spawning child processes"
+  ],
+  "avoid": [
+    "Mixing debug logs into stdout when emitting JSON",
+    "Silently ignoring unknown flags or missing required arguments",
+    "Hardcoding OS-specific path separators instead of path utilities"
+  ],
+  "sources": [
+    {
+      "title": "Command Line Interface Guidelines (clig.dev)",
+      "url": "https://clig.dev/"
+    },
+    {
+      "title": "IEEE Std 1003.1 (POSIX) Utility Syntax Guidelines",
+      "url": "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html"
+    }
+  ],
+  "author": "agent-scopeway"
+}

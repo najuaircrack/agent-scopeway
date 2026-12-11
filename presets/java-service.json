@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "id": "java-service",
+  "title": "Immutable Modern Java Service (Java 17+)",
+  "files": [
+    "src/main/java/**/*.java"
+  ],
+  "example": "examples/JavaService.java",
+  "why": "Immutable Java records, sealed outcome hierarchies, and explicit Objects.requireNonNull boundary checks eliminate null-pointer surprises and keep domain invariants enforced by the compiler.",
+  "rules": [
+    "Model immutable DTOs and value objects with Java records and compact constructors (JEP 395)",
+    "Use sealed interfaces for closed domain outcomes instead of returning null (JEP 409)",
+    "Validate null and range preconditions at public method boundaries via Objects.requireNonNull",
+    "Prefer unmodifiable collections (List.copyOf, Map.copyOf) across service boundaries"
+  ],
+  "avoid": [
+    "Returning null to signal domain errors or missing entities",
+    "Mutable JavaBeans with unvalidated setters for core domain state",
+    "Catching generic Exception and logging without propagating or mapping"
+  ],
+  "sources": [
+    {
+      "title": "OpenJDK JEP 395 — Records",
+      "url": "https://openjdk.org/jeps/395"
+    },
+    {
+      "title": "OpenJDK JEP 409 — Sealed Classes",
+      "url": "https://openjdk.org/jeps/409"
+    },
+    {
+      "title": "OWASP Input Validation Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+    }
+  ],
+  "author": "agent-scopeway"
+}

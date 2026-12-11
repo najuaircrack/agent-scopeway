@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "id": "typescript-domain",
+  "title": "Strict TypeScript Parse-Don't-Validate Domain Module",
+  "files": [
+    "src/**/*.ts",
+    "packages/**/*.ts"
+  ],
+  "example": "examples/typescript_domain.ts",
+  "why": "Parsing unknown boundary inputs into narrowed discriminated unions eliminates invalid states and removes unsafe any casts across the codebase.",
+  "rules": [
+    "Accept unknown (never any) at untrusted boundaries and parse into typed domain objects",
+    "Model outcomes with discriminated unions ({ ok: true, value } | { ok: false, error })",
+    "Use exhaustive switch checks with a never helper so new union variants fail at compile time",
+    "Prefer readonly interfaces and narrow union literals over loose stringly-typed flags"
+  ],
+  "avoid": [
+    "Using any or unsafe 'as Type' assertions on unvalidated external JSON",
+    "Optional-everything bags that allow impossible combinations of fields",
+    "Throwing raw strings instead of typed Error or Result values"
+  ],
+  "sources": [
+    {
+      "title": "TypeScript Handbook — Narrowing & Exhaustiveness Checking",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    },
+    {
+      "title": "Alexis King — Parse, don't validate",
+      "url": "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/"
+    }
+  ],
+  "author": "agent-scopeway"
+}

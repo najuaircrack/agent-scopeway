@@ -60,9 +60,12 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
    npx scopeway init
    ```
 
-3. **Record 1–2 starter reference blueprints:**
-   - Pick 1–2 clean, representative files in the repository (for example, an API route, service module, or UI component).
-   - Save them so future sessions follow the same structure:
+3. **Record or install 1–2 starter reference blueprints:**
+   - Install research-backed starter packs matching the repository's stack (run `npx scopeway blueprint presets` to browse all 12 packs: `web-ui`, `backend-api`, `cli-tool`, `typescript-domain`, `python-service`, `rust-service`, `go-service`, `java-service`, `csharp-service`, `systems-native`, `reverse-engineering`, and `language-porting` for migrating an app between languages):
+     ```sh
+     npx scopeway blueprint use <preset-id>
+     ```
+   - Or pick 1–2 clean existing files in the repository and save them directly:
      ```sh
      npx scopeway blueprint add \
        --id <pattern-id> \
@@ -94,6 +97,7 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | Command | Description |
 | --- | --- |
 | `npx scopeway init [--dry-run] [--claude] [--cursor] [--copilot]` | Create `.scopeway/config.json`, `blueprints/`, and the `AGENTS.md` block. |
+| `npx scopeway blueprint presets \| use <preset-id>` | List or install opt-in, research-backed starter blueprints (12 packs across Web UI, APIs, CLI, TypeScript, Python, Rust, Go, Java, C#, C++, Reverse Engineering, and App Language Porting). |
 | `npx scopeway blueprint list \| show <id> \| match --file <path>` | List, inspect, or match reference blueprints for target files. |
 | `npx scopeway blueprint add <spec.json \| flags>` | Save or update a reference blueprint. |
 | `npx scopeway check [--only <cmd>] [--file <path>] [--no-hygiene] [--strict]` | Run configured checks and scan changed files for hygiene issues. |

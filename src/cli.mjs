@@ -13,12 +13,14 @@ Commands:
       Set up .scopeway/config.json, blueprints/, and AGENTS.md rules.
 
   blueprint list
+  blueprint presets
+  blueprint use <preset-id> [--force]
   blueprint show <id>
   blueprint match --file <path>
   blueprint add --id <id> --title <title> --files <glob1,glob2> [--example <path>] [--why <text>] [--rules <r1;r2>] [--avoid <a1;a2>]
   blueprint add <spec.json | ->
   blueprint remove <id>
-      Save reference implementations and rules so every session follows the same conventions.
+      Save or install research-backed reference implementations and conventions.
 
   check [--only <cmd>] [--file <path>] [--base <ref>] [--no-hygiene] [--strict]
       Run configured tests/linters plus code-hygiene checks on changed files.
@@ -77,6 +79,11 @@ export async function run(args, io = {}) {
     const bp = await import('./blueprints.mjs');
     if (!subcommand || subcommand === 'list') {
       result = bp.listBlueprints(root);
+    } else if (subcommand === 'presets') {
+      result = bp.listPresets();
+    } else if (subcommand === 'use') {
+      assert(rest[0], 'Preset id is required');
+      result = bp.usePreset(root, rest[0], { force: Boolean(flags.force) });
     } else if (subcommand === 'show') {
       assert(rest[0], 'Blueprint id is required');
       result = bp.showBlueprint(root, rest[0]);
