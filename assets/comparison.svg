@@ -8,11 +8,14 @@
   <!-- Warm Alabaster Canvas -->
   <rect width="1440" height="760" fill="#FAF9F6"/>
 
-  <!-- Header -->
-  <text x="64" y="68" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="36" font-weight="750" letter-spacing="-1.1" fill="#17181C">
+  <!-- Header with exact Scopeway Logo -->
+  <g transform="translate(64, 34) scale(0.72)">
+    <path fill="#2F59E4" d="M55 8H27L10 25v14h27l3 3-3 3H22L10 57h31l13-13V28H27l-3-3 5-5h14Z"/>
+  </g>
+  <text x="122" y="68" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="34" font-weight="750" letter-spacing="-1.1" fill="#141518">
     Live Codex A/B Comparison: Same Prompt, Same Default Profile
   </text>
-  <text x="64" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="18" fill="#525763">
+  <text x="122" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="17" fill="#525660">
     Measured outputs on Invoice API + InvoiceListPanel.tsx — Scopeway scored 10/10 and finished 7.1% faster (129.9s vs. 139.8s).
   </text>
 
@@ -69,7 +72,7 @@
 
   <!-- RIGHT COLUMN: Scopeway Blueprint -->
   <g transform="translate(744, 140)">
-    <rect width="632" height="568" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" filter="url(#elev)"/>
+    <rect width="632" height="568" rx="22" fill="#FFFFFF" stroke="#2F59E4" stroke-width="1.6" filter="url(#elev)"/>
     <rect x="0" y="0" width="632" height="64" rx="22" fill="#EFF6FF"/>
     <rect x="0" y="42" width="632" height="22" fill="#EFF6FF"/>
     <line x1="0" y1="64" x2="632" y2="64" stroke="#DBEAFE" stroke-width="1"/>
@@ -83,7 +86,7 @@
       <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="17" font-weight="650" letter-spacing="-0.3" fill="#17181C">Invoices</text>
       <text x="20" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12.5" fill="#6B707D">3 active · $6,750.00 total</text>
       <!-- Concentric 10px primary button (44px tall) -->
-      <rect x="448" y="16" width="116" height="44" rx="10" fill="#2563EB"/>
+      <rect x="448" y="16" width="116" height="44" rx="10" fill="#2F59E4"/>
       <text x="506" y="43" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF">New invoice</text>
       <line x1="0" y1="74" x2="584" y2="74" stroke="#E6E4DF" stroke-width="1"/>
 
