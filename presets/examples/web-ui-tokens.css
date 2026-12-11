@@ -1,14 +1,15 @@
-/* Research-backed OKLCH & Apple HIG Concentric Geometry Tokens */
+/* Structure vs. Brand: customize --brand-hue, --radius-inner, and --font-sans per project; keep the OKLCH 60-30-10 & concentric math intact. */
 :root {
+  --brand-hue: 256;
   /* 60% Neutral Canvas · 30% Elevated Surface · 10% Restrained Accent */
   --canvas: oklch(0.978 0.003 85);
   --surface: oklch(1 0 0);
   --surface-subtle: oklch(0.962 0.004 85);
   --hairline: oklch(0.905 0.005 85);
-  --ink: oklch(0.185 0.008 260);
-  --ink-secondary: oklch(0.46 0.01 260);
-  --accent: oklch(0.51 0.165 256);
-  --accent-hover: oklch(0.45 0.165 256);
+  --ink: oklch(0.185 0.008 var(--brand-hue));
+  --ink-secondary: oklch(0.46 0.01 var(--brand-hue));
+  --accent: oklch(0.51 0.165 var(--brand-hue));
+  --accent-hover: oklch(0.45 0.165 var(--brand-hue));
   --danger-ink: oklch(0.48 0.17 25);
   --danger-surface: oklch(0.97 0.015 25);
   --success-ink: oklch(0.45 0.13 152);

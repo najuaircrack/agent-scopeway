@@ -6,9 +6,15 @@ export const DEFAULT_UX_CONTRACT = {
   schemaVersion: 2,
   designSystem: {
     goldenComponent: null,
+    brandIdentity: {
+      accentHue: 'Set a product-specific OKLCH hue instead of copying example defaults.',
+      fontPairing: 'Choose typography matching the product domain (editorial serif, geometric sans, or technical mono).',
+      cornerPersonality: 'Choose sharp (2-4px), rounded (8-12px), or squircle (16-20px) and apply concentric outer = inner + inset math.'
+    },
+    swapTestRule: 'If swapping the logo and brand name leaves a generic template, customize the layout hierarchy and tokens around the real product.',
     primaryActionRule: 'Every screen or section has one clear primary action (Hick’s Law).',
     targetSizeMinPx: 44,
-    notes: 'Use existing project design tokens. Do not invent one-off hex colors or arbitrary spacing.'
+    notes: 'Use existing project design tokens. Copy universal ergonomics and math from blueprints, never the example paint job.'
   },
   psychologyPrinciples: [
     'Hick’s Law: Minimize choices in the primary flow; move secondary controls to menus or disclosures.',
