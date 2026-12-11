@@ -15,9 +15,71 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
-      - run: npm run check
-      - run: node bin/scopeway.mjs blueprint match --file src/cli.mjs
-      - run: node bin/scopeway.mjs verify run
-      - run: node bin/scopeway.mjs verify check --format markdown --require
-      - run: node bin/scopeway.mjs explain --base HEAD~1
+      - name: Run unit tests & hygiene check
+        run: |
+          npm test
+          npm run check
+      - name: Verify dogfooded blueprints, commit-bound acceptance, and explain
+        run: |
+          node bin/scopeway.mjs blueprint presets
+          node bin/scopeway.mjs blueprint match --file src/cli.mjs
+          node bin/scopeway.mjs verify run
+          node bin/scopeway.mjs verify check --format markdown --require
+          node bin/scopeway.mjs explain --base HEAD~1
+      - name: End-to-end CLI smoke test in a fresh repository
+        run: |
+          TMP_REPO=$(mktemp -d)
+          git -C "$TMP_REPO" init -q
+          node bin/scopeway.mjs init --root "$TMP_REPO" --claude --cursor
+          node bin/scopeway.mjs blueprint use rust-service --root "$TMP_REPO"
+          node bin/scopeway.mjs blueprint use language-porting --root "$TMP_REPO"
+          node bin/scopeway.mjs blueprint match --root "$TMP_REPO" --file src/ledger.rs
+          node bin/scopeway.mjs ux init --root "$TMP_REPO"
+          node bin/scopeway.mjs ux check --root "$TMP_REPO"
+      - name: Compile and execute multi-language preset examples
+        run: |
+          set -euo pipefail
+          echo "=== Rust (rustc --test) ==="
+          rustc --test --edition 2021 presets/examples/rust_service.rs -o /tmp/rust_service_test
+          /tmp/rust_service_test
+
+          echo "=== Go (go vet + go build) ==="
+          GO_TMP=$(mktemp -d)
+          printf 'module scopeway.example/service\n\ngo 1.22\n' > "$GO_TMP/go.mod"
+          cp presets/examples/go_service.go "$GO_TMP/"
+          (cd "$GO_TMP" && go vet ./... && go build ./...)
+
+          echo "=== Python (py_compile + runtime assertions) ==="
+          python3 -m py_compile presets/examples/python_service.py
+          python3 -c "
+          import sys; sys.path.insert(0, 'presets/examples')
+          from decimal import Decimal
+          from python_service import parse_transfer, InvalidTransferError
+          req = parse_transfer({'source_account': 'a1', 'target_account': 'a2', 'amount': '12.50'})
+          assert req.amount == Decimal('12.50')
+          try:
+              parse_transfer({'source_account': 'a1', 'target_account': 'a1', 'amount': '5'})
+              raise AssertionError('Expected InvalidTransferError')
+          except InvalidTransferError:
+              pass
+          print('Python assertions passed')
+          "
+
+          echo "=== TypeScript (Node 22 strip-types runtime assertions) ==="
+          node --experimental-strip-types -e "
+          import assert from 'node:assert/strict';
+          import { parseJobState, describeJobState } from './presets/examples/typescript_domain.ts';
+          const ok = parseJobState({ kind: 'done', exitCode: 0 });
+          assert.equal(ok.ok, true);
+          assert.equal(describeJobState(ok.value), 'Completed with exit code 0');
+          assert.equal(parseJobState({ kind: 'unknown' }).ok, false);
+          console.log('TypeScript assertions passed');
+          "
+
+          echo "=== C++20 (g++ -std=c++20 -Wall -Wextra -Werror) ==="
+          g++ -std=c++20 -Wall -Wextra -Werror -x c++ -fsyntax-only presets/examples/safe_buffer.hpp
+
+          echo "=== Java (javac) ==="
+          JAVA_TMP=$(mktemp -d)
+          javac -d "$JAVA_TMP" presets/examples/JavaService.java
+          echo "Java compilation passed"

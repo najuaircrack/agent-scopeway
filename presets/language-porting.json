@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "language-porting",
+  "title": "Incremental App Porting & Differential Parity Harness",
+  "files": [
+    "port/**",
+    "migration/**",
+    "tests/parity/**"
+  ],
+  "example": "examples/porting_parity.mjs",
+  "why": "Big-bang rewrites across programming languages routinely introduce silent regressions. Porting module-by-module using Strangler Fig boundaries, characterization fixtures, and automated differential parity checks guarantees identical observable behavior.",
+  "rules": [
+    "Freeze language-agnostic JSON/binary golden fixtures from the source app before porting a single module (Characterization Testing)",
+    "Port incrementally behind a stable boundary using the Strangler Fig pattern instead of a big-bang rewrite",
+    "Run both the legacy implementation and the ported target on identical inputs and diff outputs automatically (Scientist / Differential Testing)",
+    "Translate idioms to the target language's own blueprint (e.g., rust-service, go-service) rather than line-by-line transliteration",
+    "Verify edge cases explicitly: floating-point precision, integer overflow, Unicode/UTF-8, timezone/date handling, and error codes"
+  ],
+  "avoid": [
+    "Porting the entire repository in one unverified commit before any parity test runs",
+    "Copying source-language anti-patterns verbatim into the target language (e.g., Java-style nulls in Rust)",
+    "Weakening or deleting golden characterization fixtures to make the port appear green"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler — Strangler Fig Application",
+      "url": "https://martinfowler.com/bliki/StranglerFigApplication.html"
+    },
+    {
+      "title": "Michael Feathers — Characterization Testing (Working Effectively with Legacy Code)",
+      "url": "https://michaelfeathers.silvrback.com/characterization-testing"
+    },
+    {
+      "title": "GitHub Engineering — Scientist: Refactoring Critical Paths with Parity Verification",
+      "url": "https://github.blog/engineering/architecture-optimization/scientist-measure-twice-cut-over-once/"
+    }
+  ],
+  "author": "agent-scopeway"
+}

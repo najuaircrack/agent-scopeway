@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { assert, exists, readJson } from './lib.mjs';
 
@@ -82,6 +83,15 @@ export function detectCommands(root) {
   }
   if (exists(path.join(root, 'go.mod')) && !commands.test) {
     commands.test = { executable: 'go', args: ['test', './...'], cwd: '.' };
+  }
+  if (exists(path.join(root, 'pom.xml')) && !commands.test) {
+    commands.test = { executable: 'mvn', args: ['test'], cwd: '.' };
+  }
+  if ((exists(path.join(root, 'build.gradle')) || exists(path.join(root, 'build.gradle.kts'))) && !commands.test) {
+    commands.test = { executable: 'gradle', args: ['test'], cwd: '.' };
+  }
+  if (!commands.test && exists(root) && fs.readdirSync(root).some(name => /\.(?:csproj|sln)$/i.test(name))) {
+    commands.test = { executable: 'dotnet', args: ['test'], cwd: '.' };
   }
   return commands;
 }

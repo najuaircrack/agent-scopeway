@@ -15,6 +15,7 @@ import { run } from '../src/cli.mjs';
 import { createOrderHandler } from '../presets/examples/backend-api-route.mjs';
 import { runCli } from '../presets/examples/cli-command.mjs';
 import { FrameParseError, parseFrame } from '../presets/examples/binary_parser.mjs';
+import { runParitySuite } from '../presets/examples/porting_parity.mjs';
 
 function makeTempRepo() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'scopeway-v2-'));
@@ -235,7 +236,7 @@ test('CLI help and version commands work cleanly', async () => {
 
 test('all built-in blueprint presets are research-backed, install cleanly, and pass checks', async () => {
   const catalog = listPresets();
-  assert.equal(catalog.presets.length >= 6, true);
+  assert.equal(catalog.presets.length >= 12, true);
   for (const preset of catalog.presets) {
     assert.equal(preset.sources.length >= 2, true, `Preset ${preset.id} needs >= 2 authoritative sources`);
     for (const source of preset.sources) {
@@ -249,6 +250,14 @@ test('all built-in blueprint presets are research-backed, install cleanly, and p
     assert.equal(installed.preset, 'web-ui');
     assert.equal(fs.existsSync(path.join(root, installed.example)), true);
 
+    const rustInstalled = usePreset(root, 'rust-service');
+    assert.equal(rustInstalled.preset, 'rust-service');
+    assert.equal(matchBlueprints(root, ['src/ledger.rs']).matches[0].id, 'rust-service');
+
+    const portingInstalled = usePreset(root, 'language-porting');
+    assert.equal(portingInstalled.preset, 'language-porting');
+    assert.equal(matchBlueprints(root, ['migration/parity.mjs']).matches[0].id, 'language-porting');
+
     const uxReport = await checkUx(root, { files: [installed.example], strict: true });
     assert.equal(uxReport.passed, true);
 
@@ -261,7 +270,27 @@ test('all built-in blueprint presets are research-backed, install cleanly, and p
   }
 });
 
-test('preset JS reference examples execute and enforce boundary checks', async () => {
+test('detectCommands supports Rust, Go, Python, Java, and C# repositories', () => {
+  const cases = [
+    ['Cargo.toml', 'cargo'],
+    ['go.mod', 'go'],
+    ['pyproject.toml', 'pytest'],
+    ['pom.xml', 'mvn'],
+    ['App.csproj', 'dotnet']
+  ];
+  for (const [manifest, expectedExecutable] of cases) {
+    const root = makeTempRepo();
+    try {
+      writeAtomic(root, manifest, '# manifest\n');
+      const commands = detectCommands(root);
+      assert.equal(commands.test?.executable, expectedExecutable);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('preset JS reference examples and language-porting parity harness execute cleanly', async () => {
   const unauth = await createOrderHandler({ session: null, body: {}, store: { create: async () => ({}) } });
   assert.equal(unauth.status, 401);
   const created = await createOrderHandler({
@@ -287,4 +316,18 @@ test('preset JS reference examples execute and enforce boundary checks', async (
   assert.equal(parsed.version, 1);
   assert.equal(parsed.payloadLength, 3);
   assert.throws(() => parseFrame(new Uint8Array([0x53, 0x43, 0x50, 0x57, 1, 0, 0, 0, 0, 99])), FrameParseError);
+
+  const parityPass = await runParitySuite(
+    [{ id: 'sum', input: [2, 3] }, { id: 'zero', input: [0, 0] }],
+    { legacy: ([a, b]) => ({ total: a + b, ok: true }), candidate: ([a, b]) => ({ ok: true, total: a + b }) }
+  );
+  assert.equal(parityPass.passed, true);
+  assert.equal(parityPass.matched, 2);
+
+  const parityFail = await runParitySuite(
+    [{ id: 'drift', input: [2, 3] }],
+    { legacy: ([a, b]) => a + b, candidate: ([a, b]) => a * b }
+  );
+  assert.equal(parityFail.passed, false);
+  assert.equal(parityFail.mismatches.length, 1);
 });

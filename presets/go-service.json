@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "go-service",
+  "title": "Idiomatic Go Service Package",
+  "files": [
+    "cmd/**/*.go",
+    "internal/**/*.go",
+    "pkg/**/*.go",
+    "*.go"
+  ],
+  "example": "examples/go_service.go",
+  "why": "Idiomatic Go services accept context.Context first, wrap errors with %w for errors.Is inspection, and validate inputs explicitly without panics.",
+  "rules": [
+    "Pass context.Context as the first parameter on all I/O or cancellable service functions",
+    "Return explicit sentinel errors and wrap context with fmt.Errorf(\"...: %w\", err)",
+    "Check every returned error explicitly; never discard errors with _",
+    "Keep exported functions small, flat (early returns), and free of panic()"
+  ],
+  "avoid": [
+    "Using panic() for normal request or validation errors",
+    "Ignoring returned errors or context cancellation",
+    "Storing context.Context inside structs"
+  ],
+  "sources": [
+    {
+      "title": "Effective Go (go.dev)",
+      "url": "https://go.dev/doc/effective_go"
+    },
+    {
+      "title": "Go Code Review Comments",
+      "url": "https://go.dev/wiki/CodeReviewComments"
+    },
+    {
+      "title": "Go Blog — Working with Errors in Go 1.13+",
+      "url": "https://go.dev/blog/go1.13-errors"
+    }
+  ],
+  "author": "agent-scopeway"
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "id": "rust-service",
+  "title": "Memory-Safe Rust Domain Module",
+  "files": [
+    "src/**/*.rs",
+    "crates/**/*.rs"
+  ],
+  "example": "examples/rust_service.rs",
+  "why": "Library and service Rust code must avoid panicking unwrap() calls, propagate typed Result errors, and use checked arithmetic on untrusted inputs.",
+  "rules": [
+    "Return Result<T, DomainError> instead of calling unwrap() or expect() in library/service code (Rust API Guidelines)",
+    "Use checked_add / checked_sub / checked_mul on untrusted numeric inputs to prevent overflow",
+    "Prefer borrowing (&str, &[T]) over unnecessary .clone() allocations at function boundaries",
+    "Implement Display and std::error::Error for domain error enums and include #[cfg(test)] unit tests"
+  ],
+  "avoid": [
+    "unwrap() or expect() on user or network input",
+    "Suppressing compiler or clippy warnings without a documented invariant",
+    "Unchecked integer arithmetic or unsafe blocks where safe Rust suffices"
+  ],
+  "sources": [
+    {
+      "title": "Rust API Guidelines (rust-lang)",
+      "url": "https://rust-lang.github.io/api-guidelines/"
+    },
+    {
+      "title": "The Rust Programming Language — Recoverable Errors with Result",
+      "url": "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+    },
+    {
+      "title": "MITRE CWE-190 — Integer Overflow or Wraparound",
+      "url": "https://cwe.mitre.org/data/definitions/190.html"
+    }
+  ],
+  "author": "agent-scopeway"
+}
