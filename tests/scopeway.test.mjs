@@ -156,7 +156,7 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
     assert.equal(lazyReport.issues.some(i => i.rule === 'placeholder'), true);
 
     writeAtomic(root, 'public/styles.css', Array.from({ length: 650 }, (_, i) => `.c${i} { color: red; }`).join('\n'));
-    writeAtomic(root, 'src/unused.mjs', "import { usedFn, unusedFn } from './other.mjs';\nexport const run = () => usedFn();\n");
+    writeAtomic(root, 'src/unused.mjs', "import {\n  usedFn,\n  unusedFn\n} from './other.mjs';\nexport const run = () => usedFn();\n");
     writeAtomic(root, '.tmp-debug.png', 'fake-png');
 
     const extraReport = scanCodeHygiene(root, ['public/styles.css', 'src/unused.mjs'], { maxFileLines: 600 });
