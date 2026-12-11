@@ -236,6 +236,22 @@ test('ux check catches banned UI patterns, allows HTML placeholders, and warns o
     const cleanCardReport = await checkUx(root, { files: ['src/CleanCard.tsx'], strict: true });
     assert.equal(cleanCardReport.passed, true);
     assert.equal(cleanCardReport.cardWarnings.length, 0);
+
+    writeAtomic(root, 'src/NestedCard.tsx', [
+      'export function NestedCard() {',
+      '  return (',
+      '    <div className="card">',
+      '      <div><h3>Nested Title</h3></div>',
+      '      <div><p>A</p><p>B</p><p>C</p><p>D</p><span>E</span><span>F</span><span>G</span></div>',
+      '      <div><button>One</button><button>Two</button><button>Three</button></div>',
+      '    </div>',
+      '  );',
+      '}'
+    ].join('\n'));
+    const nestedCardReport = await checkUx(root, { files: ['src/NestedCard.tsx'], strict: true });
+    assert.equal(nestedCardReport.passed, false);
+    assert.equal(nestedCardReport.cardWarnings.length, 1);
+    assert.equal(nestedCardReport.cardWarnings[0].reasons.length, 3);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
