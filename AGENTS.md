@@ -22,6 +22,7 @@ Follow these four rules on every task:
 
 ### 4. Finish the Full Task & Verify Before Claiming Done
 - Complete every requested file, route, and edge case. Never stop midway with excuses ("you can follow the same pattern for the rest") or leave truncation comments (`// ... existing code`) or stubs (`todo!()`, `NotImplementedError`). Stop early only for real external blockers or critical decisions requiring user input.
+- For noisy commands or large logs, use `node bin/scopeway.mjs run -- <command>` and `node bin/scopeway.mjs search "<query>" --file .work/last-run.log` to keep raw output out of context.
 - Run `node bin/scopeway.mjs check` to pass tests, lint, and code hygiene checks.
 - If `scopeway.acceptance.json` exists, commit your changes and run `node bin/scopeway.mjs verify run` followed by `node bin/scopeway.mjs verify check --require`.
 <!-- scopeway:end -->

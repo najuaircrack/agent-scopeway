@@ -154,8 +154,13 @@ const BOOLEAN_FLAGS = new Set([
 export function parseFlags(args) {
   const flags = {};
   const positionals = [];
+  const passthrough = [];
   for (let index = 0; index < args.length; index++) {
     const token = args[index];
+    if (token === '--') {
+      passthrough.push(...args.slice(index + 1));
+      break;
+    }
     if (!token.startsWith('--')) {
       positionals.push(token);
       continue;
@@ -173,7 +178,7 @@ export function parseFlags(args) {
       flags[key] = true;
     }
   }
-  return { flags, positionals };
+  return { flags, positionals, passthrough };
 }
 
 export function resolveExecutable(executable, args = []) {
