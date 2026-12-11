@@ -1,0 +1,166 @@
+import path from 'node:path';
+import { assert, execute, exists, gitChangedFiles, readText, safePath, slash } from './lib.mjs';
+import { loadConfig } from './config.mjs';
+
+const CODE_EXTENSIONS = new Set([
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts',
+  '.py', '.go', '.rs', '.java', '.c', '.cpp', '.h', '.hpp', '.cs', '.rb', '.php', '.swift', '.kt'
+]);
+
+const NARRATING_COMMENT = /^\s*(?:\/\/|#)\s*(?:import|export|define|create|initialize|set|get|return|check if|loop through|iterate over|increment|decrement|update the|call the)\b/i;
+const PLACEHOLDER_PATTERN = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b|throw\s+new\s+Error\(\s*['"`]not implemented/i;
+
+export function scanCodeHygiene(root, files, options = {}) {
+  const maxCommentRatio = options.maxCommentRatio ?? 0.3;
+  const maxFileLines = options.maxFileLines ?? 600;
+  const disallowConsoleLog = options.disallowConsoleLog ?? false;
+  const disallowPlaceholders = options.disallowPlaceholders ?? true;
+
+  const issues = [];
+  const checked = [];
+
+  for (const rawFile of files) {
+    const file = slash(rawFile);
+    if (!CODE_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
+    if (!exists(safePath(root, file))) continue;
+    const isTestFile = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/i.test(file);
+
+    const content = readText(root, file);
+    const lines = content.split(/\r?\n/);
+    checked.push(file);
+
+    if (lines.length > maxFileLines && !isTestFile) {
+      issues.push({
+        file,
+        line: 1,
+        rule: 'max-file-lines',
+        severity: 'warning',
+        message: `File has ${lines.length} lines (limit ${maxFileLines}); consider splitting by responsibility.`
+      });
+    }
+
+    let commentLines = 0;
+    let codeLines = 0;
+    let inBlockComment = false;
+
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      if (inBlockComment) {
+        commentLines++;
+        if (trimmed.includes('*/')) inBlockComment = false;
+        continue;
+      }
+      if (trimmed.startsWith('/*')) {
+        commentLines++;
+        if (!trimmed.includes('*/')) inBlockComment = true;
+        continue;
+      }
+      if (trimmed.startsWith('//') || (file.endsWith('.py') && trimmed.startsWith('#'))) {
+        commentLines++;
+        if (NARRATING_COMMENT.test(trimmed)) {
+          issues.push({
+            file,
+            line: index + 1,
+            rule: 'narrating-comment',
+            severity: 'warning',
+            message: `Remove obvious narrating comment: "${trimmed.slice(0, 70)}"`
+          });
+        }
+      } else {
+        codeLines++;
+      }
+
+      if (disallowPlaceholders && !isTestFile && PLACEHOLDER_PATTERN.test(line)) {
+        issues.push({
+          file,
+          line: index + 1,
+          rule: 'placeholder',
+          severity: 'error',
+          message: 'Unresolved placeholder or TODO found in code.'
+        });
+      }
+
+      if (disallowConsoleLog && !isTestFile && /\bconsole\.log\s*\(/.test(line)) {
+        issues.push({
+          file,
+          line: index + 1,
+          rule: 'debug-log',
+          severity: 'error',
+          message: 'Remove debug console.log statement.'
+        });
+      }
+    }
+
+    if (codeLines >= 20) {
+      const ratio = commentLines / (commentLines + codeLines);
+      if (ratio > maxCommentRatio) {
+        issues.push({
+          file,
+          line: 1,
+          rule: 'excessive-comments',
+          severity: 'warning',
+          message: `Comment ratio is ${Math.round(ratio * 100)}% (limit ${Math.round(maxCommentRatio * 100)}%); keep code self-explanatory.`
+        });
+      }
+    }
+  }
+
+  const errors = issues.filter(issue => issue.severity === 'error');
+  const warnings = issues.filter(issue => issue.severity === 'warning');
+  return {
+    passed: errors.length === 0,
+    checkedFiles: checked,
+    errors: errors.length,
+    warnings: warnings.length,
+    issues
+  };
+}
+
+export async function runCheck(root, { only, files, base, hygiene: enableHygiene, strict = false } = {}) {
+  const config = loadConfig(root);
+  const selectedIds = only ? [only] : Object.keys(config.commands);
+  const commandResults = [];
+
+  for (const commandId of selectedIds) {
+    const command = config.commands[commandId];
+    assert(command, `Unknown configured command: ${commandId}`);
+    const cwd = safePath(root, command.cwd ?? '.', { allowRoot: true, allowMissing: false });
+    const result = await execute(command.executable, command.args, { cwd });
+    commandResults.push({
+      id: commandId,
+      passed: result.exitCode === 0 && !result.timedOut,
+      exitCode: result.exitCode,
+      timedOut: result.timedOut,
+      elapsedMs: result.elapsedMs,
+      ...(result.exitCode !== 0 || result.timedOut ? { output: result.output.slice(-2000), errorOutput: result.errorOutput.slice(-2000) } : {})
+    });
+  }
+
+  const runHygiene = enableHygiene !== false && config.hygiene?.enabled !== false;
+  let hygieneResult = null;
+  if (runHygiene) {
+    let targetFiles = files?.length ? files : [];
+    if (!targetFiles.length) {
+      try {
+        targetFiles = await gitChangedFiles(root, base);
+      } catch {
+        targetFiles = [];
+      }
+    }
+    hygieneResult = scanCodeHygiene(root, targetFiles, config.hygiene);
+  }
+
+  const commandsPassed = commandResults.every(item => item.passed);
+  const hygienePassed = !hygieneResult || (hygieneResult.passed && (!strict || hygieneResult.warnings === 0));
+
+  return {
+    schemaVersion: 2,
+    kind: 'scopeway-check',
+    passed: commandsPassed && hygienePassed,
+    commands: commandResults,
+    hygiene: hygieneResult
+  };
+}

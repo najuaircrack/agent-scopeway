@@ -1,32 +1,51 @@
 {
   "name": "agent-scopeway",
-  "version": "0.1.0",
-  "description": "Repository-local task handoff and current verification for coding agents",
+  "version": "0.2.0",
+  "description": "Golden blueprints, anti-slop hygiene, visual handoffs, and commit-bound verification for coding agents",
   "license": "MIT",
   "homepage": "https://github.com/najuaircrack/agent-scopeway#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/najuaircrack/agent-scopeway.git" },
-  "bugs": { "url": "https://github.com/najuaircrack/agent-scopeway/issues" },
-  "keywords": ["coding-agents", "codex", "cli", "verification", "task-handoff"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/najuaircrack/agent-scopeway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/najuaircrack/agent-scopeway/issues"
+  },
+  "keywords": [
+    "coding-agents",
+    "codex",
+    "claude-code",
+    "cursor",
+    "cli",
+    "blueprints",
+    "verification",
+    "anti-slop"
+  ],
   "type": "module",
-  "bin": { "scopeway": "bin/scopeway.mjs" },
-  "engines": { "node": ">=22" },
-  "publishConfig": { "access": "public" },
+  "bin": {
+    "scopeway": "bin/scopeway.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "check": "node bin/scopeway.mjs verify",
-    "package:check": "node scripts/package-check.mjs",
-    "bench:plan": "node bin/scopeway.mjs bench plan",
-    "bench:handoff": "node bench/proof-handoff.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "check": "node bin/scopeway.mjs check"
   },
   "files": [
-    "bin", "src", "schemas", "skills", "profiles", "rules", "bench", "examples", "assets/scopeway.svg",
-    "docs/setup", "docs/architecture", "docs/workflows", "docs/research", "docs/design",
-    "docs/skills", "docs/benchmarks",
-    "docs/adapters", "docs/implementation-plan.md", "docs/completion.md",
-    "README.md", "LICENSE", "NOTICE", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"
-  ],
-  "devDependencies": {
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1"
-  }
+    "bin",
+    "src",
+    "assets/scopeway.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md"
+  ]
 }
