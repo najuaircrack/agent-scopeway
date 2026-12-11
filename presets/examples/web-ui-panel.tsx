@@ -1,8 +1,10 @@
 import React from 'react';
+import './web-ui-tokens.css';
 
 export interface ProjectItem {
   id: string;
   name: string;
+  amount: string;
   updatedAt: string;
 }
 
@@ -21,39 +23,48 @@ export function ProjectListPanel({
   onCreate,
   onRetry
 }: ProjectListPanelProps) {
+  const headingId = React.useId();
+
   return (
-    <section aria-labelledby="projects-heading" className="panel responsive-stack">
-      <header className="panel-header">
-        <h2 id="projects-heading">Projects</h2>
-        <button type="button" className="btn-primary min-h-[44px] min-w-[44px]" onClick={onCreate}>
+    <section aria-labelledby={headingId} className="hig-panel">
+      <header className="hig-header">
+        <div>
+          <h2 id={headingId} className="hig-title">Projects</h2>
+          <p className="hig-muted">{items.length} active</p>
+        </div>
+        <button type="button" className="hig-btn-primary" onClick={onCreate}>
           New project
         </button>
       </header>
 
       {isLoading ? (
-        <div role="status" aria-live="polite" className="panel-state">
+        <div role="status" aria-live="polite" className="hig-state">
           Loading projects...
         </div>
       ) : errorMessage ? (
-        <div role="alert" className="panel-state panel-error">
+        <div role="alert" className="hig-state hig-state-error">
           <p>{errorMessage}</p>
-          <button type="button" className="btn-secondary min-h-[44px]" onClick={onRetry}>
+          <button type="button" className="hig-btn-secondary" onClick={onRetry}>
             Try again
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="panel-state panel-empty">
-          <p>No projects yet. Create your first project to begin tracking changes.</p>
-          <button type="button" className="btn-primary min-h-[44px]" onClick={onCreate}>
+        <div role="status" aria-live="polite" className="hig-state">
+          <p>No projects yet. Create one to start tracking work.</p>
+          <button type="button" className="hig-btn-primary" onClick={onCreate}>
             Create first project
           </button>
         </div>
       ) : (
-        <ul className="project-list">
+        <ul className="hig-list">
           {items.map(item => (
-            <li key={item.id} className="project-row sm:flex sm:items-center sm:justify-between">
+            <li key={item.id} className="hig-row sm:grid">
+              <span className="hig-numeric hig-muted">{item.id}</span>
               <span>{item.name}</span>
-              <time dateTime={item.updatedAt}>{item.updatedAt}</time>
+              <span className="hig-numeric">{item.amount}</span>
+              <time className="hig-numeric hig-muted" dateTime={item.updatedAt}>
+                {item.updatedAt}
+              </time>
             </li>
           ))}
         </ul>

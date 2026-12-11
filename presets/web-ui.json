@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "web-ui",
-  "title": "Accessible Interactive Web Component",
+  "title": "Apple-HIG & OKLCH Craft Web Component",
   "files": [
     "src/components/**",
     "src/pages/**",
@@ -10,31 +10,36 @@
     "src/**/*.jsx"
   ],
   "example": "examples/web-ui-panel.tsx",
-  "why": "Interactive UI views must handle loading, empty, error, and responsive states explicitly while meeting WCAG 2.2 AA accessibility and usability heuristics.",
+  "why": "Calm, non-generic interfaces rely on perceptual OKLCH color contrast (60-30-10 rule), concentric border-radius math (outer = inner + inset), an 8pt spatial rhythm, tabular numerals, and explicit WCAG 2.2 AA accessibility across all interaction states.",
   "rules": [
-    "Provide one clear primary action per view or section (Hick's Law)",
-    "Keep interactive targets at least 44x44px and keyboard reachable (WCAG 2.2 / Fitts's Law)",
-    "Render explicit loading, empty, and recoverable error states with aria-live feedback",
-    "Use semantic HTML landmarks, labels, and button elements instead of clickable divs",
-    "Use existing CSS custom properties or design tokens instead of ad-hoc colors"
+    "Use perceptual OKLCH tokens following the 60-30-10 rule: neutral canvas (60%), elevated surface (30%), single restrained accent (10%) (W3C CSS Color 4)",
+    "Apply concentric border-radius geometry: outer radius = inner radius + padding inset (Apple HIG)",
+    "Follow an 8pt spacing grid (4, 8, 12, 16, 24, 32px) with hairline dividers instead of nested cards-inside-cards",
+    "Use font-variant-numeric: tabular-nums for financial amounts, dates, and IDs so columns align optically",
+    "Keep interactive targets at least 44x44px, provide visible :focus-visible rings, and honor prefers-reduced-motion (WCAG 2.2 / Fitts's Law)",
+    "Render explicit loading, empty, recoverable error, and mobile states with aria-live feedback (Nielsen Norman Group)"
   ],
   "avoid": [
-    "Happy-path-only views that omit loading, empty, or error recovery",
-    "Blocking browser alert(), confirm(), or prompt() dialogs",
-    "Lorem ipsum or fake placeholder metrics",
-    "Clickable <div> elements without semantic roles or keyboard handlers"
+    "Generic dark-slate + neon-blue/purple AI gradients or pure #000000 backgrounds",
+    "Mismatched border radii (same radius on nested outer and inner containers)",
+    "Cards nested inside cards inside cards instead of clean hairline list dividers",
+    "Blocking browser alert(), confirm(), or prompt() dialogs or Lorem ipsum text"
   ],
   "sources": [
     {
-      "title": "W3C WCAG 2.2 Recommendation (Target Size & Accessibility)",
+      "title": "Apple Human Interface Guidelines — Layout, Color & Materials",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/"
+    },
+    {
+      "title": "W3C CSS Color Module Level 4 (OKLCH Perceptual Color)",
+      "url": "https://www.w3.org/TR/css-color-4/#ok-lab"
+    },
+    {
+      "title": "W3C WCAG 2.2 Recommendation (Contrast & Target Size)",
       "url": "https://www.w3.org/TR/WCAG22/"
     },
     {
-      "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
-      "url": "https://www.w3.org/WAI/ARIA/apg/"
-    },
-    {
-      "title": "Nielsen Norman Group — 10 Usability Heuristics for User Interface Design",
+      "title": "Nielsen Norman Group — 10 Usability Heuristics",
       "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
     }
   ],
