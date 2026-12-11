@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { assert, execute, exists, gitChangedFiles, readText, safePath, slash } from './lib.mjs';
 import { loadConfig } from './config.mjs';
@@ -6,6 +7,9 @@ const CODE_EXTENSIONS = new Set([
   '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts',
   '.py', '.go', '.rs', '.java', '.c', '.cpp', '.h', '.hpp', '.cs', '.rb', '.php', '.swift', '.kt'
 ]);
+const SIZE_ONLY_EXTENSIONS = new Set(['.css', '.scss', '.html']);
+const JS_TS_EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts']);
+const TEMP_ARTIFACT = /^(?:\.tmp[-._]?|tmp[-._]).+|(?:\.tmp|debug\.log)$/i;
 
 const NARRATING_COMMENT = /^\s*(?:\/\/|#)\s*(?:import|export|define|create|initialize|set|get|return|check if|loop through|iterate over|increment|decrement|update the|call the)\b/i;
 const RATIONALE_WORD = /\b(?:because|since|workaround|required|avoid|otherwise|prevent|invariant|quirk|safari|windows|linux|race)\b/i;
@@ -21,6 +25,55 @@ function stubPatternFor(ext) {
   return /throw\s+new\s+Error\(\s*['"`]not implemented/i;
 }
 
+export function scanWorkspaceHygiene(root) {
+  const issues = [];
+  if (!exists(root)) return issues;
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile() && TEMP_ARTIFACT.test(entry.name)) {
+      issues.push({
+        file: entry.name,
+        line: 1,
+        rule: 'temp-artifact',
+        severity: 'warning',
+        message: `Remove leftover temporary artifact "${entry.name}" from repository root.`
+      });
+    }
+  }
+  return issues;
+}
+
+function findUnusedNamedImports(content, file) {
+  const issues = [];
+  const lines = content.split(/\r?\n/);
+  const importPattern = /^\s*import\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"]/;
+  for (let index = 0; index < lines.length; index++) {
+    const match = importPattern.exec(lines[index]);
+    if (!match) continue;
+    const names = match[1]
+      .split(',')
+      .map(part => part.trim().replace(/^type\s+/, ''))
+      .filter(Boolean)
+      .map(part => {
+        const asMatch = /\bas\s+([A-Za-z_$][A-Za-z0-9_$]*)$/.exec(part);
+        return asMatch ? asMatch[1] : part;
+      })
+      .filter(name => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name));
+    for (const name of names) {
+      const occurrences = content.match(new RegExp(`\\b${name}\\b`, 'g'))?.length ?? 0;
+      if (occurrences <= 1) {
+        issues.push({
+          file,
+          line: index + 1,
+          rule: 'unused-import',
+          severity: 'warning',
+          message: `Unused import "${name}"; remove it to keep code clean.`
+        });
+      }
+    }
+  }
+  return issues;
+}
+
 export function scanCodeHygiene(root, files, options = {}) {
   const maxCommentRatio = options.maxCommentRatio ?? 0.3;
   const maxFileLines = options.maxFileLines ?? 600;
@@ -33,7 +86,9 @@ export function scanCodeHygiene(root, files, options = {}) {
   for (const rawFile of files) {
     const file = slash(rawFile);
     const ext = path.extname(file).toLowerCase();
-    if (!CODE_EXTENSIONS.has(ext)) continue;
+    const isCode = CODE_EXTENSIONS.has(ext);
+    const isSizeOnly = SIZE_ONLY_EXTENSIONS.has(ext);
+    if (!isCode && !isSizeOnly) continue;
     if (!exists(safePath(root, file))) continue;
     const isTestFile = /(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[^.]+$/i.test(file);
     const stubPattern = stubPatternFor(ext);
@@ -50,6 +105,11 @@ export function scanCodeHygiene(root, files, options = {}) {
         severity: 'warning',
         message: `File has ${lines.length} lines (limit ${maxFileLines}); consider splitting by responsibility.`
       });
+    }
+
+    if (isSizeOnly) continue;
+    if (JS_TS_EXTENSIONS.has(ext) && !isTestFile) {
+      issues.push(...findUnusedNamedImports(content, file));
     }
 
     let commentLines = 0;
@@ -177,6 +237,11 @@ export async function runCheck(root, { only, files, base, hygiene: enableHygiene
       }
     }
     hygieneResult = scanCodeHygiene(root, targetFiles, config.hygiene);
+    const workspaceIssues = scanWorkspaceHygiene(root);
+    if (workspaceIssues.length > 0) {
+      hygieneResult.issues.push(...workspaceIssues);
+      hygieneResult.warnings += workspaceIssues.length;
+    }
   }
 
   const commandsPassed = commandResults.every(item => item.passed);

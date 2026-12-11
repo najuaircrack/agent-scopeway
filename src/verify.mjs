@@ -109,6 +109,10 @@ export function parseTapOutput(tapText, contract) {
 }
 
 export async function runVerification(root, { contract: contractPath = DEFAULT_CONTRACT, out = DEFAULT_EVIDENCE, junit, tap } = {}) {
+  assert(
+    exists(safePath(root, contractPath)),
+    `Missing acceptance contract "${contractPath}". Create ${contractPath} with schemaVersion: 2 and requirements before running verify.`
+  );
   const rawContract = readText(root, contractPath);
   const contract = parseContract(rawContract);
   const contractSha256 = digest(rawContract);
@@ -196,6 +200,10 @@ const NEXT_ACTIONS = {
 };
 
 export async function checkVerification(root, { contract: contractPath = DEFAULT_CONTRACT, evidence: evidencePath = DEFAULT_EVIDENCE, base } = {}) {
+  assert(
+    exists(safePath(root, contractPath)),
+    `Missing acceptance contract "${contractPath}". Create ${contractPath} with schemaVersion: 2 and requirements before running verify.`
+  );
   const rawContract = readText(root, contractPath);
   const contract = parseContract(rawContract);
   const contractSha256 = digest(rawContract);

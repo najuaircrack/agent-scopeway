@@ -8,7 +8,7 @@ import { matchesGlob, parseFlags, writeAtomic } from '../src/lib.mjs';
 import { detectCommands } from '../src/config.mjs';
 import { initRepository } from '../src/init.mjs';
 import { addBlueprint, listBlueprints, listPresets, matchBlueprints, removeBlueprint, showBlueprint, usePreset } from '../src/blueprints.mjs';
-import { scanCodeHygiene } from '../src/check.mjs';
+import { scanCodeHygiene, scanWorkspaceHygiene } from '../src/check.mjs';
 import { checkUx, initUxContract } from '../src/ux.mjs';
 import { formatVerificationMarkdown, parseContract, parseJunitXml, parseTapOutput } from '../src/verify.mjs';
 import { run } from '../src/cli.mjs';
@@ -52,6 +52,8 @@ test('initRepository creates config, blueprints dir, AGENTS.md block, and .gitig
     const agentsText = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
     assert.match(agentsText, /Reference Blueprints First/);
     assert.match(agentsText, /Mermaid flowchart/);
+    const gitignoreText = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
+    assert.match(gitignoreText, /node_modules\//);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -152,6 +154,17 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
     assert.equal(lazyReport.passed, false);
     assert.equal(lazyReport.issues.some(i => i.rule === 'lazy-truncation'), true);
     assert.equal(lazyReport.issues.some(i => i.rule === 'placeholder'), true);
+
+    writeAtomic(root, 'public/styles.css', Array.from({ length: 650 }, (_, i) => `.c${i} { color: red; }`).join('\n'));
+    writeAtomic(root, 'src/unused.mjs', "import { usedFn, unusedFn } from './other.mjs';\nexport const run = () => usedFn();\n");
+    writeAtomic(root, '.tmp-debug.png', 'fake-png');
+
+    const extraReport = scanCodeHygiene(root, ['public/styles.css', 'src/unused.mjs'], { maxFileLines: 600 });
+    assert.equal(extraReport.issues.some(i => i.file === 'public/styles.css' && i.rule === 'max-file-lines'), true);
+    assert.equal(extraReport.issues.some(i => i.file === 'src/unused.mjs' && i.rule === 'unused-import'), true);
+
+    const workspaceIssues = scanWorkspaceHygiene(root);
+    assert.equal(workspaceIssues.some(i => i.file === '.tmp-debug.png' && i.rule === 'temp-artifact'), true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

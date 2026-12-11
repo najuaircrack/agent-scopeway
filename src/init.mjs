@@ -50,9 +50,13 @@ export function initRepository(root, { dryRun = false, force = false, claude = f
 
   const ignoreTarget = safePath(root, '.gitignore');
   const existingIgnore = exists(ignoreTarget) ? readText(root, '.gitignore') : '';
-  if (!existingIgnore.split(/\r?\n/).some(line => line.trim() === '.work/' || line.trim() === '.work')) {
+  const existingLines = new Set(existingIgnore.split(/\r?\n/).map(line => line.trim()));
+  const requiredIgnores = ['.work/'];
+  if (exists(safePath(root, 'package.json'))) requiredIgnores.push('node_modules/');
+  const missingIgnores = requiredIgnores.filter(entry => !existingLines.has(entry) && !existingLines.has(entry.replace(/\/$/, '')));
+  if (missingIgnores.length > 0) {
     const prefix = existingIgnore.length === 0 || existingIgnore.endsWith('\n') ? '' : '\n';
-    const nextIgnore = existingIgnore + prefix + '.work/\n';
+    const nextIgnore = existingIgnore + prefix + missingIgnores.join('\n') + '\n';
     changes.push({ path: '.gitignore', action: exists(ignoreTarget) ? 'update' : 'create' });
     if (!dryRun) writeAtomic(root, '.gitignore', nextIgnore);
   }
