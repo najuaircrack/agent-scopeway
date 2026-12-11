@@ -125,12 +125,13 @@ export function matchesGlob(filePath, pattern) {
   if (normalizedPattern.endsWith('/')) {
     return normalizedFile.startsWith(normalizedPattern);
   }
-  const regexSource = normalizedPattern
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*\*\//g, '(?:.+/)?')
-    .replace(/\*\*/g, '.*')
-    .replace(/\*/g, '[^/]*')
-    .replace(/\?/g, '[^/]');
+  const regexSource = normalizedPattern.replace(/\*\*\/|\*\*|\*|\?|[.+^${}()|[\]\\]/g, token => {
+    if (token === '**/') return '(?:.+/)?';
+    if (token === '**') return '.*';
+    if (token === '*') return '[^/]*';
+    if (token === '?') return '[^/]';
+    return '\\' + token;
+  });
   return new RegExp(`^${regexSource}$`, process.platform === 'win32' ? 'i' : '').test(normalizedFile);
 }
 
