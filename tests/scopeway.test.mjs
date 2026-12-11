@@ -46,7 +46,7 @@ test('initRepository creates config, blueprints dir, AGENTS.md block, and .gitig
     assert.equal(fs.existsSync(path.join(root, 'AGENTS.md')), true);
     assert.equal(fs.existsSync(path.join(root, 'CLAUDE.md')), true);
     const agentsText = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
-    assert.match(agentsText, /Copy Golden Blueprints First/);
+    assert.match(agentsText, /Reference Blueprints First/);
     assert.match(agentsText, /Mermaid flowchart/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -138,7 +138,7 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
   }
 });
 
-test('ux check catches banned AI-slop patterns and warns on missing states', async () => {
+test('ux check catches banned UI patterns, allows HTML placeholders, and warns on missing states', async () => {
   const root = makeTempRepo();
   try {
     initUxContract(root);
@@ -149,19 +149,21 @@ test('ux check catches banned AI-slop patterns and warns on missing states', asy
       '  return (',
       '    <section className="bg-gradient-to-r from-purple-500 to-indigo-600">',
       '      <h1>Lorem ipsum dolor sit amet</h1>',
+      '      <input type="search" placeholder="Search items..." />',
       ...Array.from({ length: 24 }, (_, i) => `      <p>Row ${i}</p>`),
       '    </section>',
       '  );',
       '}'
     ];
     writeAtomic(root, 'src/Hero.tsx', lines.join('\n'));
-    writeAtomic(root, 'src/Footer.tsx', Array.from({ length: 30 }, (_, i) => `<p>Link ${i}</p>`).join('\n'));
+    writeAtomic(root, 'src/Footer.tsx', '<form><input placeholder="Email" /></form>\n' + Array.from({ length: 30 }, (_, i) => `<p>Link ${i}</p>`).join('\n'));
 
     const report = await checkUx(root, { files: ['src/Hero.tsx', 'src/Footer.tsx'] });
     assert.equal(report.passed, false);
     assert.equal(report.violations.some(v => v.rule === 'generic-purple-gradient'), true);
     assert.equal(report.violations.some(v => v.rule === 'lorem-ipsum'), true);
     assert.equal(report.violations.some(v => v.rule === 'browser-alert'), true);
+    assert.equal(report.violations.some(v => v.file === 'src/Footer.tsx'), false);
     assert.equal(report.stateWarnings.length, 1);
     assert.equal(report.stateWarnings[0].file, 'src/Hero.tsx');
     assert.deepEqual(report.stateWarnings[0].missingStates.sort(), ['empty', 'error', 'loading', 'mobile']);

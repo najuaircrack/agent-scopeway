@@ -1,9 +1,3 @@
-Agent Scopeway is original software. Optional research-derived guidance records
-its public sources and licenses in the applicable rules pack. Current package
-contents exclude local task journals, private sessions, credentials, customer
-data and operational records. Review repository history separately; current
-package contents do not attest to the contents of earlier commits.
+Agent Scopeway is original software licensed under the MIT License (see LICENSE).
 
-NVIDIA SkillSpector: skills/skill-inspector/SKILL.md is adapted from commit d695bf06922eabf07ba2c4bc0c91d4af932c512a. Copyright 2026 NVIDIA CORPORATION & AFFILIATES, Apache-2.0. Retained license, notices and modification record: skills/skill-inspector/LICENSE.txt and skills/skill-inspector/NOTICE.txt. The external scanner engine is not bundled.
-
-BoardUI and shadcn/ui: Scopeway adapts the official MIT-licensed upstream skills and their reference text. The pinned source and modification records are in skills/boardui/NOTICE.txt and skills/shadcn/NOTICE.txt. Each directory retains its upstream license.
+Version 0.2.x has zero runtime dependencies and bundles no third-party skill libraries or external code. Earlier v0.1 releases are archived separately in Git history.

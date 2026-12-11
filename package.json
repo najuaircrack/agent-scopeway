@@ -1,7 +1,7 @@
 {
   "name": "agent-scopeway",
   "version": "0.2.0",
-  "description": "Golden blueprints, anti-slop hygiene, visual handoffs, and commit-bound verification for coding agents",
+  "description": "CLI workflow for AI coding agents: reference patterns, code and UX checks, visual change maps, and commit-bound test verification",
   "license": "MIT",
   "homepage": "https://github.com/najuaircrack/agent-scopeway#readme",
   "repository": {
@@ -13,13 +13,13 @@
   },
   "keywords": [
     "coding-agents",
-    "codex",
     "claude-code",
+    "codex",
     "cursor",
     "cli",
-    "blueprints",
+    "code-quality",
     "verification",
-    "anti-slop"
+    "nodejs"
   ],
   "type": "module",
   "bin": {

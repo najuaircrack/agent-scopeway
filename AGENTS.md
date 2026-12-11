@@ -3,24 +3,24 @@
 <!-- scopeway:begin -->
 ## Agent Scopeway Workflow
 
-Follow these 4 rules so every session produces clean, consistent, verified work:
+Follow these four rules on every task:
 
-### 1. Copy Golden Blueprints First (No Guessing)
+### 1. Follow Reference Blueprints First
 - Before editing or creating a file, run `node bin/scopeway.mjs blueprint match --file <path>`.
-- If a blueprint exists, **imitate its exact structure, conventions, and golden example file** instead of inventing a new style.
-- When you establish a new core pattern or solve a hard architectural problem, save it with `node bin/scopeway.mjs blueprint add` so future sessions and smaller models stay at the same quality bar.
+- When a blueprint matches, follow its structure, conventions, and reference file instead of inventing a new style.
+- When you establish a new core pattern, save it with `node bin/scopeway.mjs blueprint add` so future sessions stay consistent.
 
-### 2. Clean Code & Anti-Slop
-- Write clean, readable, self-explanatory code. **Do not add obvious narrating comments** (only explain non-obvious invariants or external constraints).
-- Leave zero `TODO`/`FIXME` placeholders, unused code, or debug logs.
-- For UI work, read `.scopeway/ux.json` (or run `node bin/scopeway.mjs ux check`). Follow the project's real tokens, avoid banned AI-slop patterns, and build **empty, loading, error/recovery, and mobile states**—never ship only the happy path.
+### 2. Keep Code & UI Clean
+- Write readable, self-explanatory code. Avoid obvious narrating comments; comment only non-obvious invariants or external constraints.
+- Leave no `TODO`/`FIXME` comments, unused code, or debug logs.
+- For UI work, read `.scopeway/ux.json` (or run `node bin/scopeway.mjs ux check`). Follow project tokens, avoid banned patterns, and handle empty, loading, error, and mobile states.
 
-### 3. Communicate Simply & Teach With Flowcharts
-- **Routine work:** Execute quietly without long essays. Report a concise 3–5 bullet summary when done.
-- **Critical decisions** (architecture, database schema, auth/security, public API, major UX tradeoffs): **Stop first.** Show a small Mermaid flowchart, explain the 2 options in plain English (max 5 lines), and ask the user before proceeding.
-- **Task complete:** Run `node bin/scopeway.mjs explain` and include a short **"How it works now"** plain-English explanation + Mermaid flowchart of the changed flow so the user understands their own codebase.
+### 3. Communicate Clearly With Flowcharts
+- **Routine work:** Execute quietly and report a concise 3–5 bullet summary when finished.
+- **Critical decisions** (architecture, database schema, auth/security, public API, major UX tradeoffs): Stop first, show a small Mermaid flowchart, explain the options in plain English (max 5 lines), and ask before proceeding.
+- **Task complete:** Run `node bin/scopeway.mjs explain` and include a short "How it works now" summary with a Mermaid flowchart of the changed flow.
 
-### 4. Never Claim Done Without Proof
+### 4. Verify Before Claiming Done
 - Run `node bin/scopeway.mjs check` to pass tests, lint, and code hygiene checks.
-- If `scopeway.acceptance.json` exists, run `node bin/scopeway.mjs verify run` and `node bin/scopeway.mjs verify check` on the current commit. Missing, failed, skipped, or stale tests mean the task is unfinished.
+- If `scopeway.acceptance.json` exists, commit your changes and run `node bin/scopeway.mjs verify run` followed by `node bin/scopeway.mjs verify check --require`.
 <!-- scopeway:end -->

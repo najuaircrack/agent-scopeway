@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { assert, exists, readJson, writeAtomic } from './lib.mjs';
+import { assert, exists, readJson } from './lib.mjs';
 
 export const SCHEMA_VERSION = 2;
 export const CONFIG_PATH = '.scopeway/config.json';
@@ -58,12 +58,6 @@ export function loadConfig(root) {
   });
 }
 
-export function saveConfig(root, config) {
-  const validated = validateConfig({ ...config, schemaVersion: SCHEMA_VERSION });
-  writeAtomic(root, CONFIG_PATH, validated);
-  return validated;
-}
-
 export function detectCommands(root) {
   const commands = {};
   const pkgPath = path.join(root, 'package.json');
@@ -77,7 +71,7 @@ export function detectCommands(root) {
         }
       }
     } catch {
-      // Ignore malformed package.json during auto-detection.
+      return commands;
     }
   }
   if (exists(path.join(root, 'pyproject.toml')) && !commands.test) {
@@ -99,7 +93,7 @@ export function createConfig(root) {
       const pkg = readJson(root, 'package.json');
       if (typeof pkg.name === 'string' && pkg.name.trim()) name = pkg.name.trim();
     } catch {
-      // Fall back to directory basename.
+      name = path.basename(root);
     }
   }
   return validateConfig({
