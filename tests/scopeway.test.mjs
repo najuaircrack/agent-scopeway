@@ -10,6 +10,7 @@ import { initRepository } from '../src/init.mjs';
 import { addBlueprint, listBlueprints, listPresets, matchBlueprints, removeBlueprint, showBlueprint, usePreset } from '../src/blueprints.mjs';
 import { scanCodeHygiene, scanWorkspaceHygiene } from '../src/check.mjs';
 import { checkUx, initUxContract } from '../src/ux.mjs';
+import { compactOutput, runCompact, searchFile, stripAnsi } from '../src/context.mjs';
 import { formatVerificationMarkdown, parseContract, parseJunitXml, parseTapOutput } from '../src/verify.mjs';
 import { run } from '../src/cli.mjs';
 import { createOrderHandler } from '../presets/examples/backend-api-route.mjs';
@@ -394,4 +395,39 @@ test('preset JS reference examples and language-porting parity harness execute c
   );
   assert.equal(parityFail.passed, false);
   assert.equal(parityFail.mismatches.length, 1);
+});
+
+test('context run and BM25 search compact noisy output and retrieve buried errors', async () => {
+  assert.equal(stripAnsi('\x1B[31mError:\x1B[0m boom'), 'Error: boom');
+
+  const noisy = Array.from({ length: 120 }, (_, i) =>
+    i === 64 ? 'TypeError: Cannot read properties of undefined at src/billing.ts:42:11' : `ok ${i + 1} - passing check`
+  ).join('\n');
+  const compacted = compactOutput(noisy, { maxLines: 20 });
+  assert.equal(compacted.totalLines, 120);
+  assert.equal(compacted.omittedLines > 90, true);
+  assert.equal(compacted.lines.some(line => line.includes('src/billing.ts:42:11')), true);
+
+  const root = makeTempRepo();
+  try {
+    const script = [
+      'for (let i = 1; i <= 100; i++) {',
+      '  if (i === 55) console.error("FATAL: payment_gateway_timeout at src/pay.mjs:88:4");',
+      '  else console.log("ok " + i + " passing");',
+      '}'
+    ].join(' ');
+    const ran = await runCompact(root, ['node', '-e', script], { maxLines: 20, out: '.work/test-run.log' });
+    assert.equal(ran.passed, true);
+    assert.equal(ran.totalLines, 100);
+    assert.equal(ran.omittedLines > 70, true);
+    assert.equal(ran.output.some(line => line.includes('payment_gateway_timeout')), true);
+    assert.equal(fs.existsSync(path.join(root, '.work/test-run.log')), true);
+
+    const found = searchFile(root, { file: '.work/test-run.log', query: 'payment_gateway_timeout pay.mjs', limit: 3 });
+    assert.equal(found.results.length >= 1, true);
+    assert.equal(found.results[0].snippet.includes('payment_gateway_timeout'), true);
+    assert.equal(found.results[0].startLine <= 55 && found.results[0].endLine >= 55, true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

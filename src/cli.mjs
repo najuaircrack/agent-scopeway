@@ -36,6 +36,12 @@ Commands:
   explain [--base <ref>] [--json]
       Generate a concise plain-English + Mermaid flowchart summary of current changes.
 
+  run [--max-lines <n>] [--out .work/last-run.log] -- <command...>
+      Run a noisy command, return only high-signal errors/summary, and save full output to disk.
+
+  search <query> [--file .work/last-run.log] [--limit <n>] [--chunk-lines <n>]
+      BM25 snippet search over saved logs or large files so raw dumps stay out of context.
+
   version | help
 `;
 
@@ -51,7 +57,7 @@ function readInput(root, file) {
 export async function run(args, io = {}) {
   const write = io.write ?? (value => process.stdout.write(value));
   const print = value => write(json(value));
-  const { flags, positionals } = parseFlags(args);
+  const { flags, positionals, passthrough } = parseFlags(args);
   const [command, subcommand, ...rest] = positionals;
 
   if (!command || command === 'help' || flags.help) {
@@ -165,6 +171,23 @@ export async function run(args, io = {}) {
       write(result.markdown);
       return result;
     }
+  } else if (command === 'run') {
+    const { runCompact } = await import('./context.mjs');
+    const commandArgs = passthrough.length > 0 ? passthrough : [subcommand, ...rest].filter(Boolean);
+    result = await runCompact(root, commandArgs, {
+      maxLines: flags['max-lines'] ? Number(flags['max-lines']) : undefined,
+      out: typeof flags.out === 'string' ? flags.out : undefined
+    });
+    if (!result.passed) process.exitCode = 1;
+  } else if (command === 'search') {
+    const { searchFile } = await import('./context.mjs');
+    const query = [subcommand, ...rest].filter(Boolean).join(' ');
+    result = searchFile(root, {
+      file: typeof flags.file === 'string' ? flags.file : undefined,
+      query,
+      limit: flags.limit ? Number(flags.limit) : undefined,
+      chunkLines: flags['chunk-lines'] ? Number(flags['chunk-lines']) : undefined
+    });
   } else {
     throw new Error(`Unknown command: ${command}; run "scopeway help"`);
   }
