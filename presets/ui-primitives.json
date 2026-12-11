@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "id": "ui-primitives",
+  "title": "Squircle, Pill, Icon & Open-Source Registry UI Primitives",
+  "files": [
+    "src/components/ui/**",
+    "components/ui/**",
+    "src/design-system/**"
+  ],
+  "example": "examples/ui-primitives.tsx",
+  "why": "Reusable UI primitives should enforce continuous squircle/concentric geometry, optical icon stroke alignment, low-chroma OKLCH status pills, and compose maintained open-source registries (shadcn/ui, Base UI, Radix) instead of copying 200+ stale components into the repo.",
+  "rules": [
+    "Apply progressive-enhancement squircle corners (corner-shape: squircle) with concentric border-radius fallback (outer = inner + inset)",
+    "Keep status pills at border-radius: 9999px with ~1:2.5 vertical-to-horizontal padding and low-chroma OKLCH tinted backgrounds",
+    "Standardize icons on a 24px viewBox with consistent 1.5px stroke weight, aria-hidden=\"true\" when decorative, and explicit aria-label on icon-only buttons",
+    "Prefer installing maintained upstream primitives on demand (e.g., npx shadcn@latest add button dialog tabs) rather than re-inventing complex ARIA widgets from scratch",
+    "Keep interactive controls >= 44x44px with visible :focus-visible rings (WCAG 2.2 AA)"
+  ],
+  "avoid": [
+    "Mixing 1px, 2px, and filled icon styles inside the same toolbar",
+    "Icon-only buttons without accessible aria-label or <title>",
+    "Oversaturated neon badge/pill backgrounds that fail 4.5:1 text contrast",
+    "Vendoring hundreds of unused component files into a repository"
+  ],
+  "sources": [
+    {
+      "title": "Apple Human Interface Guidelines — Icons, Controls & Continuous Corners",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/"
+    },
+    {
+      "title": "W3C CSS Borders and Box Decorations Level 4 (corner-shape: squircle)",
+      "url": "https://drafts.csswg.org/css-borders-4/#corner-shaping"
+    },
+    {
+      "title": "shadcn/ui — Open-Source Component Registry",
+      "url": "https://ui.shadcn.com/docs"
+    },
+    {
+      "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
+      "url": "https://www.w3.org/WAI/ARIA/apg/"
+    }
+  ],
+  "author": "agent-scopeway"
+}

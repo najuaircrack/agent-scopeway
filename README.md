@@ -1,7 +1,5 @@
 <div align="center">
-  <img src="assets/scopeway.svg" width="80" height="80" alt="Agent Scopeway logo" />
-  <h1>Agent Scopeway</h1>
-  <p><strong>CLI workflow for AI coding agents: reference patterns, code &amp; UX checks, visual change maps, and commit-bound test verification.</strong></p>
+  <img src="assets/poster.svg" width="100%" alt="Agent Scopeway — Ship Clean Agent Code. Every Model. Every Commit." />
 
   <p>
     <a href="https://github.com/najuaircrack/agent-scopeway/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/najuaircrack/agent-scopeway/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
@@ -21,7 +19,19 @@ Paste this into **Claude Code, Codex, Cursor, Copilot, or Antigravity**:
 Install and set up https://github.com/najuaircrack/agent-scopeway in this repository.
 ```
 
-Your agent will install Scopeway, detect existing test and lint scripts, record starter reference blueprints from your codebase, and verify the setup.
+Your agent will install Scopeway, detect your test and lint scripts, add starter reference blueprints, and verify the setup automatically.
+
+---
+
+## Live Codex A/B Comparison
+
+Measured using Codex's default profile (`npm run bench:ab`, no custom `--profile`) on the exact same Invoice API + React UI task:
+
+<p align="center">
+  <img src="assets/comparison.svg" width="100%" alt="Live Codex A/B comparison: Baseline 9/10 (139.8s, UX Gate FAIL) vs Agent Scopeway 10/10 (129.9s, -7.1% faster, UX Gate PASS)" />
+</p>
+
+Reproduce it locally anytime with `npm run bench:ab` ([bench/live-ab.mjs](bench/live-ab.mjs)).
 
 ---
 
@@ -29,15 +39,15 @@ Your agent will install Scopeway, detect existing test and lint scripts, record 
 
 | Problem | Scopeway Solution |
 | --- | --- |
-| **Inconsistent code across models** when faster or smaller models edit the repo. | **Reference Blueprints (`blueprint`)** map file globs to real reference implementations and explicit conventions. |
-| **Noisy diffs** with unfinished `TODO` comments, obvious narrating comments, or debug logs. | **Hygiene & Test Check (`check`)** runs project tests/linters and scans changed files automatically. |
-| **Incomplete UI views** with placeholder copy or missing edge states. | **UX Contract (`ux`)** checks `.scopeway/ux.json` rules and flags interactive views missing `empty`, `loading`, `error`, or `mobile` states. |
+| **Inconsistent code across models** when faster or smaller models edit the repo. | **Reference Blueprints (`blueprint`)** map file globs to real, research-backed implementations and explicit rules. |
+| **Noisy diffs** with unfinished `TODO` comments, narrating comments, or debug logs. | **Hygiene & Test Check (`check`)** runs project tests/linters and scans changed files automatically. |
+| **Generic, incomplete UI** with mismatched radii, placeholder text, or missing edge states. | **UX Contract (`ux`) & UI Primitives** enforce OKLCH 60-30-10 tokens, concentric squircle geometry, 44px WCAG targets, pills, icons, and `empty`/`loading`/`error`/`mobile` states. |
 | **Unverified test claims** from stale runs, skipped tests, or edited requirements. | **Commit-Bound Verification (`verify`)** ties named tests to the current Git commit SHA (Node, JUnit XML, or TAP). |
 | **Hard-to-follow diffs** after long agent sessions. | **Visual Handoffs (`explain`)** summarize changed files, line counts, and import connections as a Mermaid flowchart. |
 
 ```mermaid
 flowchart LR
-    A["1. Blueprints<br/>Reference code & rules"] --> B["2. Check & UX<br/>Tests, hygiene & UI states"]
+    A["1. Blueprints<br/>14 research-backed packs"] --> B["2. Check & UX<br/>Tests, hygiene & UI states"]
     B --> C["3. Verify<br/>Commit-bound test proof"]
     C --> D["4. Explain<br/>Diff summary & flowchart"]
 ```
@@ -60,22 +70,14 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
    npx scopeway init
    ```
 
-3. **Record or install 1–2 starter reference blueprints:**
-   - Install research-backed starter packs matching the repository's stack (run `npx scopeway blueprint presets` to browse all 12 packs: `web-ui`, `backend-api`, `cli-tool`, `typescript-domain`, `python-service`, `rust-service`, `go-service`, `java-service`, `csharp-service`, `systems-native`, `reverse-engineering`, and `language-porting` for migrating an app between languages):
+3. **Install 1–2 starter reference blueprints:**
+   - Browse all 14 research-backed packs with `npx scopeway blueprint presets`:
+     `web-ui`, `ui-primitives` *(squircles, pills, icons + shadcn/ui registry)*, `backend-api`, `cli-tool`, `typescript-domain`, `python-service`, `rust-service`, `go-service`, `java-service`, `csharp-service`, `systems-native`, `reverse-engineering`, `database-migrations`, and `language-porting` *(Strangler Fig + differential parity)*.
+   - Install only the pack(s) matching the repository's stack:
      ```sh
      npx scopeway blueprint use <preset-id>
      ```
-   - Or pick 1–2 clean existing files in the repository and save them directly:
-     ```sh
-     npx scopeway blueprint add \
-       --id <pattern-id> \
-       --title "<Pattern Name>" \
-       --files "<glob>" \
-       --example <path-to-reference-file> \
-       --why "<1-sentence rationale>" \
-       --rules "<rule 1>;<rule 2>" \
-       --avoid "<anti-pattern 1>;<anti-pattern 2>"
-     ```
+   - Or record an existing reference file from the repository with `npx scopeway blueprint add`.
 
 4. **Initialize UX checks (UI repositories only):**
    - If the repository contains `.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, or `.css` files, run:
@@ -97,7 +99,7 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | Command | Description |
 | --- | --- |
 | `npx scopeway init [--dry-run] [--claude] [--cursor] [--copilot]` | Create `.scopeway/config.json`, `blueprints/`, and the `AGENTS.md` block. |
-| `npx scopeway blueprint presets \| use <preset-id>` | List or install opt-in, research-backed starter blueprints (12 packs across Web UI, APIs, CLI, TypeScript, Python, Rust, Go, Java, C#, C++, Reverse Engineering, and App Language Porting). |
+| `npx scopeway blueprint presets \| use <preset-id>` | List or install opt-in, research-backed starter blueprints (14 packs). |
 | `npx scopeway blueprint list \| show <id> \| match --file <path>` | List, inspect, or match reference blueprints for target files. |
 | `npx scopeway blueprint add <spec.json \| flags>` | Save or update a reference blueprint. |
 | `npx scopeway check [--only <cmd>] [--file <path>] [--no-hygiene] [--strict]` | Run configured checks and scan changed files for hygiene issues. |

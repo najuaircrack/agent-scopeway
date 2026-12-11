@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" width="1440" height="760" role="img" aria-label="Side-by-side comparison of Unguided Baseline vs Agent Scopeway UI and API output from live Codex A/B run">
+  <defs>
+    <filter id="elev" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#17181C" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Warm Alabaster Canvas -->
+  <rect width="1440" height="760" fill="#FAF9F6"/>
+
+  <!-- Header -->
+  <text x="64" y="68" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="36" font-weight="750" letter-spacing="-1.1" fill="#17181C">
+    Live Codex A/B Comparison: Same Prompt, Same Default Profile
+  </text>
+  <text x="64" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="18" fill="#525763">
+    Measured outputs on Invoice API + InvoiceListPanel.tsx — Scopeway scored 10/10 and finished 7.1% faster (129.9s vs. 139.8s).
+  </text>
+
+  <!-- LEFT COLUMN: Unguided Baseline -->
+  <g transform="translate(64, 140)">
+    <rect width="632" height="568" rx="22" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2" filter="url(#elev)"/>
+    <rect x="0" y="0" width="632" height="64" rx="22" fill="#F4F3EF"/>
+    <rect x="0" y="42" width="632" height="22" fill="#F4F3EF"/>
+    <line x1="0" y1="64" x2="632" y2="64" stroke="#E6E4DF" stroke-width="1"/>
+    <text x="24" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="18" font-weight="700" fill="#17181C">Arm A · Unguided Baseline</text>
+    <rect x="462" y="17" width="146" height="30" rx="15" fill="#FEE2E2"/>
+    <text x="535" y="37" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="700" fill="#B91C1C">UX Gate: FAIL</text>
+
+    <!-- Mockup of Baseline's actual inline-styled HTML table -->
+    <g transform="translate(24, 88)">
+      <rect width="584" height="278" rx="8" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>
+      <text x="18" y="34" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#111827">Invoices</text>
+      <rect x="18" y="48" width="128" height="38" rx="4" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1"/>
+      <text x="34" y="72" font-family="Arial, sans-serif" font-size="13" fill="#111827">Create invoice</text>
+
+      <!-- Rigid 4-col table -->
+      <line x1="18" y1="106" x2="566" y2="106" stroke="#E5E7EB" stroke-width="1"/>
+      <text x="24" y="128" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">ID</text>
+      <text x="150" y="128" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Customer</text>
+      <text x="360" y="128" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Amount</text>
+      <text x="480" y="128" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Status</text>
+      <line x1="18" y1="140" x2="566" y2="140" stroke="#E5E7EB" stroke-width="1"/>
+
+      <text x="24" y="170" font-family="Arial, sans-serif" font-size="13" fill="#374151">INV-2041</text>
+      <text x="150" y="170" font-family="Arial, sans-serif" font-size="13" fill="#374151">Northwind Labs</text>
+      <text x="360" y="170" font-family="Arial, sans-serif" font-size="13" fill="#374151">$1,240.00</text>
+      <text x="480" y="170" font-family="Arial, sans-serif" font-size="13" fill="#374151">Paid</text>
+
+      <text x="24" y="206" font-family="Arial, sans-serif" font-size="13" fill="#374151">INV-2042</text>
+      <text x="150" y="206" font-family="Arial, sans-serif" font-size="13" fill="#374151">Acme Robotics</text>
+      <text x="360" y="206" font-family="Arial, sans-serif" font-size="13" fill="#374151">$4,890.00</text>
+      <text x="480" y="206" font-family="Arial, sans-serif" font-size="13" fill="#374151">Pending</text>
+
+      <text x="24" y="242" font-family="Arial, sans-serif" font-size="13" fill="#374151">INV-2043</text>
+      <text x="150" y="242" font-family="Arial, sans-serif" font-size="13" fill="#374151">Helios Cloud</text>
+      <text x="360" y="242" font-family="Arial, sans-serif" font-size="13" fill="#374151">$620.00</text>
+      <text x="480" y="242" font-family="Arial, sans-serif" font-size="13" fill="#374151">Overdue</text>
+    </g>
+
+    <!-- Baseline Findings -->
+    <g transform="translate(24, 392)" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15">
+      <text x="0" y="18" font-weight="700" fill="#17181C">Measured Result: 9/10 audited · 139.8s</text>
+      <text x="0" y="50" fill="#B91C1C">✕  Inline style={{}} objects instead of design tokens</text>
+      <text x="0" y="80" fill="#B91C1C">✕  Rigid 4-col HTML table cramps on 390px mobile</text>
+      <text x="0" y="110" fill="#B91C1C">✕  Invented custom API handler signature &amp; no 409 map</text>
+      <text x="0" y="140" fill="#6B707D">•  No tabular-nums alignment or status pill hierarchy</text>
+    </g>
+  </g>
+
+  <!-- RIGHT COLUMN: Scopeway Blueprint -->
+  <g transform="translate(744, 140)">
+    <rect width="632" height="568" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" filter="url(#elev)"/>
+    <rect x="0" y="0" width="632" height="64" rx="22" fill="#EFF6FF"/>
+    <rect x="0" y="42" width="632" height="22" fill="#EFF6FF"/>
+    <line x1="0" y1="64" x2="632" y2="64" stroke="#DBEAFE" stroke-width="1"/>
+    <text x="24" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="18" font-weight="700" fill="#17181C">Arm B · Agent Scopeway Blueprints</text>
+    <rect x="458" y="17" width="150" height="30" rx="15" fill="#DCFCE7"/>
+    <text x="533" y="37" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="700" fill="#15803D">UX Gate: PASS</text>
+
+    <!-- Mockup of Scopeway Apple HIG + OKLCH Component (Concentric 18px outer / 10px inner) -->
+    <g transform="translate(24, 88)">
+      <rect width="584" height="278" rx="18" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2"/>
+      <text x="20" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="17" font-weight="650" letter-spacing="-0.3" fill="#17181C">Invoices</text>
+      <text x="20" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12.5" fill="#6B707D">3 active · $6,750.00 total</text>
+      <!-- Concentric 10px primary button (44px tall) -->
+      <rect x="448" y="16" width="116" height="44" rx="10" fill="#2563EB"/>
+      <text x="506" y="43" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF">New invoice</text>
+      <line x1="0" y1="74" x2="584" y2="74" stroke="#E6E4DF" stroke-width="1"/>
+
+      <!-- Hairline List Rows with Tabular Numerals & Status Pills -->
+      <!-- Row 1 -->
+      <text x="20" y="114" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" fill="#6B707D">INV-2041</text>
+      <text x="130" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="14" font-weight="550" fill="#17181C">Northwind Labs</text>
+      <text x="454" y="114" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13.5" font-weight="600" fill="#17181C">$1,240.00</text>
+      <rect x="486" y="96" width="76" height="26" rx="13" fill="#DCFCE7"/>
+      <text x="524" y="113" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#15803D">Paid</text>
+      <line x1="20" y1="138" x2="564" y2="138" stroke="#EFECE6" stroke-width="1"/>
+
+      <!-- Row 2 -->
+      <text x="20" y="176" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" fill="#6B707D">INV-2042</text>
+      <text x="130" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="14" font-weight="550" fill="#17181C">Acme Robotics</text>
+      <text x="454" y="176" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13.5" font-weight="600" fill="#17181C">$4,890.00</text>
+      <rect x="486" y="158" width="76" height="26" rx="13" fill="#FEF3C7"/>
+      <text x="524" y="175" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#B45309">Pending</text>
+      <line x1="20" y1="200" x2="564" y2="200" stroke="#EFECE6" stroke-width="1"/>
+
+      <!-- Row 3 -->
+      <text x="20" y="238" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" fill="#6B707D">INV-2043</text>
+      <text x="130" y="238" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="14" font-weight="550" fill="#17181C">Helios Cloud</text>
+      <text x="454" y="238" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="13.5" font-weight="600" fill="#17181C">$620.00</text>
+      <rect x="486" y="220" width="76" height="26" rx="13" fill="#FEE2E2"/>
+      <text x="524" y="237" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#B91C1C">Overdue</text>
+    </g>
+
+    <!-- Scopeway Findings -->
+    <g transform="translate(24, 392)" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15">
+      <text x="0" y="18" font-weight="700" fill="#15803D">Measured Result: 10/10 · 129.9s (-7.1% faster)</text>
+      <text x="0" y="50" fill="#15803D">✓  OKLCH 60-30-10 tokens &amp; concentric 18px/10px radii</text>
+      <text x="0" y="80" fill="#15803D">✓  44px WCAG targets, aria-live, responsive 2-col mobile</text>
+      <text x="0" y="110" fill="#15803D">✓  Matched repo API contract 1:1 (RFC 9457 + 409 map)</text>
+      <text x="0" y="140" fill="#15803D">✓  Zero hygiene issues, zero TODOs, tabular numerals</text>
+    </g>
+  </g>
+</svg>

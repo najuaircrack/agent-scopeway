@@ -18,6 +18,7 @@
   --pad-inset: 8px;
   --radius-inner: 10px;
   --radius-outer: calc(var(--radius-inner) + var(--pad-inset));
+  --radius-pill: 9999px;
 
   /* 8pt Spatial Rhythm */
   --space-1: 4px;
@@ -121,6 +122,15 @@
 
 @media (max-width: 560px) {
   .hig-row { grid-template-columns: 1fr auto; }
+}
+
+@supports (corner-shape: squircle) {
+  .hig-panel,
+  .hig-btn-primary,
+  .hig-btn-secondary,
+  .hig-row {
+    corner-shape: squircle;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
