@@ -412,7 +412,7 @@ test('context run and BM25 search compact noisy output and retrieve buried error
   try {
     const script = [
       'for (let i = 1; i <= 100; i++) {',
-      '  if (i === 55) console.error("FATAL: payment_gateway_timeout at src/pay.mjs:88:4");',
+      '  if (i === 55) console.log("FATAL: payment_gateway_timeout at src/pay.mjs:88:4");',
       '  else console.log("ok " + i + " passing");',
       '}'
     ].join(' ');
