@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { assert, exists, gitChangedFiles, readJson, readText, safePath, slash, writeAtomic } from './lib.mjs';
+import { exists, gitChangedFiles, readJson, readText, safePath, slash, writeAtomic } from './lib.mjs';
 import { loadConfig } from './config.mjs';
 
 export const DEFAULT_UX_CONTRACT = {
@@ -57,18 +57,46 @@ const STATE_SIGNALS = {
   mobile: /(?:@media\s*\(|sm:|md:|lg:|max-width|min-width|responsive|clamp\()/i
 };
 
-const CARD_BLOCK_PATTERN = /<(article)\b[^>]*>([\s\S]*?)<\/\1>|<(div|section)\b[^>]*\bclass(?:Name)?=["'][^"']*\bcard\b[^"']*["'][^>]*>([\s\S]*?)<\/\3>/gi;
+const CARD_OPEN_PATTERN = /<(article)\b[^>]*>|<(div|section)\b[^>]*\bclass(?:Name)?=["'][^"']*\bcard\b[^"']*["'][^>]*>/gi;
 const CARD_FIELD_PATTERN = /<(?:p|li|dd|span|h[1-6])\b/gi;
 const CARD_ACTION_PATTERN = /<button\b/gi;
 const CARD_VISUAL_ANCHOR_PATTERN = /<(?:svg|img|picture)\b|\b(?:logo|avatar|icon|thumbnail|brand-mark)\b/i;
 
+function extractCardBlocks(content) {
+  const blocks = [];
+  CARD_OPEN_PATTERN.lastIndex = 0;
+  let match;
+  while ((match = CARD_OPEN_PATTERN.exec(content)) !== null) {
+    const tag = (match[1] ?? match[2]).toLowerCase();
+    const bodyStart = match.index + match[0].length;
+    const tagScan = new RegExp(`<(\\/?)${tag}\\b[^>]*>`, 'gi');
+    tagScan.lastIndex = bodyStart;
+    let depth = 1;
+    let bodyEnd = -1;
+    let inner;
+    while ((inner = tagScan.exec(content)) !== null) {
+      if (inner[1] === '/') {
+        depth--;
+        if (depth === 0) {
+          bodyEnd = inner.index;
+          break;
+        }
+      } else if (!inner[0].endsWith('/>')) {
+        depth++;
+      }
+    }
+    if (bodyEnd >= bodyStart) {
+      blocks.push({ index: match.index, body: content.slice(bodyStart, bodyEnd) });
+      CARD_OPEN_PATTERN.lastIndex = bodyEnd + tag.length + 3;
+    }
+  }
+  return blocks;
+}
+
 function scanCardBloat(file, content) {
   const warnings = [];
   if (!/\.(?:tsx|jsx|vue|svelte|html)$/i.test(file)) return warnings;
-  CARD_BLOCK_PATTERN.lastIndex = 0;
-  let match;
-  while ((match = CARD_BLOCK_PATTERN.exec(content)) !== null) {
-    const body = match[2] ?? match[4] ?? '';
+  for (const { index, body } of extractCardBlocks(content)) {
     const visibleBody = body.replace(/<details\b[\s\S]*?<\/details>/gi, '');
     const fieldCount = (visibleBody.match(CARD_FIELD_PATTERN) ?? []).length;
     const actionCount = (visibleBody.match(CARD_ACTION_PATTERN) ?? []).length;
@@ -84,7 +112,7 @@ function scanCardBloat(file, content) {
       reasons.push('missing visual anchor (add a logo, avatar, thumbnail, or icon so the card is scannable without reading every line)');
     }
     if (reasons.length > 0) {
-      const line = content.slice(0, match.index).split(/\r?\n/).length;
+      const line = content.slice(0, index).split(/\r?\n/).length;
       warnings.push({ file, line, reasons });
     }
   }

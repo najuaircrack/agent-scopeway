@@ -43,11 +43,12 @@ Reproduce it locally anytime with `npm run bench:ab` ([bench/live-ab.mjs](bench/
 | **Noisy diffs** with unfinished `TODO` comments, narrating comments, or debug logs. | **Hygiene & Test Check (`check`)** runs project tests/linters and scans changed files automatically. |
 | **Generic, incomplete UI** with mismatched radii, placeholder text, or missing edge states. | **UX Contract (`ux`) & UI Primitives** enforce OKLCH 60-30-10 tokens, concentric squircle geometry, 44px WCAG targets, pills, icons, and `empty`/`loading`/`error`/`mobile` states. |
 | **Unverified test claims** from stale runs, skipped tests, or edited requirements. | **Commit-Bound Verification (`verify`)** ties named tests to the current Git commit SHA (Node, JUnit XML, or TAP). |
+| **Context pollution** from huge terminal logs and raw tool dumps. | **Compact Runner & BM25 Search (`run` / `search`)** strips noise, saves full logs to disk, and retrieves only top-K matching snippets. |
 | **Hard-to-follow diffs** after long agent sessions. | **Visual Handoffs (`explain`)** summarize changed files, line counts, and import connections as a Mermaid flowchart. |
 
 ```mermaid
 flowchart LR
-    A["1. Blueprints<br/>14 research-backed packs"] --> B["2. Check & UX<br/>Tests, hygiene & UI states"]
+    A["1. Blueprints<br/>15 research-backed packs"] --> B["2. Check & UX<br/>Tests, hygiene & UI states"]
     B --> C["3. Verify<br/>Commit-bound test proof"]
     C --> D["4. Explain<br/>Diff summary & flowchart"]
 ```
@@ -107,6 +108,8 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | `npx scopeway verify run [contract] [--junit <xml> \| --tap <tap>]` | Run or import tests and record commit-bound evidence. |
 | `npx scopeway verify check [contract] [evidence] [--base <sha>] [--format markdown] [--require]` | Validate evidence against `HEAD` and print a PR Markdown table. |
 | `npx scopeway explain [--base <ref>] [--json]` | Generate a Markdown + Mermaid summary of changed files and imports. |
+| `npx scopeway run [--max-lines <n>] -- <command...>` | Run a noisy command, return only errors/summary, and save full output to `.work/last-run.log`. |
+| `npx scopeway search <query> [--file <path>] [--limit <n>]` | Zero-dependency BM25 snippet search over saved logs or large files. |
 
 ### GitHub Actions CI Example
 
