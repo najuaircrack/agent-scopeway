@@ -76,10 +76,41 @@ jobs:
           console.log('TypeScript assertions passed');
           "
 
-          echo "=== C++20 (g++ -std=c++20 -Wall -Wextra -Werror) ==="
-          g++ -std=c++20 -Wall -Wextra -Werror -x c++ -fsyntax-only presets/examples/safe_buffer.hpp
+          echo "=== C++20 (g++ -std=c++20 -Wall -Wextra -Werror + runtime assertions) ==="
+          cat <<'EOF' > /tmp/test_safe_buffer.cpp
+          #include <array>
+          #include <cassert>
+          #include "presets/examples/safe_buffer.hpp"
+          int main() {
+            const std::array<std::uint8_t, 4> data{0x12, 0x34, 0xAB, 0xCD};
+            assert(scopeway::read_u16_be(data, 0) == 0x1234);
+            assert(scopeway::read_u16_be(data, 2) == 0xABCD);
+            assert(!scopeway::read_u16_be(data, 3).has_value());
+            assert(!scopeway::slice_checked(data, 2, SIZE_MAX).has_value());
+            return 0;
+          }
+          EOF
+          g++ -std=c++20 -Wall -Wextra -Werror -I. /tmp/test_safe_buffer.cpp -o /tmp/test_safe_buffer
+          /tmp/test_safe_buffer
+          echo "C++20 assertions passed"
 
-          echo "=== Java (javac) ==="
+          echo "=== Java (javac + runtime assertions) ==="
           JAVA_TMP=$(mktemp -d)
           javac -d "$JAVA_TMP" presets/examples/JavaService.java
-          echo "Java compilation passed"
+          cat <<'EOF' > "$JAVA_TMP/TestJavaService.java"
+          public class TestJavaService {
+            public static void main(String[] args) {
+              var ok = JavaService.allocate(new JavaService.QuotaRequest("t1", 5), 10);
+              if (!(ok instanceof JavaService.AllocationResult.Approved a) || a.remaining() != 5) {
+                throw new AssertionError("Expected Approved(5)");
+              }
+              var rej = JavaService.allocate(new JavaService.QuotaRequest("t1", 20), 10);
+              if (!(rej instanceof JavaService.AllocationResult.Rejected)) {
+                throw new AssertionError("Expected Rejected");
+              }
+              System.out.println("Java assertions passed");
+            }
+          }
+          EOF
+          javac -cp "$JAVA_TMP" -d "$JAVA_TMP" "$JAVA_TMP/TestJavaService.java"
+          java -cp "$JAVA_TMP" TestJavaService
