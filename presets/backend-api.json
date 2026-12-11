@@ -10,13 +10,15 @@
   "example": "examples/backend-api-route.mjs",
   "why": "Every HTTP endpoint must enforce authorization and strict input validation at the boundary and return standardized RFC 9457 error responses without leaking internals.",
   "rules": [
-    "Authorize the caller and verify object ownership before reading or mutating data (OWASP API1)",
+    "Authorize the caller and verify object ownership before reading or mutating data (OWASP API1); if a local tool omits auth, bind strictly to 127.0.0.1",
+    "Perform read-check-write mutations atomically inside a single transaction or store lock to prevent TOCTOU race conditions",
     "Validate and coerce all request inputs at the route boundary before calling domain logic",
-    "Return consistent RFC 9457 Problem Details objects for 4xx/5xx responses",
+    "Return consistent RFC 9457 Problem Details objects for 4xx/5xx responses and 405 Method Not Allowed for unsupported verbs",
     "Map known domain errors explicitly and avoid exposing stack traces in HTTP responses"
   ],
   "avoid": [
     "Trusting client-supplied userId/role fields without server-side session verification",
+    "Checking availability with read() outside update() where concurrent requests can race",
     "Raw SQL string interpolation or unvalidated query parameters",
     "Swallowing exceptions in empty catch blocks",
     "Returning ad-hoc error shapes across different routes"
