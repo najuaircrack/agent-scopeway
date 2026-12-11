@@ -199,6 +199,42 @@ test('ux check catches banned UI patterns, allows HTML placeholders, and warns o
     assert.equal(report.stateWarnings.length, 1);
     assert.equal(report.stateWarnings[0].file, 'src/Hero.tsx');
     assert.deepEqual(report.stateWarnings[0].missingStates.sort(), ['empty', 'error', 'loading', 'mobile']);
+
+    writeAtomic(root, 'src/BloatedCard.tsx', [
+      'export function BloatedCard() {',
+      '  return (',
+      '    <article className="card">',
+      '      <h3>Stripe Billing</h3>',
+      '      <p>ID: sub_1928374</p>',
+      '      <p>Region: us-east-1</p>',
+      '      <p>Owner: billing@acme.io</p>',
+      '      <span>Active</span><span>PCI-DSS</span><span>Auto-renew</span><span>Webhook v2</span>',
+      '      <button>Manage</button><button>Logs</button><button>Delete</button>',
+      '    </article>',
+      '  );',
+      '}'
+    ].join('\n'));
+    const cardReport = await checkUx(root, { files: ['src/BloatedCard.tsx'], strict: true });
+    assert.equal(cardReport.passed, false);
+    assert.equal(cardReport.cardWarnings.length, 1);
+    assert.equal(cardReport.cardWarnings[0].reasons.length, 3);
+
+    writeAtomic(root, 'src/CleanCard.tsx', [
+      'export function CleanCard() {',
+      '  return (',
+      '    <article className="card">',
+      '      <svg aria-hidden="true"></svg>',
+      '      <h3>Stripe Billing</h3>',
+      '      <p>$48,290</p>',
+      '      <button>Manage</button>',
+      '      <details><summary>Details</summary><dd>a</dd><dd>b</dd><dd>c</dd><dd>d</dd><dd>e</dd><dd>f</dd></details>',
+      '    </article>',
+      '  );',
+      '}'
+    ].join('\n'));
+    const cleanCardReport = await checkUx(root, { files: ['src/CleanCard.tsx'], strict: true });
+    assert.equal(cleanCardReport.passed, true);
+    assert.equal(cleanCardReport.cardWarnings.length, 0);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

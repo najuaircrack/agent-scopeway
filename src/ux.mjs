@@ -13,6 +13,7 @@ export const DEFAULT_UX_CONTRACT = {
     },
     swapTestRule: 'If swapping the logo and brand name leaves a generic template, customize the layout hierarchy and tokens around the real product.',
     primaryActionRule: 'Every screen or section has one clear primary action (Hick’s Law).',
+    cardAnatomyRule: 'Cap cards to 3-4 scannable data points with 1 visual anchor (logo/icon/avatar) and <=1 primary action; move secondary metadata behind progressive disclosure.',
     targetSizeMinPx: 44,
     notes: 'Use existing project design tokens. Copy universal ergonomics and math from blueprints, never the example paint job.'
   },
@@ -20,6 +21,7 @@ export const DEFAULT_UX_CONTRACT = {
     'Hick’s Law: Minimize choices in the primary flow; move secondary controls to menus or disclosures.',
     'Fitts’s Law: Make primary actions visually clear, reachable, and at least 44x44px on touch devices.',
     'Jakob’s Law: Reuse familiar interaction patterns from this app instead of inventing novel widgets.',
+    'Miller’s Law & Card Anatomy: Chunk cards into 3-4 scannable points with a clear visual anchor instead of flat data dumps.',
     'Peak-End & Recovery: Make errors calm, specific, and recoverable in one click without dead-ending the user.'
   ],
   requiredStates: ['empty', 'loading', 'error', 'mobile'],
@@ -54,6 +56,40 @@ const STATE_SIGNALS = {
   mobile: /(?:@media\s*\(|sm:|md:|lg:|max-width|min-width|responsive|clamp\()/i
 };
 
+const CARD_BLOCK_PATTERN = /<(article)\b[^>]*>([\s\S]*?)<\/\1>|<(div|section)\b[^>]*\bclass(?:Name)?=["'][^"']*\bcard\b[^"']*["'][^>]*>([\s\S]*?)<\/\3>/gi;
+const CARD_FIELD_PATTERN = /<(?:p|li|dd|span|h[1-6])\b/gi;
+const CARD_ACTION_PATTERN = /<button\b/gi;
+const CARD_VISUAL_ANCHOR_PATTERN = /<(?:svg|img|picture)\b|\b(?:logo|avatar|icon|thumbnail|brand-mark)\b/i;
+
+function scanCardBloat(file, content) {
+  const warnings = [];
+  if (!/\.(?:tsx|jsx|vue|svelte|html)$/i.test(file)) return warnings;
+  CARD_BLOCK_PATTERN.lastIndex = 0;
+  let match;
+  while ((match = CARD_BLOCK_PATTERN.exec(content)) !== null) {
+    const body = match[2] ?? match[4] ?? '';
+    const visibleBody = body.replace(/<details\b[\s\S]*?<\/details>/gi, '');
+    const fieldCount = (visibleBody.match(CARD_FIELD_PATTERN) ?? []).length;
+    const actionCount = (visibleBody.match(CARD_ACTION_PATTERN) ?? []).length;
+    const hasVisualAnchor = CARD_VISUAL_ANCHOR_PATTERN.test(visibleBody);
+    const reasons = [];
+    if (fieldCount >= 8) {
+      reasons.push(`overstuffed card (${fieldCount} text/metadata elements; cap to 3-4 scannable points and move secondary data behind progressive disclosure)`);
+    }
+    if (actionCount >= 3) {
+      reasons.push(`competing card actions (${actionCount} buttons; keep at most 1 primary action per card)`);
+    }
+    if (fieldCount >= 5 && !hasVisualAnchor) {
+      reasons.push('missing visual anchor (add a logo, avatar, thumbnail, or icon so the card is scannable without reading every line)');
+    }
+    if (reasons.length > 0) {
+      const line = content.slice(0, match.index).split(/\r?\n/).length;
+      warnings.push({ file, line, reasons });
+    }
+  }
+  return warnings;
+}
+
 export function initUxContract(root, { force = false } = {}) {
   const config = loadConfig(root);
   const contractPath = config.ux?.contract ?? '.scopeway/ux.json';
@@ -82,6 +118,7 @@ export async function checkUx(root, { files, base, strict = false } = {}) {
 
   const violations = [];
   const stateWarnings = [];
+  const cardWarnings = [];
   const requiredStates = contract.requiredStates ?? ['empty', 'loading', 'error', 'mobile'];
 
   for (const file of uiFiles) {
@@ -111,9 +148,11 @@ export async function checkUx(root, { files, base, strict = false } = {}) {
         });
       }
     }
+
+    cardWarnings.push(...scanCardBloat(file, content));
   }
 
-  const passed = violations.length === 0 && (!strict || stateWarnings.length === 0);
+  const passed = violations.length === 0 && (!strict || (stateWarnings.length === 0 && cardWarnings.length === 0));
   return {
     schemaVersion: 2,
     kind: 'ux-check',
@@ -122,6 +161,7 @@ export async function checkUx(root, { files, base, strict = false } = {}) {
     checkedFiles: uiFiles,
     violations,
     stateWarnings,
+    cardWarnings,
     principles: contract.psychologyPrinciples ?? []
   };
 }
