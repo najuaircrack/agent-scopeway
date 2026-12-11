@@ -1,131 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Agent Scopeway — Clean agent code. Every model. Every commit.">
-  <defs>
-    <filter id="barShadow" x="-3%" y="-10%" width="106%" height="130%">
-      <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#141518" flood-opacity="0.09"/>
-    </filter>
-  </defs>
-
-  <!-- Warm Alabaster Editorial Canvas -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Agent Scopeway — Clean agent code. Every model.">
+  <!-- Warm Alabaster Canvas -->
   <rect width="1600" height="900" fill="#F7F6F2"/>
 
-  <!-- Subtle architectural watermark of the real Scopeway geometric mark -->
-  <g transform="translate(1060, 70) scale(9.2)" opacity="0.045">
+  <!-- Oversized Geometric Brand Watermark -->
+  <g transform="translate(1040, 20) scale(11.5)" opacity="0.06">
     <path fill="#2F59E4" d="M55 8H27L10 25v14h27l3 3-3 3H22L10 57h31l13-13V28H27l-3-3 5-5h14Z"/>
   </g>
 
-  <!-- Outer editorial hairline frame -->
-  <line x1="88" y1="140" x2="1512" y2="140" stroke="#E2E0D9" stroke-width="1"/>
-  <line x1="88" y1="812" x2="1512" y2="812" stroke="#E2E0D9" stroke-width="1"/>
-  <line x1="1012" y1="140" x2="1012" y2="812" stroke="#E2E0D9" stroke-width="1"/>
-
-  <!-- Top Brand Lockup (Exact Scopeway SVG Logo, Proportional, No Pills) -->
-  <g transform="translate(88, 60)">
-    <g transform="scale(0.82)">
+  <!-- Large Proportional Brand Lockup -->
+  <g transform="translate(96, 80)">
+    <g transform="scale(1.35)">
       <path fill="#2F59E4" d="M55 8H27L10 25v14h27l3 3-3 3H22L10 57h31l13-13V28H27l-3-3 5-5h14Z"/>
     </g>
-    <text x="68" y="34" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="24" font-weight="700" letter-spacing="-0.6" fill="#141518">
+    <text x="108" y="58" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="42" font-weight="750" letter-spacing="-1.2" fill="#141518">
       Agent Scopeway
     </text>
   </g>
-  <text x="1512" y="94" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="15" font-weight="500" letter-spacing="0.4" fill="#5D616B">
-    v0.2 · NODE 22 · ZERO DEPENDENCIES
+
+  <!-- Massive Display Headline (Readable at Thumbnail Size) -->
+  <text x="96" y="348" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="116" font-weight="800" letter-spacing="-4.2" fill="#141518">
+    Clean agent code.
+  </text>
+  <text x="96" y="472" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="116" font-weight="800" letter-spacing="-4.2" fill="#2F59E4">
+    Every model.
   </text>
 
-  <!-- LEFT COLUMN: Display Headline + Value Prop + 1-Line AI Install -->
-  <g transform="translate(88, 250)">
-    <text x="0" y="0" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="76" font-weight="750" letter-spacing="-2.8" fill="#141518">
-      Clean agent code.
-    </text>
-    <text x="0" y="84" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="76" font-weight="750" letter-spacing="-2.8" fill="#2F59E4">
-      Every model.
-    </text>
-    <text x="0" y="168" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="76" font-weight="750" letter-spacing="-2.8" fill="#141518">
-      Every commit.
-    </text>
+  <!-- Hairline Divider -->
+  <line x1="96" y1="544" x2="1504" y2="544" stroke="#E0DDD5" stroke-width="1.5"/>
 
-    <text x="0" y="236" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="22" font-weight="450" fill="#525660">
-      Research-backed reference blueprints, automated hygiene &amp; UX gates,
-    </text>
-    <text x="0" y="268" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="22" font-weight="450" fill="#525660">
-      visual diffs, and commit-bound test verification for AI coding agents.
-    </text>
+  <!-- 3 Big Scannable Numbers (Zero Clutter) -->
+  <g transform="translate(96, 594)">
+    <text x="0" y="64" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="76" font-weight="800" letter-spacing="-2.4" fill="#141518">10 / 10</text>
+    <text x="0" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="25" font-weight="550" fill="#555A65">Live Codex A/B</text>
 
-    <!-- Crisp 1-line AI Agent Install Bar -->
-    <g transform="translate(0, 326)">
-      <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8" fill="#5D616B">
-        PASTE INTO CLAUDE CODE, CODEX, CURSOR, COPILOT, OR ANTIGRAVITY
-      </text>
-      <rect x="0" y="18" width="876" height="92" rx="14" fill="#14161B" filter="url(#barShadow)"/>
-      <text x="28" y="56" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="17" font-weight="500" fill="#8E96A8">
-        &gt; Install and set up
-      </text>
-      <text x="28" y="84" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="18.5" font-weight="600" fill="#F9FAFB">
-        https://github.com/najuaircrack/agent-scopeway
-      </text>
-    </g>
+    <line x1="420" y1="6" x2="420" y2="112" stroke="#E0DDD5" stroke-width="1.5"/>
+
+    <text x="480" y="64" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="76" font-weight="800" letter-spacing="-2.4" fill="#2F59E4">-7.1%</text>
+    <text x="480" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="25" font-weight="550" fill="#555A65">Faster Runs</text>
+
+    <line x1="870" y1="6" x2="870" y2="112" stroke="#E0DDD5" stroke-width="1.5"/>
+
+    <text x="930" y="64" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="76" font-weight="800" letter-spacing="-2.4" fill="#141518">0 Deps</text>
+    <text x="930" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="25" font-weight="550" fill="#555A65">14 Blueprint Packs</text>
   </g>
 
-  <!-- RIGHT COLUMN: Swiss Hairline Ledger (Zero Boxes, Zero Pills) -->
-  <g transform="translate(1060, 196)">
-    <!-- Row 1 -->
-    <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8" fill="#5D616B">
-      01 / LIVE CODEX A/B SCORE
+  <!-- Big Crisp Command Bar -->
+  <g transform="translate(96, 756)">
+    <rect width="1408" height="84" rx="16" fill="#14161B"/>
+    <text x="36" y="53" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="30" font-weight="600" fill="#F9FAFB">
+      $ npx github:najuaircrack/agent-scopeway init
     </text>
-    <text x="0" y="78" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="54" font-weight="750" letter-spacing="-1.8" fill="#141518">
-      10 / 10
-    </text>
-    <text x="0" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" fill="#525660">
-      vs. 9/10 unguided baseline · UX gate PASS
-    </text>
-    <line x1="0" y1="136" x2="452" y2="136" stroke="#E2E0D9" stroke-width="1"/>
-
-    <!-- Row 2 -->
-    <g transform="translate(0, 160)">
-      <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8" fill="#5D616B">
-        02 / SESSION SPEED
-      </text>
-      <text x="0" y="78" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="54" font-weight="750" letter-spacing="-1.8" fill="#2F59E4">
-        -7.1%
-      </text>
-      <text x="0" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" fill="#525660">
-        129.9s vs. 139.8s measured wall time
-      </text>
-      <line x1="0" y1="136" x2="452" y2="136" stroke="#E2E0D9" stroke-width="1"/>
-    </g>
-
-    <!-- Row 3 -->
-    <g transform="translate(0, 320)">
-      <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8" fill="#5D616B">
-        03 / RESEARCH-BACKED PACKS
-      </text>
-      <text x="0" y="78" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="54" font-weight="750" letter-spacing="-1.8" fill="#141518">
-        14 Packs
-      </text>
-      <text x="0" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" fill="#525660">
-        Web UI, Rust, Go, TS, Python, Java, C#, Porting
-      </text>
-      <line x1="0" y1="136" x2="452" y2="136" stroke="#E2E0D9" stroke-width="1"/>
-    </g>
-
-    <!-- Row 4 -->
-    <g transform="translate(0, 480)">
-      <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="13" font-weight="600" letter-spacing="0.8" fill="#5D616B">
-        04 / STANDARDS CITED
-      </text>
-      <text x="0" y="54" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16.5" font-weight="500" fill="#141518">
-        Apple HIG · WCAG 2.2 · OKLCH · RFC 9457
-      </text>
-      <text x="0" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16.5" font-weight="500" fill="#525660">
-        OWASP API · Rust API · Effective Go · NIST
-      </text>
-    </g>
   </g>
-
-  <!-- Footer -->
-  <text x="88" y="856" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15" font-weight="500" fill="#5D616B">
-    Open Source · MIT License · Pure Node.js Built-Ins
-  </text>
-  <text x="1512" y="856" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace" font-size="15" font-weight="600" fill="#141518">
-    github.com/najuaircrack/agent-scopeway
-  </text>
 </svg>
