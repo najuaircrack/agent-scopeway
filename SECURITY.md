@@ -2,6 +2,8 @@
 
 Agent Scopeway runs with the permissions of the local user or CI job that invokes it. Verification receipts and hygiene checks provide drift detection and review evidence; they are not a sandbox or cryptographic trust boundary. Rely on your agent host's sandbox and approval controls for execution isolation.
 
+Verification runs committed tests and optional external runner commands from a disposable Git worktree. The benchmark runs generated code in a local test process. Use trusted repositories and runners or run these workflows in your own execution sandbox.
+
 ## Built-In Safeguards
 
 - **No implicit shells:** Subprocess execution uses `child_process.spawn` with `shell: false`.

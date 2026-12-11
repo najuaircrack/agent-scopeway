@@ -5,8 +5,8 @@
   },
   "commands": {
     "test": {
-      "executable": "npm",
-      "args": ["test"],
+      "executable": "node",
+      "args": ["--test", "tests/*.test.mjs"],
       "cwd": "."
     }
   },

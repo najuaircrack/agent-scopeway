@@ -1,6 +1,10 @@
-import { assert, execute, exists, readText, safePath, writeAtomic } from './lib.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { createInterface } from 'node:readline';
+import { assert, ensure, execute, replaceFile, safePath } from './lib.mjs';
 
-const ANSI_PATTERN = /\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])/g;
+const ANSI_PATTERN = /\x1B(?:\[[0-?]*[ -/]*[@-~]|[@-Z\\-_])/g;
 const SIGNAL_PATTERN = /\b(?:error|err!|fail|failed|failure|exception|panic|fatal|warn|warning|assert|traceback|not ok|enoent|eacces|typeerror|referenceerror|syntaxerror)\b|[✖✗×]|:\d+:\d+/i;
 
 export function stripAnsi(text) {
@@ -10,166 +14,202 @@ export function stripAnsi(text) {
     .replace(/^.*\r/gm, '');
 }
 
-export function compactOutput(rawText, { maxLines = 40 } = {}) {
-  const limit = Math.max(10, Number(maxLines) || 40);
-  const cleaned = stripAnsi(rawText);
-  const rawLines = cleaned.split('\n');
-  if (rawLines.length > 0 && rawLines[rawLines.length - 1] === '') rawLines.pop();
-
-  if (rawLines.length <= limit) {
-    return {
-      totalLines: rawLines.length,
-      shownLines: rawLines.length,
-      omittedLines: 0,
-      lines: rawLines
-    };
-  }
-
-  const keep = new Set();
+function collectSummary(maxLines) {
+  const limit = Math.min(1000, Math.max(10, Math.trunc(Number(maxLines) || 40)));
   const headCount = Math.min(5, Math.floor(limit * 0.2));
   const tailCount = Math.min(10, Math.floor(limit * 0.3));
-
-  for (let i = 0; i < headCount; i++) keep.add(i);
-  for (let i = Math.max(0, rawLines.length - tailCount); i < rawLines.length; i++) keep.add(i);
-
-  for (let i = headCount; i < rawLines.length - tailCount && keep.size < limit; i++) {
-    if (SIGNAL_PATTERN.test(rawLines[i])) {
-      keep.add(i);
-      if (i + 1 < rawLines.length - tailCount && keep.size < limit && rawLines[i + 1].trim()) {
-        keep.add(i + 1);
-      }
-    }
-  }
-
-  const ordered = [...keep].sort((a, b) => a - b);
-  const lines = [];
-  for (let idx = 0; idx < ordered.length; idx++) {
-    const lineNo = ordered[idx];
-    if (idx > 0 && lineNo > ordered[idx - 1] + 1) {
-      const gap = lineNo - ordered[idx - 1] - 1;
-      lines.push(`... (${gap} lines omitted) ...`);
-    }
-    lines.push(rawLines[lineNo]);
-  }
+  const middleLimit = limit - headCount - tailCount;
+  const first = [];
+  const tail = [];
+  const signals = [];
+  let totalLines = 0;
+  let keepNext = false;
 
   return {
-    totalLines: rawLines.length,
-    shownLines: ordered.length,
-    omittedLines: rawLines.length - ordered.length,
-    lines
+    add(line) {
+      const index = totalLines++;
+      const shown = line.length <= 1000 ? line : line.slice(0, 1000) + '…';
+      const entry = { index, line: shown };
+      if (index < limit) first.push(entry);
+      tail.push(entry);
+      if (tail.length > tailCount) tail.shift();
+      if (index >= headCount && signals.length < middleLimit) {
+        const signal = SIGNAL_PATTERN.test(line);
+        if (signal || (keepNext && line.trim())) signals.push(entry);
+        keepNext = signal;
+      }
+    },
+    finish() {
+      const selected = totalLines <= limit
+        ? first
+        : [
+            ...first.slice(0, headCount),
+            ...signals.filter(entry => entry.index < totalLines - tailCount),
+            ...tail
+          ];
+      const lines = [];
+      let previous = -1;
+      for (const { index, line } of selected) {
+        const gap = index - previous - 1;
+        if (gap > 0) lines.push('... (' + gap + ' lines omitted) ...');
+        lines.push(line);
+        previous = index;
+      }
+      return { totalLines, shownLines: selected.length, omittedLines: totalLines - selected.length, lines };
+    }
   };
+}
+
+export function compactOutput(rawText, { maxLines = 40 } = {}) {
+  const collector = collectSummary(maxLines);
+  const lines = stripAnsi(rawText).split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  for (const line of lines) collector.add(line);
+  return collector.finish();
+}
+
+async function* logLines(file) {
+  const input = typeof file === 'string'
+    ? fs.createReadStream(file, { encoding: 'utf8' })
+    : file.createReadStream({ encoding: 'utf8', start: 0, autoClose: false });
+  const lines = createInterface({ input, crlfDelay: Infinity });
+  try {
+    for await (const line of lines) yield stripAnsi(line);
+  } finally {
+    lines.close();
+    if (typeof file === 'string') input.destroy();
+  }
 }
 
 export async function runCompact(root, commandArgs, { maxLines = 40, out = '.work/last-run.log', timeoutMs = 180000 } = {}) {
-  assert(Array.isArray(commandArgs) && commandArgs.length > 0, 'Provide a command to run, e.g. `scopeway run -- npm test`');
+  assert(Array.isArray(commandArgs) && commandArgs.length > 0, 'Provide a command to run, e.g. scopeway run -- npm test');
   const [executable, ...args] = commandArgs;
-  const execution = await execute(executable, args, {
-    cwd: root,
-    timeoutMs,
-    maxOutputBytes: 4 * 1024 * 1024
-  });
+  const target = safePath(root, out);
+  ensure(path.dirname(target));
+  const temporary = target + '.' + randomUUID() + '.tmp';
+  const descriptor = fs.openSync(temporary, 'wx', 0o600);
+  let execution;
+  let launchError;
+  try {
+    try {
+      execution = await execute(executable, args, { cwd: root, timeoutMs, outputFd: descriptor });
+      if (execution.timedOut) fs.writeSync(descriptor, '\nScopeway: command timed out.\n');
+    } catch (error) {
+      launchError = error.message;
+      execution = error.execution ?? { exitCode: null, elapsedMs: 0 };
+      fs.writeSync(descriptor, 'Scopeway: ' + launchError + '\n');
+    } finally {
+      fs.closeSync(descriptor);
+    }
 
-  const combined = [execution.output, execution.errorOutput].filter(Boolean).join('\n');
-  const cleaned = stripAnsi(combined);
-  writeAtomic(root, out, cleaned.endsWith('\n') || !cleaned ? cleaned : `${cleaned}\n`);
-
-  const summary = compactOutput(cleaned, { maxLines });
-  return {
-    schemaVersion: 2,
-    kind: 'compact-run',
-    command: commandArgs.join(' '),
-    exitCode: execution.exitCode,
-    passed: execution.exitCode === 0 && !execution.timedOut,
-    elapsedMs: execution.elapsedMs,
-    totalLines: summary.totalLines,
-    shownLines: summary.shownLines,
-    omittedLines: summary.omittedLines,
-    logFile: out,
-    ...(summary.omittedLines > 0
-      ? { hint: `Use \`scopeway search "<query>" --file ${out}\` to inspect omitted lines.` }
-      : {}),
-    output: summary.lines
-  };
+    const collector = collectSummary(maxLines);
+    for await (const line of logLines(temporary)) collector.add(line);
+    const summary = collector.finish();
+    replaceFile(temporary, target);
+    return {
+      schemaVersion: 2,
+      kind: 'compact-run',
+      command: commandArgs.join(' '),
+      exitCode: execution.exitCode,
+      passed: !launchError && execution.exitCode === 0 && !execution.timedOut,
+      timedOut: Boolean(execution.timedOut),
+      ...(launchError ? { launchError } : {}),
+      elapsedMs: execution.elapsedMs,
+      totalLines: summary.totalLines,
+      shownLines: summary.shownLines,
+      omittedLines: summary.omittedLines,
+      logFile: out,
+      ...(summary.omittedLines > 0 ? { hint: 'Use scopeway search "<query>" --file ' + out + ' to inspect omitted lines.' } : {}),
+      output: summary.lines
+    };
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
 }
 
-function tokenize(text) {
-  return (String(text ?? '').toLowerCase().match(/[a-z0-9_./:-]+/g) ?? []).filter(token => token.length >= 2);
+function words(text) {
+  return text.toLowerCase().matchAll(/[\p{L}\p{N}_./:-]{2,}/gu);
 }
 
-export function searchFile(root, { file = '.work/last-run.log', query, limit = 5, chunkLines = 12 } = {}) {
+async function* logChunks(file, size, terms, includeText) {
+  let endLine = 0;
+  let startLine = 1;
+  let length = 0;
+  let frequency = new Map();
+  let lines = [];
+  for await (const line of logLines(file)) {
+    endLine++;
+    if (includeText) lines.push(line.slice(0, 1000));
+    for (const [word] of words(line)) {
+      length++;
+      if (terms.has(word)) frequency.set(word, (frequency.get(word) ?? 0) + 1);
+    }
+    if (endLine - startLine + 1 === size) {
+      yield { startLine, endLine, length, frequency, lines };
+      startLine = endLine + 1;
+      length = 0;
+      frequency = new Map();
+      lines = [];
+    }
+  }
+  if (endLine >= startLine) yield { startLine, endLine, length, frequency, lines };
+}
+
+export async function searchFile(root, { file = '.work/last-run.log', query, limit = 5, chunkLines = 12 } = {}) {
   assert(typeof query === 'string' && query.trim().length > 0, 'Provide a non-empty search query');
-  const target = safePath(root, file);
-  assert(exists(target), `File not found: ${file}`);
+  const target = safePath(root, file, { allowMissing: false });
+  const terms = new Set([...words(query)].map(([word]) => word));
+  assert(terms.size > 0, 'Search query must contain at least one searchable term');
 
-  const queryTerms = [...new Set(tokenize(query))];
-  assert(queryTerms.length > 0, 'Search query must contain at least one searchable term');
-
-  const cleaned = stripAnsi(readText(root, file));
-  const lines = cleaned.split('\n');
-  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
-
-  const size = Math.max(4, Number(chunkLines) || 12);
-  const chunks = [];
-  for (let start = 0; start < lines.length; start += size) {
-    const slice = lines.slice(start, start + size);
-    const text = slice.join('\n');
-    const tokens = tokenize(text);
-    const freq = new Map();
-    for (const token of tokens) freq.set(token, (freq.get(token) ?? 0) + 1);
-    chunks.push({
-      startLine: start + 1,
-      endLine: start + slice.length,
-      text,
-      length: tokens.length,
-      freq
-    });
+  const size = Math.min(1000, Math.max(4, Math.trunc(Number(chunkLines) || 12)));
+  const topK = Math.min(100, Math.max(1, Math.trunc(Number(limit) || 5)));
+  const handle = await fs.promises.open(target, 'r');
+  try {
+    assert((await handle.stat()).isFile(), 'Expected an ordinary log file');
+    return { schemaVersion: 2, kind: 'context-search', file, query, ...await rankChunks(handle, terms, size, topK) };
+  } finally {
+    await handle.close();
   }
+}
 
-  const totalChunks = chunks.length;
-  const avgLen = totalChunks > 0 ? chunks.reduce((sum, c) => sum + c.length, 0) / totalChunks : 1;
-  const k1 = 1.5;
-  const b = 0.75;
-
+async function rankChunks(handle, terms, size, topK) {
   const docFreq = new Map();
-  for (const term of queryTerms) {
-    let df = 0;
-    for (const chunk of chunks) {
-      if (chunk.freq.has(term)) df++;
-    }
-    docFreq.set(term, df);
+  let totalLines = 0;
+  let totalChunks = 0;
+  let totalWords = 0;
+  let matchedChunks = 0;
+
+  for await (const chunk of logChunks(handle, size, terms, false)) {
+    totalLines = chunk.endLine;
+    totalChunks++;
+    totalWords += chunk.length;
+    if (chunk.frequency.size) matchedChunks++;
+    for (const term of chunk.frequency.keys()) docFreq.set(term, (docFreq.get(term) ?? 0) + 1);
   }
 
-  const scored = [];
-  for (const chunk of chunks) {
-    let score = 0;
-    for (const term of queryTerms) {
-      const tf = chunk.freq.get(term) ?? 0;
-      if (tf === 0) continue;
-      const df = docFreq.get(term) ?? 0;
-      const idf = Math.log(1 + (totalChunks - df + 0.5) / (df + 0.5));
-      score += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (chunk.length / (avgLen || 1)))));
-    }
-    if (score > 0) {
-      scored.push({
-        startLine: chunk.startLine,
-        endLine: chunk.endLine,
-        score: Number(score.toFixed(3)),
-        snippet: chunk.text
-      });
+  const results = [];
+  const averageLength = totalWords / totalChunks || 1;
+  if (matchedChunks > 0) {
+    for await (const chunk of logChunks(handle, size, terms, true)) {
+      if (!chunk.frequency.size) continue;
+      let score = 0;
+      for (const [term, frequency] of chunk.frequency) {
+        const containing = docFreq.get(term);
+        if (!containing) continue;
+        const idf = Math.log(1 + (totalChunks - containing + 0.5) / (containing + 0.5));
+        score += idf * ((frequency * 2.5) / (frequency + 1.5 * (0.25 + 0.75 * (chunk.length / averageLength))));
+      }
+      if (results.length === topK && score <= results.at(-1).score) continue;
+      results.push({ startLine: chunk.startLine, endLine: chunk.endLine, score, snippet: chunk.lines.join('\n') });
+      results.sort((a, b) => b.score - a.score || a.startLine - b.startLine);
+      if (results.length > topK) results.pop();
     }
   }
-
-  scored.sort((a, bItem) => bItem.score - a.score || a.startLine - bItem.startLine);
-  const topK = Math.max(1, Number(limit) || 5);
 
   return {
-    schemaVersion: 2,
-    kind: 'context-search',
-    file,
-    query,
-    totalLines: lines.length,
+    totalLines,
     totalChunks,
-    matchedChunks: scored.length,
-    results: scored.slice(0, topK)
+    matchedChunks,
+    results: results.map(result => ({ ...result, score: Number(result.score.toFixed(3)) }))
   };
 }

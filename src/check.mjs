@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assert, execute, exists, gitChangedFiles, readText, safePath, slash } from './lib.mjs';
+import { assert, execute, exists, gitChangedFiles, gitExec, readText, safePath, slash } from './lib.mjs';
 import { loadConfig } from './config.mjs';
 
 const CODE_EXTENSIONS = new Set([
@@ -16,6 +16,8 @@ const RATIONALE_WORD = /\b(?:because|since|workaround|required|avoid|otherwise|p
 const DIRECTIVE_COMMENT = /^\s*(?:\/\/|#)\s*(?:@ts-|eslint-|prettier-|biome-|istanbul|c8\s|noqa|type:|region|endregion)/i;
 const COMMENT_PLACEHOLDER = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b/i;
 const COMMENT_TRUNCATION = /(?:\.\.\.\s*(?:rest|existing|unchanged|more|omitted|remaining|similar|etc)\b|omitted\s+for\s+brevity|left\s+as\s+an?\s+exercise|implement\s+the\s+rest|same\s+as\s+above)/i;
+const CODE_TOKENS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|(\/\/.*|\/\*.*?(?:\*\/|$))/g;
+const PYTHON_TOKENS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(#.*)/g;
 
 function stubPatternFor(ext) {
   if (ext === '.rs') return /\b(?:todo|unimplemented)!\s*\(/;
@@ -74,6 +76,10 @@ function findUnusedNamedImports(content, file) {
   return issues;
 }
 
+function commentsIn(line, tokens) {
+  return [...line.matchAll(tokens)].map(match => match[1]).filter(Boolean);
+}
+
 export function scanCodeHygiene(root, files, options = {}) {
   const maxCommentRatio = options.maxCommentRatio ?? 0.3;
   const maxFileLines = options.maxFileLines ?? 600;
@@ -86,6 +92,7 @@ export function scanCodeHygiene(root, files, options = {}) {
   for (const rawFile of files) {
     const file = slash(rawFile);
     const ext = path.extname(file).toLowerCase();
+    const tokens = ext === '.py' ? PYTHON_TOKENS : CODE_TOKENS;
     const isCode = CODE_EXTENSIONS.has(ext);
     const isSizeOnly = SIZE_ONLY_EXTENSIONS.has(ext);
     if (!isCode && !isSizeOnly) continue;
@@ -122,16 +129,19 @@ export function scanCodeHygiene(root, files, options = {}) {
       if (!trimmed) continue;
 
       let isCommentLine = false;
+      let comments = [];
       if (inBlockComment) {
         isCommentLine = true;
         commentLines++;
-        if (trimmed.includes('*/')) inBlockComment = false;
+        const end = trimmed.indexOf('*/');
+        comments = end === -1 ? [trimmed] : [trimmed.slice(0, end + 2), ...commentsIn(trimmed.slice(end + 2), tokens)];
       } else if (trimmed.startsWith('/*')) {
         isCommentLine = true;
         if (!trimmed.startsWith('/**')) commentLines++;
-        if (!trimmed.includes('*/')) inBlockComment = true;
-      } else if (trimmed.startsWith('//') || (file.endsWith('.py') && trimmed.startsWith('#'))) {
+        comments = commentsIn(trimmed, tokens);
+      } else if (trimmed.startsWith('//') || (ext === '.py' && trimmed.startsWith('#'))) {
         isCommentLine = true;
+        comments = [trimmed];
         if (!DIRECTIVE_COMMENT.test(trimmed)) commentLines++;
         if (NARRATING_COMMENT.test(trimmed) && !RATIONALE_WORD.test(trimmed) && !DIRECTIVE_COMMENT.test(trimmed)) {
           issues.push({
@@ -144,9 +154,12 @@ export function scanCodeHygiene(root, files, options = {}) {
         }
       } else {
         codeLines++;
+        comments = commentsIn(trimmed, tokens);
       }
+      inBlockComment = comments.some(comment => comment.startsWith('/*') && !comment.endsWith('*/')) ||
+        (inBlockComment && !trimmed.includes('*/'));
 
-      if (disallowPlaceholders && !isTestFile && ((isCommentLine && COMMENT_PLACEHOLDER.test(trimmed)) || (!isCommentLine && stubPattern.test(line)))) {
+      if (disallowPlaceholders && !isTestFile && (comments.some(comment => COMMENT_PLACEHOLDER.test(comment)) || (!isCommentLine && stubPattern.test(line)))) {
         issues.push({
           file,
           line: index + 1,
@@ -156,13 +169,14 @@ export function scanCodeHygiene(root, files, options = {}) {
         });
       }
 
-      if (disallowPlaceholders && !isTestFile && isCommentLine && COMMENT_TRUNCATION.test(trimmed)) {
+      const truncation = comments.find(comment => COMMENT_TRUNCATION.test(comment));
+      if (disallowPlaceholders && !isTestFile && truncation) {
         issues.push({
           file,
           line: index + 1,
           rule: 'lazy-truncation',
           severity: 'error',
-          message: `Lazy truncation comment found ("${trimmed.slice(0, 70)}"); write the full implementation.`
+          message: `Lazy truncation comment found ("${truncation.slice(0, 70)}"); write the full implementation.`
         });
       }
 
@@ -227,13 +241,10 @@ export async function runCheck(root, { only, files, base, hygiene: enableHygiene
   if (runHygiene) {
     let targetFiles = files?.length ? files : [];
     if (!targetFiles.length) {
-      try {
-        targetFiles = await gitChangedFiles(root, base);
-        if (!targetFiles.length && !base) {
-          targetFiles = await gitChangedFiles(root, 'HEAD~1');
-        }
-      } catch {
-        targetFiles = [];
+      targetFiles = await gitChangedFiles(root, base);
+      if (!targetFiles.length && base === undefined) {
+        const previous = await gitExec(root, ['rev-parse', '--verify', 'HEAD^'], { codes: [0, 128] });
+        if (previous.exitCode === 0) targetFiles = await gitChangedFiles(root, previous.output.trim());
       }
     }
     hygieneResult = scanCodeHygiene(root, targetFiles, config.hygiene);

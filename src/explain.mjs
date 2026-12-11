@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { exists, gitExec, readText, safePath, slash } from './lib.mjs';
+import { exists, gitDiffBase, gitExec, readText, safePath } from './lib.mjs';
 import { matchBlueprints } from './blueprints.mjs';
 
 function areaOf(file) {
-  const parts = slash(file).split('/');
+  const parts = file.split('/');
   return parts.length === 1 ? 'root' : parts[0];
 }
 
@@ -29,33 +29,31 @@ function relativeImports(file, content, changedSet) {
 }
 
 export async function generateExplain(root, { base } = {}) {
-  const ref = base ?? 'HEAD';
-  const nameStatus = await gitExec(root, ['diff', '--name-status', ref], { codes: [0, 128] });
-  const numstat = await gitExec(root, ['diff', '--numstat', ref], { codes: [0, 128] });
-  const untracked = base ? { output: '' } : await gitExec(root, ['ls-files', '--others', '--exclude-standard']);
+  const ref = await gitDiffBase(root, base);
+  const [nameStatus, numstat, untracked] = await Promise.all([
+    gitExec(root, ['diff', '--relative', '--name-status', '-z', ref, '--']),
+    gitExec(root, ['diff', '--relative', '--numstat', '-z', ref, '--']),
+    base === undefined ? gitExec(root, ['ls-files', '--others', '--exclude-standard', '-z', '--']) : { output: '' }
+  ]);
 
   const stats = new Map();
-  if (numstat.exitCode === 0) {
-    for (const line of numstat.output.split(/\r?\n/).filter(Boolean)) {
-      const [added, removed, ...rest] = line.split('\t');
-      const file = slash(rest.at(-1) ?? '');
-      if (file) stats.set(file, { added: Number(added) || 0, removed: Number(removed) || 0 });
-    }
+  const counts = numstat.output.split('\0');
+  for (let index = 0; index < counts.length - 1; index++) {
+    const [, added, removed, current] = /^(.*?)\t(.*?)\t([\s\S]*)$/.exec(counts[index]);
+    const file = current || counts[index += 2];
+    stats.set(file, { added: Number(added) || 0, removed: Number(removed) || 0 });
   }
 
   const entries = [];
-  if (nameStatus.exitCode === 0) {
-    for (const line of nameStatus.output.split(/\r?\n/).filter(Boolean)) {
-      const [status, ...rest] = line.split('\t');
-      const file = slash(rest.at(-1) ?? '');
-      if (file) {
-        const delta = stats.get(file) ?? { added: 0, removed: 0 };
-        entries.push({ status: status[0], file, ...delta });
-      }
-    }
+  const changed = nameStatus.output.split('\0');
+  for (let index = 0; index < changed.length - 1;) {
+    const status = changed[index++][0];
+    if (status === 'R' || status === 'C') index++;
+    const file = changed[index++];
+    const delta = stats.get(file) ?? { added: 0, removed: 0 };
+    entries.push({ status, file, ...delta });
   }
-  for (const line of untracked.output.split(/\r?\n/).filter(Boolean)) {
-    const file = slash(line);
+  for (const file of untracked.output.split('\0').filter(Boolean)) {
     entries.push({ status: 'A', file, added: 0, removed: 0 });
   }
 
@@ -129,7 +127,7 @@ export async function generateExplain(root, { base } = {}) {
   return {
     schemaVersion: 2,
     kind: 'explain-summary',
-    base: ref,
+    base: base ?? 'HEAD',
     totalFiles: entries.length,
     totalAdded,
     totalRemoved,

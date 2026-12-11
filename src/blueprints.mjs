@@ -33,6 +33,7 @@ export function validateBlueprint(spec) {
   const title = nonempty(spec.title, 'blueprint title', 160);
   const files = stringList(spec.files, 'blueprint file globs', { required: true, max: 30 }).map(slash);
   const example = spec.example ? slash(nonempty(spec.example, 'example file path', 300)) : null;
+  const companions = stringList(spec.companions, 'blueprint companion files').map(slash);
   const why = spec.why ? nonempty(spec.why, 'architectural rationale', 1000) : null;
   const rules = stringList(spec.rules, 'blueprint rules', { max: 30 });
   const avoid = stringList(spec.avoid, 'blueprint anti-patterns', { max: 30 });
@@ -45,6 +46,7 @@ export function validateBlueprint(spec) {
     title,
     files,
     example,
+    ...(companions.length ? { companions } : {}),
     why,
     rules,
     avoid,
@@ -59,6 +61,7 @@ export function addBlueprint(root, spec) {
   if (blueprint.example) {
     safePath(root, blueprint.example, { allowMissing: false });
   }
+  for (const file of blueprint.companions ?? []) safePath(root, file, { allowMissing: false });
   const relative = `${BLUEPRINTS_DIR}/${blueprint.id}.json`;
   writeAtomic(root, relative, blueprint);
   return { schemaVersion: 2, saved: relative, blueprint };
@@ -128,6 +131,8 @@ export function matchBlueprints(root, targetFiles) {
         title: bp.title,
         matchedFiles,
         example: bp.example,
+        ...(bp.companions?.length ? { companions: bp.companions } : {}),
+        ...(bp.companions?.length ? { companions: bp.companions } : {}),
         why: bp.why,
         rules: bp.rules,
         avoid: bp.avoid,
@@ -182,17 +187,23 @@ export function usePreset(root, presetId, { force = false } = {}) {
   const targetBlueprint = `${BLUEPRINTS_DIR}/${cleanId}.json`;
   assert(force || !exists(safePath(root, targetBlueprint)), `Blueprint already exists: ${cleanId} (pass --force to overwrite)`);
 
-  let installedExample = null;
-  if (preset.example) {
-    const sourceExample = `presets/${preset.example}`;
-    const code = readText(pkgRoot, sourceExample);
-    installedExample = `${BLUEPRINTS_DIR}/examples/${path.posix.basename(preset.example)}`;
-    writeAtomic(root, installedExample, code);
+  const files = [preset.example, ...(preset.companions ?? [])].filter(Boolean).map(file => {
+    assert(file.startsWith('examples/'), `Preset reference must be in examples/: ${file}`);
+    return { target: `${BLUEPRINTS_DIR}/${file}`, content: readText(pkgRoot, `presets/${file}`) };
+  });
+  for (const { target, content } of files) {
+    if (exists(safePath(root, target)) && readText(root, target) === content) continue;
+    assert(force || !exists(safePath(root, target)), `Preset file already exists: ${target} (pass --force to overwrite)`);
   }
+  for (const { target, content } of files) {
+    if (!exists(safePath(root, target)) || readText(root, target) !== content) writeAtomic(root, target, content);
+  }
+  const installedExample = preset.example ? files[0].target : null;
 
   const saved = {
     ...preset,
     example: installedExample,
+    ...(preset.companions?.length ? { companions: files.slice(preset.example ? 1 : 0).map(file => file.target) } : {}),
     updatedAt: new Date().toISOString()
   };
   writeAtomic(root, targetBlueprint, saved);

@@ -28,7 +28,7 @@
     },
     {
       "id": "multi-runner-verify",
-      "requirement": "Verification parses JUnit XML and TAP outputs and detects stale commits.",
+      "requirement": "Verification parses JUnit XML and TAP outputs accurately.",
       "test": {
         "file": "tests/scopeway.test.mjs",
         "name": "verify parses JUnit XML and TAP test results accurately"
@@ -40,6 +40,62 @@
       "test": {
         "file": "tests/scopeway.test.mjs",
         "name": "all built-in blueprint presets are research-backed, install cleanly, and pass checks"
+      }
+    },
+    {
+      "id": "committed-verification",
+      "requirement": "Run acceptance tests from committed source and reject stale evidence.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "verification runs committed tests without local files and rejects stale receipts"
+      }
+    },
+    {
+      "id": "fresh-report-verification",
+      "requirement": "Require a fresh external report and a successful runner for commit-bound evidence.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "verification requires a fresh external report and a successful runner"
+      }
+    },
+    {
+      "id": "strict-report-parsing",
+      "requirement": "Reject incomplete reports and require exact file selectors.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "report parsers require complete suites and exact file selectors"
+      }
+    },
+    {
+      "id": "changed-file-discovery",
+      "requirement": "Inspect staged and Unicode paths and reject invalid change bases.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "changed-file checks handle the first commit, Unicode paths, renames and invalid refs"
+      }
+    },
+    {
+      "id": "large-logs",
+      "requirement": "Preserve command output on disk and search the full saved log.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "compact logs retain and search large outputs and replace stale launch logs"
+      }
+    },
+    {
+      "id": "preset-files-and-parity",
+      "requirement": "Install required preset files and compare implementations with independent inputs.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "UI presets install their shared stylesheet and parity cases receive independent inputs"
+      }
+    },
+    {
+      "id": "strict-scan-edge-cases",
+      "requirement": "Flag inline placeholders and warn on missing states in short interactive views.",
+      "test": {
+        "file": "tests/regressions.test.mjs",
+        "name": "strict hygiene and UX catch inline comments and short interactive views"
       }
     }
   ]

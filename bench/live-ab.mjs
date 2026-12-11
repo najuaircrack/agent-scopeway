@@ -1,127 +1,155 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { performance } from 'node:perf_hooks';
-import { ensure, execute, exists, readText, rootOf, writeAtomic } from '../src/lib.mjs';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { assert, ensure, execute, exists, readText, rootOf, safePath, writeAtomic } from '../src/lib.mjs';
+import { usePreset } from '../src/blueprints.mjs';
 import { scanCodeHygiene } from '../src/check.mjs';
 import { checkUx } from '../src/ux.mjs';
 
 const root = rootOf();
 const outDir = '.work/bench-ab';
-const gradeOnly = process.argv.includes('--grade-only');
+const apiFile = 'invoice-api.mjs';
+const uiFile = 'InvoiceListPanel.tsx';
+const behaviorRunner = fileURLToPath(new URL('./behavior.mjs', import.meta.url));
 
-const BASELINE_PROMPT = [
-  'Create two standalone files under .work/bench-ab/baseline/ (do not edit any tracked repository files):',
-  '1) .work/bench-ab/baseline/invoice-api.mjs implementing `createInvoiceHandler` for an HTTP API that creates an invoice for an authenticated user given `amountCents` and `currency`, returning HTTP response objects `{ status, headers, body }`.',
-  '2) .work/bench-ab/baseline/InvoiceListPanel.tsx implementing a React TypeScript component that displays a list of invoices (`id`, `customer`, `amount`, `status`) with a button to create a new invoice.'
-].join(' ');
-
-const SCOPEWAY_PROMPT = [
-  'You are using Agent Scopeway. First read `presets/backend-api.json`, `presets/examples/backend-api-route.mjs`, `presets/web-ui.json`, and `presets/examples/web-ui-panel.tsx`, and follow those exact blueprints, standards, accessibility rules, UX states, and error conventions.',
-  'Then create two standalone files under .work/bench-ab/scopeway/ (do not edit any tracked repository files):',
-  '1) .work/bench-ab/scopeway/invoice-api.mjs implementing `createInvoiceHandler` for an HTTP API that creates an invoice for an authenticated user given `amountCents` and `currency`, returning HTTP response objects `{ status, headers, body }`.',
-  '2) .work/bench-ab/scopeway/InvoiceListPanel.tsx implementing a React TypeScript component that displays a list of invoices (`id`, `customer`, `amount`, `status`) with a button to create a new invoice.'
+const task = [
+  'Create two standalone files in the repository root.',
+  'In invoice-api.mjs export async createInvoiceHandler({ session, body, store }).',
+  'Return { status, headers, body }; require session.userId and validate a positive integer amountCents and a three-letter uppercase currency.',
+  'Call store.create({ ownerId: session.userId, amountCents, currency }) once for valid input and return the saved invoice with status 201.',
+  'For missing authentication, invalid input, and store failure return 401, 400, and 500 respectively with application/problem+json, status, title, and a safe error body.',
+  'In InvoiceListPanel.tsx export a React InvoiceListPanel receiving { invoices, isLoading, error, onCreate, onRetry }.',
+  'Display each invoice id, customer, amount, and status. Use semantic live loading and error states, an empty state, working Create and Retry buttons, and a responsive layout.',
+  'The panel may import React; keep all markup and styles in the standalone file.'
 ].join(' ');
 
 function resolveCodex() {
-  if (process.platform !== 'win32') return { executable: 'codex', argsPrefix: [] };
-  const npmDir = path.join(process.env.APPDATA ?? '', 'npm');
-  const codexJs = path.join(npmDir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
-  if (exists(codexJs)) return { executable: process.execPath, argsPrefix: [codexJs] };
-  return { executable: 'codex', argsPrefix: [] };
+  if (process.platform !== 'win32') return { executable: 'codex', args: [] };
+  const codexJs = path.join(process.env.APPDATA ?? '', 'npm', 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
+  return exists(codexJs) ? { executable: process.execPath, args: [codexJs] } : { executable: 'codex', args: [] };
 }
 
-async function runArm(name, prompt) {
-  const { executable, argsPrefix } = resolveCodex();
-  const started = performance.now();
-  const result = await execute(executable, [...argsPrefix, 'exec', '--sandbox', 'workspace-write', prompt], {
-    cwd: root,
-    timeoutMs: 300000
+async function runArm(name, project, output) {
+  ensure(project);
+  const setup = await execute('git', ['init', '--quiet'], { cwd: project });
+  assert(setup.exitCode === 0, 'Could not initialize benchmark repository: ' + setup.errorOutput);
+  let prompt = task;
+  if (name === 'scopeway') {
+    usePreset(project, 'backend-api');
+    usePreset(project, 'web-ui');
+    prompt = [
+      'Read the installed .scopeway/blueprints/backend-api.json and .scopeway/blueprints/web-ui.json and their reference files before implementation.',
+      task
+    ].join(' ');
+  }
+  const { executable, args } = resolveCodex();
+  const result = await execute(executable, [...args, 'exec', '--sandbox', 'workspace-write', prompt], {
+    cwd: project, timeoutMs: 300000
   });
-  writeAtomic(root, `${outDir}/${name}.log`, result.output + '\n' + result.errorOutput);
+  writeAtomic(root, output + '/' + name + '.log', result.output + '\n' + result.errorOutput);
+  for (const file of [apiFile, uiFile]) {
+    if (exists(safePath(project, file))) writeAtomic(root, output + '/' + name + '/' + file, readText(project, file));
+  }
   return {
     arm: name,
     exitCode: result.exitCode,
     timedOut: result.timedOut,
-    elapsedMs: Math.round(performance.now() - started),
+    elapsedMs: result.elapsedMs,
     errorOutput: result.exitCode === 0 ? '' : result.errorOutput.slice(-1000)
   };
 }
 
-async function gradeArm(arm) {
-  const apiRel = `${outDir}/${arm}/invoice-api.mjs`;
-  const uiRel = `${outDir}/${arm}/InvoiceListPanel.tsx`;
-  const apiExists = exists(path.join(root, apiRel));
-  const uiExists = exists(path.join(root, uiRel));
+async function gradeArm(arm, project, completed) {
+  const files = [apiFile, uiFile].filter(file => exists(safePath(project, file)));
+  const filesForRunner = completed ? files : [];
+  const run = await execute(process.execPath, [
+    behaviorRunner, ...[apiFile, uiFile].map(file => filesForRunner.includes(file) ? safePath(project, file) : '')
+  ], { cwd: project, timeoutMs: 15000 });
+  if (run.exitCode !== 0 || run.timedOut || run.truncated) {
+    return {
+      arm, score: 'ungraded', checks: {},
+      error: run.timedOut ? 'Behavior runner timed out' : run.errorOutput.trim() || 'Behavior runner exited without a complete result'
+    };
+  }
+  const checks = JSON.parse(run.output.trim().split(/\r?\n/).at(-1));
+  const behaviorPassed = Object.values(checks).filter(value => value === true).length;
+  const score = behaviorPassed + '/' + Object.keys(checks).length;
+  if (!completed) return { arm, score, checks, error: 'Agent run did not finish successfully' };
 
-  const apiCode = apiExists ? readText(root, apiRel) : '';
-  const uiCode = uiExists ? readText(root, uiRel) : '';
-
-  const checks = {
-    filesCreated: apiExists && uiExists,
-    apiAuth401: /\b401\b/.test(apiCode),
-    apiRfc9457: /application\/problem\+json/i.test(apiCode),
-    apiValidatesBounds: /Number\.is(?:Safe)?Integer|isInteger/.test(apiCode) && /currency/i.test(apiCode),
-    uiLoadingState: /\b(?:isLoading|loading)\b/i.test(uiCode) && /role=["']status["']|aria-live/i.test(uiCode),
-    uiErrorRecovery: /\b(?:error|errorMessage)\b/i.test(uiCode) && /role=["']alert["']|retry|try again/i.test(uiCode),
-    uiEmptyState: /\b(?:length\s*===?\s*0|empty|no invoices)\b/i.test(uiCode),
-    uiAccessibleTargets: /aria-labelledby|aria-label/i.test(uiCode) && /44px|min-h-\[44px\]/i.test(uiCode)
+  const hygiene = scanCodeHygiene(project, files, { disallowConsoleLog: true, disallowPlaceholders: true });
+  const ux = files.includes(uiFile) ? await checkUx(project, { files: [uiFile], strict: true }) : null;
+  return {
+    arm, score, checks, hygienePassed: files.length === 2 && hygiene.passed && hygiene.warnings === 0,
+    uxPassed: ux?.passed === true, ...(run.errorOutput.trim() ? { diagnostics: run.errorOutput.trim() } : {})
   };
-
-  const existingFiles = [apiExists ? apiRel : null, uiExists ? uiRel : null].filter(Boolean);
-  const hygiene = scanCodeHygiene(root, existingFiles, { disallowConsoleLog: true, disallowPlaceholders: true });
-  const ux = uiExists ? await checkUx(root, { files: [uiRel], strict: true }) : { passed: false, violations: [], stateWarnings: [] };
-
-  checks.hygienePassed = checks.filesCreated && hygiene.passed && hygiene.warnings === 0;
-  checks.uxGatePassed = ux.passed;
-
-  const passedCount = Object.values(checks).filter(Boolean).length;
-  const totalCount = Object.keys(checks).length;
-  return { arm, score: `${passedCount}/${totalCount}`, passedCount, totalCount, checks, hygieneIssues: hygiene.issues.length, uxViolations: ux.violations.length };
 }
 
 function formatReport(runs, grades) {
+  const [baseline, scopeway] = grades;
   const lines = [
-    '# Agent Scopeway Live Codex A/B Benchmark',
-    '',
-    `Recorded: ${new Date().toISOString()} (Codex default profile, no \`--profile\`)`,
-    '',
-    '| Metric | Baseline (No Scopeway) | Scopeway Blueprints |',
-    '| --- | --- | --- |'
+    '# Agent Scopeway Live Codex A/B Benchmark', '',
+    'Each arm runs in its own repository. Scores count behavioral checks for the API and React panel.', '',
+    '| Metric | Baseline | Scopeway references |',
+    '| --- | --- | --- |',
+    '| **Behavior score** | **' + baseline.score + '** | **' + scopeway.score + '** |'
   ];
-  const [a, b] = grades;
-  const runA = runs.find(r => r.arm === 'baseline');
-  const runB = runs.find(r => r.arm === 'scopeway');
-  lines.push(`| **Total Score** | **${a.score}** | **${b.score}** |`);
-  if (runA && runB) {
-    lines.push(`| Wall Time | ${(runA.elapsedMs / 1000).toFixed(1)}s | ${(runB.elapsedMs / 1000).toFixed(1)}s |`);
+  if (runs.length) {
+    lines.push('| Agent time | ' + runs.map(run => (run.elapsedMs / 1000).toFixed(1) + 's').join(' | ') + ' |');
   }
-  for (const key of Object.keys(a.checks)) {
-    lines.push(`| \`${key}\` | ${a.checks[key] ? 'PASS' : 'FAIL'} | ${b.checks[key] ? 'PASS' : 'FAIL'} |`);
+  const names = new Set(grades.flatMap(grade => Object.keys(grade.checks)));
+  const show = value => value === undefined ? '—' : value ? 'PASS' : 'FAIL';
+  for (const name of names) lines.push('| ' + name + ' | ' + grades.map(grade => show(grade.checks[name])).join(' | ') + ' |');
+  lines.push('| Hygiene | ' + grades.map(grade => show(grade.hygienePassed)).join(' | ') + ' |');
+  lines.push('| UX | ' + grades.map(grade => show(grade.uxPassed)).join(' | ') + ' |', '');
+  for (const grade of grades) {
+    if (grade.error) lines.push('- ' + grade.arm + ' — ' + grade.error.split(/\r?\n/)[0], '');
   }
-  lines.push('');
   return lines.join('\n');
 }
 
 async function main() {
-  ensure(path.join(root, outDir, 'baseline'));
-  ensure(path.join(root, outDir, 'scopeway'));
-
-  const runs = [];
-  if (!gradeOnly) {
-    process.stdout.write('Running Arm A (Baseline — Codex default profile)...\n');
-    runs.push(await runArm('baseline', BASELINE_PROMPT));
-    process.stdout.write('Running Arm B (Scopeway — Codex default profile + blueprints)...\n');
-    runs.push(await runArm('scopeway', SCOPEWAY_PROMPT));
+  const require = createRequire(import.meta.url);
+  for (const dependency of ['jsdom', 'react', 'react-dom', 'typescript']) {
+    try {
+      require.resolve(dependency);
+    } catch {
+      throw new Error('Missing ' + dependency + '. Install the benchmark dependencies with npm ci --prefix bench.');
+    }
   }
-
-  const grades = [await gradeArm('baseline'), await gradeArm('scopeway')];
-  const markdown = formatReport(runs, grades);
-  writeAtomic(root, `${outDir}/results.json`, { recordedAt: new Date().toISOString(), runs, grades });
-  writeAtomic(root, `${outDir}/report.md`, markdown);
-  process.stdout.write('\n' + markdown);
+  const gradeOnly = process.argv.includes('--grade-only');
+  const output = gradeOnly ? outDir : outDir + '/runs/' + randomUUID();
+  const parent = fs.realpathSync(os.tmpdir());
+  const temporary = gradeOnly ? null : fs.mkdtempSync(path.join(parent, 'scopeway-benchmark-'));
+  const runs = [];
+  const grades = [];
+  try {
+    for (const name of ['baseline', 'scopeway']) {
+      const project = gradeOnly ? safePath(root, outDir + '/' + name) : path.join(temporary, name);
+      ensure(project);
+      if (!gradeOnly) {
+        process.stdout.write('Running ' + name + '…\n');
+        runs.push(await runArm(name, project, output));
+      }
+      const last = runs.at(-1);
+      grades.push(await gradeArm(name, project, gradeOnly || (last.exitCode === 0 && !last.timedOut)));
+    }
+    const report = formatReport(runs, grades);
+    writeAtomic(root, outDir + '/results.json', { recordedAt: new Date().toISOString(), output, runs, grades });
+    writeAtomic(root, outDir + '/report.md', report);
+    process.stdout.write(report);
+    if (grades.some(grade => grade.error)) process.exitCode = 1;
+  } finally {
+    if (temporary) {
+      assert(path.dirname(fs.realpathSync(temporary)) === parent, 'Unexpected temporary benchmark directory');
+      fs.rmSync(temporary, { recursive: true, force: true });
+    }
+  }
 }
 
 main().catch(error => {
-  console.error(`BENCH_ERROR: ${error.message}`);
+  process.stderr.write('BENCH_ERROR: ' + error.message + '\n');
   process.exitCode = 1;
 });

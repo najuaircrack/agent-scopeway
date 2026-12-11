@@ -281,9 +281,11 @@ test('verify parses JUnit XML and TAP test results accurately', () => {
     'TAP version 13',
     'ok 1 - handles valid input',
     'not ok 2 - rejects negative',
-    'ok 3 - retries timeout # SKIP not ready'
+    'ok 3 - retries timeout # SKIP not ready',
+    '1..3'
   ].join('\n');
-  const tapResult = parseTapOutput(tap, contract);
+  const tapContract = { requirements: contract.requirements.map(entry => ({ ...entry, test: { name: entry.test.name } })) };
+  const tapResult = parseTapOutput(tap, tapContract);
   assert.equal(tapResult.suitePassed, false);
   assert.deepEqual(tapResult.tests.map(t => t.status), ['passed', 'failed', 'skipped']);
 
@@ -439,7 +441,7 @@ test('context run and BM25 search compact noisy output and retrieve buried error
     assert.equal(ran.output.some(line => line.includes('payment_gateway_timeout')), true);
     assert.equal(fs.existsSync(path.join(root, '.work/test-run.log')), true);
 
-    const found = searchFile(root, { file: '.work/test-run.log', query: 'payment_gateway_timeout pay.mjs', limit: 3 });
+    const found = await searchFile(root, { file: '.work/test-run.log', query: 'payment_gateway_timeout pay.mjs', limit: 3 });
     assert.equal(found.results.length >= 1, true);
     assert.equal(found.results[0].snippet.includes('payment_gateway_timeout'), true);
     assert.equal(found.results[0].startLine <= 55 && found.results[0].endLine >= 55, true);

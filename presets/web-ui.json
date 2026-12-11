@@ -10,6 +10,7 @@
     "src/**/*.jsx"
   ],
   "example": "examples/web-ui-panel.tsx",
+  "companions": ["examples/web-ui-tokens.css"],
   "why": "Calm, non-generic interfaces rely on perceptual OKLCH color contrast (60-30-10 rule), concentric border-radius math (outer = inner + inset), an 8pt spatial rhythm, tabular numerals, and explicit WCAG 2.2 AA accessibility across all interaction states.",
   "rules": [
     "Separate Universal Laws from Brand Identity: imitate the math, spacing, and UX states, NEVER copy the example's literal colors or fonts verbatim",

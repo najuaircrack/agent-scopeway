@@ -8,6 +8,7 @@
     "src/design-system/**"
   ],
   "example": "examples/ui-primitives.tsx",
+  "companions": ["examples/web-ui-tokens.css"],
   "why": "Reusable UI primitives should enforce continuous squircle/concentric geometry, optical icon stroke alignment, low-chroma OKLCH status pills, and compose maintained open-source registries (shadcn/ui, Base UI, Radix) instead of copying 200+ stale components into the repo.",
   "rules": [
     "Apply progressive-enhancement squircle corners (corner-shape: squircle) with concentric border-radius fallback (outer = inner + inset)",

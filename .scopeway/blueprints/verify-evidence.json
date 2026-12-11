@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "verify-evidence",
+  "title": "Commit-Bound Verification",
+  "files": [
+    "src/verify.mjs",
+    "src/test-reports.mjs",
+    "src/node-test-runner.mjs",
+    "scopeway.acceptance.json"
+  ],
+  "example": "src/verify.mjs",
+  "why": "Acceptance evidence must be based on tests that ran from the revision it records.",
+  "rules": [
+    "Run tests against the committed checkout",
+    "Require a fresh report and a successful exit from external runners",
+    "Treat imported receipts as diagnostic and compare exact test identities"
+  ],
+  "avoid": [
+    "Trusting the current SHA as proof of the origin of an imported report",
+    "Converting incomplete output or an unknown test identity into a pass"
+  ],
+  "author": null,
+  "updatedAt": "2026-12-11T20:51:25.618Z"
+}

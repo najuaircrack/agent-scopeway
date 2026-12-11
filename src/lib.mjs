@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
+import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath } from 'node:url';
 
 export const rootOf = value => path.resolve(value ?? process.cwd());
@@ -101,6 +102,10 @@ export function writeAtomic(root, relative, value) {
   } finally {
     fs.closeSync(descriptor);
   }
+  replaceFile(temporary, target);
+}
+
+export function replaceFile(temporary, target) {
   const delays = [15, 30, 60, 120, 240];
   try {
     for (let attempt = 0; ; attempt++) {
@@ -188,15 +193,26 @@ export function resolveExecutable(executable, args = []) {
   }
   if (process.platform !== 'win32') return { executable, args };
   const bare = path.basename(executable).toLowerCase().replace(/\.(cmd|ps1|exe)$/, '');
-  if (bare === 'npm' || bare === 'npx') {
-    const entry = path.join(path.dirname(process.execPath), 'node_modules/npm/bin', bare === 'npm' ? 'npm-cli.js' : 'npx-cli.js');
-    if (exists(entry)) return { executable: process.execPath, args: [entry, ...args] };
+  if ((bare === 'npm' || bare === 'npx') && !/\.exe$/i.test(executable)) {
+    const filename = `${bare}-cli.js`;
+    const directories = path.dirname(executable) === '.'
+      ? [path.dirname(process.execPath), ...(process.env.PATH ?? '').split(path.delimiter)]
+      : [path.dirname(executable)];
+    const candidates = directories.filter(Boolean).map(directory =>
+      path.join(directory.replace(/^"|"$/g, ''), 'node_modules', 'npm', 'bin', filename)
+    );
+    if (process.env.npm_execpath && path.basename(process.env.npm_execpath) === 'npm-cli.js') {
+      candidates.unshift(path.join(path.dirname(process.env.npm_execpath), filename));
+    }
+    const entry = candidates.find(exists);
+    if (entry) return { executable: process.execPath, args: [entry, ...args] };
+    assert(!/\.(cmd|bat|ps1)$/i.test(executable), `Cannot locate ${filename} for ${executable}`);
   }
   assert(!/\.(cmd|bat|ps1)$/i.test(executable), 'Use a native executable or interpreter, not a shell wrapper');
   return { executable, args };
 }
 
-export function execute(executable, args = [], { cwd, input, timeoutMs = 180000, maxOutputBytes = 262144, env } = {}) {
+export function execute(executable, args = [], { cwd, input, timeoutMs = 180000, maxOutputBytes = 262144, env, outputFd } = {}) {
   assert(Array.isArray(args) && args.every(arg => typeof arg === 'string'), 'Command args must be a string array');
   const command = resolveExecutable(executable, args);
   const started = performance.now();
@@ -206,7 +222,7 @@ export function execute(executable, args = [], { cwd, input, timeoutMs = 180000,
       env: { ...process.env, NODE_TEST_CONTEXT: undefined, ...env },
       shell: false,
       windowsHide: true,
-      stdio: ['pipe', 'pipe', 'pipe']
+      stdio: ['pipe', outputFd ?? 'pipe', outputFd ?? 'pipe']
     });
     let output = '';
     let errorOutput = '';
@@ -214,11 +230,15 @@ export function execute(executable, args = [], { cwd, input, timeoutMs = 180000,
     let timedOut = false;
     let settled = false;
     let spawnError;
+    const stdout = new StringDecoder('utf8');
+    const stderr = new StringDecoder('utf8');
 
     const finish = (code, signal) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      append('stdout', stdout.end());
+      append('stderr', stderr.end());
       const result = {
         executable,
         args,
@@ -238,8 +258,7 @@ export function execute(executable, args = [], { cwd, input, timeoutMs = 180000,
       }
     };
 
-    const append = (stream, chunk) => {
-      const value = chunk.toString('utf8');
+    const append = (stream, value) => {
       totalBytes += Buffer.byteLength(value);
       if (stream === 'stdout') {
         output += value;
@@ -254,8 +273,8 @@ export function execute(executable, args = [], { cwd, input, timeoutMs = 180000,
       }
     };
 
-    child.stdout.on('data', chunk => append('stdout', chunk));
-    child.stderr.on('data', chunk => append('stderr', chunk));
+    child.stdout?.on('data', chunk => append('stdout', stdout.write(chunk)));
+    child.stderr?.on('data', chunk => append('stderr', stderr.write(chunk)));
     child.stdin.on('error', error => { if (error.code !== 'EPIPE') spawnError = error; });
     child.on('error', error => { spawnError = error; });
     const timer = setTimeout(() => {
@@ -267,9 +286,10 @@ export function execute(executable, args = [], { cwd, input, timeoutMs = 180000,
   });
 }
 
-export async function gitExec(root, args, { codes = [0], timeoutMs = 15000 } = {}) {
-  const result = await execute('git', args, { cwd: root, timeoutMs });
+export async function gitExec(root, args, { codes = [0], timeoutMs = 15000, env } = {}) {
+  const result = await execute('git', args, { cwd: root, timeoutMs, maxOutputBytes: 16 * 1024 * 1024, env });
   assert(!result.timedOut && codes.includes(result.exitCode), `git ${args[0]} failed: ${result.errorOutput.trim() || result.output.trim()}`);
+  assert(!result.truncated, `git ${args[0]} output exceeded the capture limit`);
   return result;
 }
 
@@ -283,18 +303,26 @@ export async function gitIsClean(root) {
   return result.output.trim().length === 0;
 }
 
+export async function gitDiffBase(root, base) {
+  if (base !== undefined) {
+    const result = await gitExec(root, ['rev-parse', '--verify', '--end-of-options', `${base}^{commit}`]);
+    return result.output.trim();
+  }
+  const head = await gitExec(root, ['rev-parse', '--verify', 'HEAD'], { codes: [0, 128] });
+  if (head.exitCode === 0) return head.output.trim();
+  const inside = await gitExec(root, ['rev-parse', '--is-inside-work-tree']);
+  assert(inside.output.trim() === 'true', 'Expected a Git working tree');
+  const emptyTree = await gitExec(root, ['hash-object', '-t', 'tree', '--stdin']);
+  return emptyTree.output.trim();
+}
+
 export async function gitChangedFiles(root, base) {
-  const files = new Set();
-  if (base) {
-    const diff = await gitExec(root, ['diff', '--name-only', '--diff-filter=ACMR', base]);
-    for (const line of diff.output.split(/\r?\n/).filter(Boolean)) files.add(slash(line));
-  } else {
-    const tracked = await gitExec(root, ['diff', '--name-only', '--diff-filter=ACMR', 'HEAD'], { codes: [0, 128] });
-    if (tracked.exitCode === 0) {
-      for (const line of tracked.output.split(/\r?\n/).filter(Boolean)) files.add(slash(line));
-    }
-    const untracked = await gitExec(root, ['ls-files', '--others', '--exclude-standard']);
-    for (const line of untracked.output.split(/\r?\n/).filter(Boolean)) files.add(slash(line));
+  const ref = await gitDiffBase(root, base);
+  const tracked = await gitExec(root, ['diff', '--relative', '--name-only', '-z', '--diff-filter=ACMR', ref, '--']);
+  const files = new Set(tracked.output.split('\0').filter(Boolean));
+  if (base === undefined) {
+    const untracked = await gitExec(root, ['ls-files', '--others', '--exclude-standard', '-z', '--']);
+    for (const file of untracked.output.split('\0').filter(Boolean)) files.add(file);
   }
   return [...files].sort();
 }

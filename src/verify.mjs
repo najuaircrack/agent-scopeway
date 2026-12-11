@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   assert,
@@ -15,6 +18,9 @@ import {
   slash,
   writeAtomic
 } from './lib.mjs';
+import { parseJunitXml, parseTapOutput } from './test-reports.mjs';
+
+export { parseJunitXml, parseTapOutput };
 
 const GIT_SHA = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const VALID_STATUSES = new Set(['passed', 'failed', 'skipped', 'missing', 'ambiguous']);
@@ -23,6 +29,7 @@ const DEFAULT_EVIDENCE = '.work/acceptance-evidence.json';
 
 const testKey = ({ file, name }) => JSON.stringify([file ?? '', name]);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const contractDigest = text => digest(text.replace(/\r\n/g, '\n'));
 
 export function parseContract(raw) {
   const contract = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -38,7 +45,9 @@ export function parseContract(raw) {
     seen.add(reqId);
     assert(entry.test && typeof entry.test === 'object', `Missing test selector for ${reqId}`);
     const testName = nonempty(entry.test.name, `test name for ${reqId}`, 300);
-    const testFile = entry.test.file ? slash(nonempty(entry.test.file, `test file for ${reqId}`, 500)) : null;
+    const rawFile = entry.test.file ? slash(nonempty(entry.test.file, `test file for ${reqId}`, 500)) : null;
+    assert(!rawFile || (!path.posix.isAbsolute(rawFile) && !path.win32.isAbsolute(rawFile) && !rawFile.split('/').includes('..')), `Invalid test file path for ${reqId}`);
+    const testFile = rawFile ? path.posix.normalize(rawFile) : null;
     return {
       id: reqId,
       requirement: nonempty(entry.requirement, `requirement text for ${reqId}`, 500),
@@ -53,121 +62,106 @@ export function parseContract(raw) {
   };
 }
 
-export function parseJunitXml(xmlText, contract) {
-  const cases = [];
-  const tagPattern = /<testcase\b([^>]*?)(?:\/>|>([\s\S]*?)<\/testcase>)/gi;
-  let match;
-  while ((match = tagPattern.exec(xmlText)) !== null) {
-    const attrs = match[1];
-    const body = match[2] ?? '';
-    const nameMatch = /\bname="([^"]+)"/.exec(attrs);
-    if (!nameMatch) continue;
-    const name = nameMatch[1]
-      .replaceAll('&quot;', '"')
-      .replaceAll('&apos;', "'")
-      .replaceAll('&#39;', "'")
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&amp;', '&');
-    const fileMatch = /\bfile="([^"]+)"/.exec(attrs);
-    const file = fileMatch ? slash(fileMatch[1]) : null;
-    let status = 'passed';
-    if (/<(?:failure|error)\b/i.test(body)) status = 'failed';
-    else if (/<skipped\b/i.test(body)) status = 'skipped';
-    cases.push({ file, name, status });
+async function inCommitCheckout(root, revision, callback) {
+  const prefix = (await gitExec(root, ['rev-parse', '--show-prefix'])).output.replace(/\r?\n$/, '');
+  const parent = fs.realpathSync(os.tmpdir());
+  const temporary = fs.mkdtempSync(path.join(parent, 'scopeway-verify-'));
+  const checkout = path.join(temporary, 'checkout');
+  let registered = false;
+  try {
+    await gitExec(root, ['worktree', 'add', '--detach', '--quiet', checkout, revision], { timeoutMs: 180000 });
+    registered = true;
+    const project = prefix ? safePath(checkout, prefix, { allowMissing: false }) : checkout;
+    return await callback(project);
+  } finally {
+    try {
+      if (registered) await gitExec(root, ['worktree', 'remove', '--force', checkout], { timeoutMs: 180000 });
+    } finally {
+      assert(path.dirname(fs.realpathSync(temporary)) === parent, 'Unexpected temporary verification directory');
+      fs.rmSync(temporary, { recursive: true, force: true });
+    }
   }
-
-  const suitePassed = cases.length > 0 && cases.every(c => c.status !== 'failed');
-  const tests = contract.requirements.map(req => {
-    const matches = cases.filter(c => c.name === req.test.name && (!req.test.file || !c.file || c.file.endsWith(req.test.file)));
-    const status = matches.length === 0 ? 'missing' : matches.length > 1 ? 'ambiguous' : matches[0].status;
-    return { ...req.test, status };
-  });
-  return { suitePassed, tests };
 }
 
-export function parseTapOutput(tapText, contract) {
-  const cases = [];
-  for (const line of tapText.split(/\r?\n/)) {
-    const match = /^(ok|not ok)\s+\d*\s*(?:-\s*)?(.*)$/.exec(line.trim());
-    if (!match) continue;
-    const ok = match[1] === 'ok';
-    const rawDesc = match[2].trim();
-    const directiveMatch = /\s+#\s*(SKIP|TODO)\b/i.exec(rawDesc);
-    const name = (directiveMatch ? rawDesc.slice(0, directiveMatch.index) : rawDesc).trim();
-    const status = directiveMatch ? 'skipped' : ok ? 'passed' : 'failed';
-    cases.push({ name, status });
-  }
-
-  const suitePassed = cases.length > 0 && cases.every(c => c.status !== 'failed');
-  const tests = contract.requirements.map(req => {
-    const matches = cases.filter(c => c.name === req.test.name);
-    const status = matches.length === 0 ? 'missing' : matches.length > 1 ? 'ambiguous' : matches[0].status;
-    return { ...req.test, status };
+async function runNodeTests(root, contract) {
+  const targets = contract.requirements.map(({ id: requirement, test }) => {
+    assert(test.file, 'Requirement "' + requirement + '" needs test.file when using the built-in node:test runner');
+    const file = safePath(root, test.file, { allowMissing: false });
+    assert(fs.statSync(file).isFile(), 'Expected an ordinary test file: ' + test.file);
+    return { file: slash(path.relative(root, file)), name: test.name };
   });
-  return { suitePassed, tests };
+  const uniqueTargets = [...new Map(targets.map(test => [testKey(test), test])).values()];
+  const run = await execute(process.execPath, [fileURLToPath(new URL('./node-test-runner.mjs', import.meta.url))], {
+    cwd: root,
+    input: JSON.stringify(uniqueTargets)
+  });
+  assert(run.exitCode === 0 && !run.timedOut && !run.truncated,
+    'Node test runner failed: ' + (run.errorOutput.trim() || run.output.trim() || 'no complete result'));
+  return { result: JSON.parse(run.output), elapsedMs: run.elapsedMs };
 }
 
-export async function runVerification(root, { contract: contractPath = DEFAULT_CONTRACT, out = DEFAULT_EVIDENCE, junit, tap } = {}) {
-  assert(
-    exists(safePath(root, contractPath)),
-    `Missing acceptance contract "${contractPath}". Create ${contractPath} with schemaVersion: 2 and requirements before running verify.`
-  );
+async function runExternalTests(root, contract, { report, parse, runnerCommand }) {
+  const reportFile = report === '-' ? null : safePath(root, report);
+  assert(reportFile === null || !exists(reportFile), 'Choose a report path absent from the commit: ' + report);
+  const [executable, ...args] = runnerCommand;
+  const run = await execute(executable, args, { cwd: root, maxOutputBytes: 16 * 1024 * 1024 });
+  const reportText = reportFile === null
+    ? (run.truncated ? '' : run.output)
+    : exists(reportFile) ? readText(root, report, 16 * 1024 * 1024) : '';
+  const result = parse(reportText, contract, { root });
+  result.suitePassed = result.suitePassed && run.exitCode === 0 && !run.timedOut;
+  return { result, elapsedMs: run.elapsedMs };
+}
+
+export async function runVerification(root, {
+  contract: contractPath = DEFAULT_CONTRACT, out = DEFAULT_EVIDENCE, junit, tap, runnerCommand = []
+} = {}) {
+  assert(!(junit && tap), 'Choose either --junit or --tap');
+  assert(junit !== '-' && (!runnerCommand.length || junit || tap), 'An external command requires --junit <file> or --tap <file or ->');
+  assert(tap !== '-' || runnerCommand.length > 0, '--tap - requires an external command');
   const rawContract = readText(root, contractPath);
   const contract = parseContract(rawContract);
-  const contractSha256 = digest(rawContract);
+  const contractSha256 = contractDigest(rawContract);
   const revision = await gitHead(root);
-  const clean = await gitIsClean(root);
-  assert(clean, 'Commit your changes before recording verification evidence (working tree has tracked edits).');
+  assert(await gitIsClean(root), 'Commit your changes before recording verification evidence (working tree has tracked edits).');
+  const report = junit ?? tap;
+  const parse = junit ? parseJunitXml : parseTapOutput;
+  const runner = junit ? 'junit-xml' : tap ? 'tap' : 'node:test';
+  const provenance = report && !runnerCommand.length ? 'external-import' : 'commit-checkout';
 
-  let result;
-  let runner = 'node:test';
-  let elapsedMs = 0;
-
-  if (junit) {
-    runner = 'junit-xml';
-    result = parseJunitXml(readText(root, junit), contract);
-  } else if (tap) {
-    runner = 'tap';
-    result = parseTapOutput(readText(root, tap), contract);
+  let execution;
+  if (provenance === 'external-import') {
+    execution = { result: parse(readText(root, report, 16 * 1024 * 1024), contract, { root }), elapsedMs: 0 };
   } else {
-    const targets = contract.requirements.map(req => {
-      assert(req.test.file, `Requirement "${req.id}" needs test.file when using the built-in node:test runner`);
-      safePath(root, req.test.file, { allowMissing: false });
-      return { file: req.test.file, name: req.test.name };
+    execution = await inCommitCheckout(root, revision, async checkout => {
+      const committed = readText(checkout, contractPath);
+      assert(contractDigest(committed) === contractSha256, 'Acceptance contract differs from the checked-out commit');
+      return report
+        ? runExternalTests(checkout, contract, { report, parse, runnerCommand })
+        : runNodeTests(checkout, contract);
     });
-    const uniqueTargets = [...new Map(targets.map(t => [testKey(t), t])).values()];
-    const run = await execute(process.execPath, [fileURLToPath(new URL('./node-test-runner.mjs', import.meta.url))], {
-      cwd: root,
-      input: JSON.stringify(uniqueTargets),
-      timeoutMs: 180000
-    });
-    assert(run.exitCode === 0 && !run.timedOut, `Node test runner failed: ${run.errorOutput.trim() || run.output.trim()}`);
-    result = JSON.parse(run.output);
-    elapsedMs = run.elapsedMs;
   }
 
-  const afterRevision = await gitHead(root);
-  const afterClean = await gitIsClean(root);
-  assert(afterClean && afterRevision === revision, 'Repository changed during verification run.');
-
+  assert(await gitHead(root) === revision && await gitIsClean(root), 'Repository changed during verification run.');
   const evidence = {
     schemaVersion: 2,
     runner,
+    provenance,
     revision,
     contractSha256,
     node: process.version,
-    elapsedMs,
+    elapsedMs: execution.elapsedMs,
     recordedAt: new Date().toISOString(),
-    result
+    result: execution.result
   };
   writeAtomic(root, out, evidence);
   return {
     schemaVersion: 2,
     runner,
+    provenance,
     revision,
     evidence: out,
-    suitePassed: result.suitePassed
+    suitePassed: evidence.result.suitePassed
   };
 }
 
@@ -206,7 +200,7 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
   );
   const rawContract = readText(root, contractPath);
   const contract = parseContract(rawContract);
-  const contractSha256 = digest(rawContract);
+  const contractSha256 = contractDigest(rawContract);
   const revision = await gitHead(root);
   const clean = await gitIsClean(root);
   const changes = await contractChangesFrom(root, contractPath, contract, base);
@@ -224,8 +218,9 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
   const resultMap = new Map();
   if (evidence && !stale && Array.isArray(evidence.result?.tests)) {
     for (const item of evidence.result.tests) {
-      if (VALID_STATUSES.has(item.status)) {
-        resultMap.set(testKey(item), item.status);
+      if (item && typeof item.name === 'string' && VALID_STATUSES.has(item.status)) {
+        const key = testKey(item);
+        resultMap.set(key, resultMap.has(key) ? 'ambiguous' : item.status);
       }
     }
   }
@@ -241,8 +236,10 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
     };
   });
 
-  const suitePassed = evidence && !stale ? Boolean(evidence.result?.suitePassed) : null;
-  const passed = suitePassed === true && requirements.every(row => row.status === 'passed');
+  const provenance = evidence?.provenance ?? null;
+  const verifiedSource = evidence?.schemaVersion === 2 && provenance === 'commit-checkout' && ['node:test', 'junit-xml', 'tap'].includes(evidence.runner);
+  const suitePassed = evidence && !stale ? evidence.result?.suitePassed === true : null;
+  const passed = verifiedSource && suitePassed === true && requirements.every(row => row.status === 'passed');
 
   return {
     schemaVersion: 2,
@@ -251,6 +248,8 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
     revision,
     clean,
     runner: evidence?.runner ?? null,
+    provenance,
+    verifiedSource,
     contractSha256,
     source: contract.source,
     changes,
@@ -281,6 +280,9 @@ export function formatVerificationMarkdown(report) {
     lines.push(parts.length ? `Contract diff vs \`${report.changes.base.slice(0, 12)}\`: ${parts.join(' | ')}` : `No contract changes vs \`${report.changes.base.slice(0, 12)}\`.`, '');
   }
   if (!report.clean) lines.push('> Working tree has uncommitted changes; re-run on a clean commit.', '');
+  if (report.evidence && report.verifiedSource === false) {
+    lines.push('> This receipt has no commit-checkout run. Use `verify run` or pass a runner after `--` to record fresh evidence.', '');
+  }
   lines.push('| Requirement | Status | Test | Next Action |', '| --- | --- | --- | --- |');
   for (const row of report.requirements) {
     const testLabel = row.test.file ? `${row.test.file} — ${row.test.name}` : row.test.name;

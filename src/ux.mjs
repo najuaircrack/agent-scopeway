@@ -54,7 +54,7 @@ const STATE_SIGNALS = {
   empty: /\b(?:empty|no[A-Z][a-z]+|length\s*===?\s*0|isEmpty|emptyState)\b/i,
   loading: /\b(?:loading|isLoading|pending|isPending|skeleton|spinner|Suspense)\b/i,
   error: /\b(?:error|isError|onError|catch|retry|fallback|errorState)\b/i,
-  mobile: /(?:@media\s*\(|sm:|md:|lg:|max-width|min-width|responsive|clamp\()/i
+  mobile: /(?:@media\s*\(|sm:|md:|lg:|max-?width|min-?width|responsive|clamp\()/i
 };
 
 const CARD_OPEN_PATTERN = /<(article)\b[^>]*>|<(div|section)\b[^>]*\bclass(?:Name)?=["'][^"']*\bcard\b[^"']*["'][^>]*>/gi;
@@ -165,8 +165,7 @@ export async function checkUx(root, { files, base, strict = false } = {}) {
 
     const isInteractiveView =
       /\.(?:tsx|jsx|vue|svelte|html)$/i.test(file) &&
-      lines.length >= 25 &&
-      /\b(?:fetch\s*\(|useQuery|useEffect|useState|async\s|onSubmit|\.map\s*\(|createSignal|onMount)\b/.test(content);
+      /\b(?:fetch|useQuery|useEffect|useState|createSignal|onMount)\s*\(|\bonSubmit\b|\.map\s*\(/.test(content);
     if (isInteractiveView) {
       const missingStates = requiredStates.filter(state => STATE_SIGNALS[state] && !STATE_SIGNALS[state].test(content));
       if (missingStates.length > 0) {

@@ -36,6 +36,10 @@ jobs:
           node bin/scopeway.mjs blueprint match --root "$TMP_REPO" --file src/ledger.rs
           node bin/scopeway.mjs ux init --root "$TMP_REPO"
           node bin/scopeway.mjs ux check --root "$TMP_REPO"
+      - name: Test the behavioral benchmark grader
+        run: |
+          npm ci --prefix bench --ignore-scripts
+          node --test bench/behavior.test.mjs
       - name: Compile and execute multi-language preset examples
         run: |
           set -euo pipefail
@@ -114,3 +118,16 @@ jobs:
           EOF
           javac -cp "$JAVA_TMP" -d "$JAVA_TMP" "$JAVA_TMP/TestJavaService.java"
           java -cp "$JAVA_TMP" TestJavaService
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bin/scopeway.mjs check --strict
+      - run: node bin/scopeway.mjs verify run
+      - run: node bin/scopeway.mjs verify check --require

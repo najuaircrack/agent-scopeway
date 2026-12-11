@@ -9,6 +9,7 @@
     "site/**/*.html"
   ],
   "example": "examples/focused_landing.tsx",
+  "companions": ["examples/web-ui-tokens.css"],
   "why": "Eye-tracking research shows web visitors read only ~20-28% of words on a page. AI agents habitually pad pages with repetitive feature grids, invented metrics, and competing CTAs that bury the product's real value.",
   "rules": [
     "Follow the Inverted Pyramid: put the core value, real proof, and single primary action above the fold (Nielsen Norman Group)",

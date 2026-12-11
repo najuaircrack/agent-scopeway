@@ -25,13 +25,9 @@ Your agent will install Scopeway, detect your test and lint scripts, add starter
 
 ## Live Codex A/B Comparison
 
-Measured using Codex's default profile (`npm run bench:ab`, no custom `--profile`) on the exact same Invoice API + React UI task:
+The A/B benchmark gives Codex the same invoice API and React task in two temporary repositories. One receives Scopeway reference blueprints. The grader exercises authorization, validation, and persistence, then renders the React panel and tests its states and buttons. Hygiene and UX scanner results appear alongside the behavioral score.
 
-<p align="center">
-  <img src="assets/comparison.svg" width="100%" alt="Live Codex A/B comparison: Baseline 9/10 (139.8s, UX Gate FAIL) vs Agent Scopeway 10/10 (129.9s, 7.1% faster, UX Gate PASS)" />
-</p>
-
-Reproduce it locally anytime with `npm run bench:ab` ([bench/live-ab.mjs](bench/live-ab.mjs)).
+Run `npm ci --prefix bench` once, then `npm run bench:ab`. The benchmark executes generated code with the local test process's permissions. It writes the latest results to `.work/bench-ab/report.md` and archives generated files and logs by run. [Benchmark](bench/live-ab.mjs)
 
 ---
 
@@ -41,8 +37,8 @@ Reproduce it locally anytime with `npm run bench:ab` ([bench/live-ab.mjs](bench/
 | --- | --- |
 | **Inconsistent code across models** when faster or smaller models edit the repo. | **Reference Blueprints (`blueprint`)** map file globs to real, research-backed implementations and explicit rules. |
 | **Noisy diffs** with unfinished `TODO` comments, narrating comments, or debug logs. | **Hygiene & Test Check (`check`)** runs project tests/linters and scans changed files automatically. |
-| **Generic, incomplete UI** with mismatched radii, placeholder text, or missing edge states. | **UX Contract (`ux`) & UI Primitives** enforce OKLCH 60-30-10 tokens, concentric squircle geometry, 44px WCAG targets, pills, icons, and `empty`/`loading`/`error`/`mobile` states. |
-| **Unverified test claims** from stale runs, skipped tests, or edited requirements. | **Commit-Bound Verification (`verify`)** ties named tests to the current Git commit SHA (Node, JUnit XML, or TAP). |
+| **Generic, incomplete UI** with mismatched radii, placeholder text, or missing edge states. | **UX Contract (`ux`) & UI Primitives** document design conventions, flag banned patterns, and look for `empty`/`loading`/`error`/`mobile` states. |
+| **Unverified test claims** from stale runs, skipped tests, or edited requirements. | **Commit-Bound Verification (`verify`)** records named tests run from a disposable checkout of the current commit. |
 | **Context pollution** from huge terminal logs and raw tool dumps. | **Compact Runner & BM25 Search (`run` / `search`)** strips noise, saves full logs to disk, and retrieves only top-K matching snippets. |
 | **Hard-to-follow diffs** after long agent sessions. | **Visual Handoffs (`explain`)** summarize changed files, line counts, and import connections as a Mermaid flowchart. |
 
@@ -105,11 +101,19 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | `npx scopeway blueprint add <spec.json \| flags>` | Save or update a reference blueprint. |
 | `npx scopeway check [--only <cmd>] [--file <path>] [--no-hygiene] [--strict]` | Run configured checks and scan changed files for hygiene issues. |
 | `npx scopeway ux init \| check [--file <path>] [--strict]` | Create or check `.scopeway/ux.json` against changed UI files. |
-| `npx scopeway verify run [contract] [--junit <xml> \| --tap <tap>]` | Run or import tests and record commit-bound evidence. |
+| `npx scopeway verify run [contract] [--junit <xml> \| --tap <tap>] [-- <command...>]` | Run Node tests or an external runner in a disposable checkout and record evidence. Passing an existing report by itself records a diagnostic import. |
 | `npx scopeway verify check [contract] [evidence] [--base <sha>] [--format markdown] [--require]` | Validate evidence against `HEAD` and print a PR Markdown table. |
 | `npx scopeway explain [--base <ref>] [--json]` | Generate a Markdown + Mermaid summary of changed files and imports. |
 | `npx scopeway run [--max-lines <n>] -- <command...>` | Run a noisy command, return only errors/summary, and save full output to `.work/last-run.log`. |
 | `npx scopeway search <query> [--file <path>] [--limit <n>]` | Zero-dependency BM25 snippet search over saved logs or large files. |
+
+### Acceptance Evidence
+
+Commit the contract and test files before running `scopeway verify run`. The built-in Node runner uses a temporary checkout of `HEAD`. For tests with extra dependencies, pass a runner or a committed wrapper script after `--` so it can prepare them in that checkout.
+
+- For JUnit, use `scopeway verify run --junit path/to/report.xml -- <test command>`. The command must create the report at a path absent from the commit. A file-specific selector requires the testcase's `file` attribute.
+- For TAP, use `scopeway verify run --tap - -- <test command>` for stdout or pass a report path. TAP contracts select tests by unique name. The runner must exit successfully and the TAP plan must be complete.
+- To inspect an existing report, omit `-- <test command>`. `verify check --require` needs evidence recorded by a fresh run from a commit checkout. Rerun verification for receipts recorded by earlier releases.
 
 ### GitHub Actions CI Example
 

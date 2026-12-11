@@ -25,9 +25,9 @@ Commands:
   check [--only <cmd>] [--file <path>] [--base <ref>] [--no-hygiene] [--strict]
       Run configured tests/linters plus code-hygiene checks on changed files.
 
-  verify run [contract.json] [--out .work/acceptance-evidence.json] [--junit <xml>] [--tap <tap>]
+  verify run [contract.json] [--out .work/acceptance-evidence.json] [--junit <xml> | --tap <tap>] [-- <test command...>]
   verify check [contract.json] [evidence.json] [--base <sha>] [--format markdown] [--require]
-      Bind plain-English acceptance criteria to named tests on the current Git commit.
+      Verify a clean checkout of the current commit. Use --tap - to read a fresh runner's stdout.
 
   ux init [--force]
   ux check [--file <path>] [--base <ref>] [--strict]
@@ -69,6 +69,9 @@ export async function run(args, io = {}) {
     return;
   }
 
+  for (const name of ['root', 'base', 'file']) {
+    assert(flags[name] === undefined || (typeof flags[name] === 'string' && flags[name].trim()), `Provide a value for --${name}`);
+  }
   const root = rootOf(flags.root);
   let result;
 
@@ -130,11 +133,14 @@ export async function run(args, io = {}) {
   } else if (command === 'verify') {
     const verify = await import('./verify.mjs');
     if (subcommand === 'run') {
+      assert(flags.junit === undefined || typeof flags.junit === 'string', 'Provide a path for --junit');
+      assert(flags.tap === undefined || typeof flags.tap === 'string', 'Provide a path or - for --tap');
       result = await verify.runVerification(root, {
         contract: rest[0],
         out: typeof flags.out === 'string' ? flags.out : undefined,
         junit: typeof flags.junit === 'string' ? flags.junit : undefined,
-        tap: typeof flags.tap === 'string' ? flags.tap : undefined
+        tap: typeof flags.tap === 'string' ? flags.tap : undefined,
+        runnerCommand: passthrough
       });
     } else if (subcommand === 'check' || !subcommand) {
       result = await verify.checkVerification(root, {
@@ -182,7 +188,7 @@ export async function run(args, io = {}) {
   } else if (command === 'search') {
     const { searchFile } = await import('./context.mjs');
     const query = [subcommand, ...rest].filter(Boolean).join(' ');
-    result = searchFile(root, {
+    result = await searchFile(root, {
       file: typeof flags.file === 'string' ? flags.file : undefined,
       query,
       limit: flags.limit ? Number(flags.limit) : undefined,
