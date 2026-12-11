@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Card Anatomy: Without Scopeway vs. With Scopeway</title>
+  <style>
+    :root {
+      --canvas: oklch(97.5% 0.004 250);
+      --surface: oklch(100% 0 0);
+      --surface-subtle: oklch(96% 0.005 250);
+      --ink: oklch(20% 0.015 255);
+      --ink-muted: oklch(48% 0.014 255);
+      --border: oklch(90% 0.008 255);
+      --accent: oklch(54% 0.21 262);
+      --accent-hover: oklch(48% 0.21 262);
+      --ok: oklch(58% 0.16 150);
+      --danger: oklch(55% 0.2 25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 24px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      margin-bottom: 32px;
+    }
+
+    .page-head h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.025em;
+    }
+
+    .page-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 32px;
+      align-items: start;
+    }
+
+    .col-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .col-label.bad { color: var(--danger); }
+    .col-label.good { color: var(--ok); }
+
+    /* =====================================================================
+       LEFT: WITHOUT SCOPEWAY (Typical AI Card Bloat / Flat Data Dump)
+       ===================================================================== */
+    .bad-card {
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .bad-card h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .bad-card .bad-desc {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #52525b;
+    }
+
+    .bad-card .bad-meta {
+      font-size: 12px;
+      color: #52525b;
+      margin: 3px 0;
+    }
+
+    .bad-card .bad-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .bad-card .bad-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .bad-card .bad-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .bad-card .bad-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid #d4d4d8;
+      background: #f4f4f5;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bad-card .bad-btn.primary {
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+
+    /* =====================================================================
+       RIGHT: WITH SCOPEWAY (Card Anatomy Blueprint)
+       - 1 Visual Anchor (brand mark in concentric squircle)
+       - 3-Zone Hierarchy (Header -> Body -> Footer)
+       - 3-4 scannable data points + progressive disclosure (<details>)
+       - Concentric border-radius: outer 20px = inner 12px + 8px inset
+       ===================================================================== */
+    .good-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .good-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .good-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .good-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: oklch(54% 0.21 262 / 0.1);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .good-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .good-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .good-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .good-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .good-body {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .good-metric {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .good-metric-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .good-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .good-cta {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .good-cta:hover { background: var(--accent-hover); }
+    .good-cta:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .good-details {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .good-details summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--ink);
+      list-style: none;
+    }
+
+    .good-details dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 16px;
+      margin: 12px 0 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .good-details dt { color: var(--ink-muted); }
+    .good-details dd { margin: 0; text-align: right; color: var(--ink); }
+
+    .notes {
+      margin-top: 14px;
+      padding: 0 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .notes li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <h1>Card Anatomy: Without Scopeway vs. With Scopeway</h1>
+      <p>Same Stripe Billing data object — flat AI data dumping on the left vs. Scopeway Card Anatomy Blueprint on the right.</p>
+    </header>
+
+    <section class="grid">
+      <!-- WITHOUT SCOPEWAY -->
+      <div>
+        <div class="col-label bad">
+          <span>Without Scopeway</span>
+          <span>UX Gate: 3 Warnings</span>
+        </div>
+
+        <article class="bad-card">
+          <h3>Stripe Billing Integration</h3>
+          <p class="bad-desc">Automatically syncs customer invoices, webhook retries, and subscription lifecycle events across your production workspace in real time.</p>
+          <p class="bad-meta">ID: conn_94f8a21b0c</p>
+          <p class="bad-meta">Region: us-east-1 (primary) / eu-west-1 (failover)</p>
+          <p class="bad-meta">Owner: billing-ops@acme.io</p>
+          <p class="bad-meta">Last Synced: 2026-12-12 01:18:04 UTC</p>
+          <p class="bad-meta">Monthly Volume: $48,290.00 (1,284 invoices)</p>
+          <div class="bad-badges">
+            <span class="bad-badge" style="background:#dcfce7;color:#166534;">Active</span>
+            <span class="bad-badge" style="background:#dbeafe;color:#1e40af;">Webhook v2</span>
+            <span class="bad-badge" style="background:#f3e8ff;color:#6b21a8;">PCI-DSS</span>
+            <span class="bad-badge" style="background:#fef3c7;color:#92400e;">Auto-Retry</span>
+            <span class="bad-badge" style="background:#fee2e2;color:#991b1b;">3 Alerts</span>
+          </div>
+          <div class="bad-actions">
+            <button type="button" class="bad-btn primary">Configure</button>
+            <button type="button" class="bad-btn">View Logs</button>
+            <button type="button" class="bad-btn">Disconnect</button>
+          </div>
+        </article>
+
+        <ul class="notes">
+          <li>No visual anchor (text-only wall, hard to scan in a grid).</li>
+          <li>12 flat fields + 5 rainbow pills dumped onto one card.</li>
+          <li>3 competing buttons (violates Hick's Law).</li>
+        </ul>
+      </div>
+
+      <!-- WITH SCOPEWAY -->
+      <div>
+        <div class="col-label good">
+          <span>With Scopeway</span>
+          <span>UX Gate: PASS</span>
+        </div>
+
+        <article class="good-card">
+          <header class="good-header">
+            <div class="good-identity">
+              <div class="good-logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2" />
+                  <path d="M3 10h18" stroke="currentColor" stroke-width="2" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="good-title">Stripe Billing</h2>
+                <p class="good-sub">1,284 invoices synced</p>
+              </div>
+            </div>
+            <span class="good-status"><span class="good-dot"></span>Active</span>
+          </header>
+
+          <div class="good-body">
+            <p class="good-metric">$48,290</p>
+            <p class="good-metric-label">30-day volume</p>
+          </div>
+
+          <footer class="good-footer">
+            <button type="button" class="good-cta">Manage integration</button>
+            <details class="good-details">
+              <summary>Connection details</summary>
+              <dl>
+                <dt>Connection ID</dt><dd>conn_94f8a21b0c</dd>
+                <dt>Region</dt><dd>us-east-1</dd>
+                <dt>Owner</dt><dd>billing-ops@acme.io</dd>
+                <dt>Last sync</dt><dd>2 min ago</dd>
+              </dl>
+            </details>
+          </footer>
+        </article>
+
+        <ul class="notes">
+          <li>1 visual anchor (brand mark in concentric 12px squircle).</li>
+          <li>3 scannable data points; secondary metadata in progressive disclosure.</li>
+          <li>1 primary 44px CTA, OKLCH 60-30-10 palette, tabular numerals.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

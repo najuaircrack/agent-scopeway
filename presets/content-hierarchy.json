@@ -15,12 +15,16 @@
     "Cap every landing view to 3 essential jobs: (1) what it is in <=12 words, (2) 1 real proof artifact, (3) 1 primary CTA (Hick's Law)",
     "Move secondary details, technical specs, and FAQs behind progressive disclosure (<details> or separate routes) instead of stacking filler sections",
     "Keep paragraphs <= 2 short lines and bullet lists <= 4 scannable items; cut any section that repeats the headline in different words",
-    "Never invent fake stats ('10,000+ users', '99.99% uptime'), stock testimonials, or decorative badge walls"
+    "Never invent fake stats ('10,000+ users', '99.99% uptime'), stock testimonials, or decorative badge walls",
+    "Card Anatomy (Miller's Law & NN/g): cap each card to 3-4 scannable data points (title, 1-2 key signals, at most 1 primary action) and move secondary metadata behind progressive disclosure (drawer, modal, or detail view)",
+    "Visual Anchor: give every card 1 consistent visual identifier (logo, avatar, thumbnail, or crisp icon in a fixed top/left slot) so users recognize items without reading a wall of text",
+    "3-Zone Card Hierarchy (Gestalt Proximity): group card content into Header (visual anchor + title + 1 status cue), Body (1 core metric or <=2-line summary), and Footer (1 primary action or full-card link)"
   ],
   "avoid": [
     "Redundant 6-card 'Features' + 'Why Choose Us' + 'How It Works' filler sections that say the same thing three times",
     "Fake social proof, ungrounded numbers, or generic marketing adjectives ('revolutionary', 'seamless', 'next-gen')",
-    "Multiple competing primary buttons in the hero or walls of prose paragraphs"
+    "Multiple competing primary buttons in the hero or walls of prose paragraphs",
+    "Card bloat / flat data dumping: dumping 8+ ungrouped schema fields, rainbow badge walls, or 3+ competing buttons onto a single text-only card without a visual anchor"
   ],
   "sources": [
     {
@@ -34,6 +38,14 @@
     {
       "title": "Nielsen Norman Group — Inverted Pyramid Writing for the Web",
       "url": "https://www.nngroup.com/articles/inverted-pyramid/"
+    },
+    {
+      "title": "Nielsen Norman Group — Cards: UI-Component Definition",
+      "url": "https://www.nngroup.com/articles/cards-component/"
+    },
+    {
+      "title": "Material Design 3 — Cards Guidelines",
+      "url": "https://m3.material.io/components/cards/guidelines"
     },
     {
       "title": "Laws of UX — Hick's Law",
