@@ -44,11 +44,10 @@ export function scanWorkspaceHygiene(root) {
 
 function findUnusedNamedImports(content, file) {
   const issues = [];
-  const lines = content.split(/\r?\n/);
-  const importPattern = /^\s*import\s*\{([^}]+)\}\s*from\s*['"][^'"]+['"]/;
-  for (let index = 0; index < lines.length; index++) {
-    const match = importPattern.exec(lines[index]);
-    if (!match) continue;
+  const importPattern = /(?:^|\r?\n)\s*import\s+(?:type\s+)?\{([^}]+)\}\s*from\s*['"][^'"]+['"]/g;
+  let match;
+  while ((match = importPattern.exec(content)) !== null) {
+    const lineNumber = content.slice(0, match.index).split(/\r?\n/).length + (match[0].startsWith('\n') || match[0].startsWith('\r') ? 1 : 0);
     const names = match[1]
       .split(',')
       .map(part => part.trim().replace(/^type\s+/, ''))
@@ -59,11 +58,12 @@ function findUnusedNamedImports(content, file) {
       })
       .filter(name => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name));
     for (const name of names) {
-      const occurrences = content.match(new RegExp(`\\b${name}\\b`, 'g'))?.length ?? 0;
+      const escaped = name.replace(/\$/g, '\\$');
+      const occurrences = content.match(new RegExp(`(?<![A-Za-z0-9_$])${escaped}(?![A-Za-z0-9_$])`, 'g'))?.length ?? 0;
       if (occurrences <= 1) {
         issues.push({
           file,
-          line: index + 1,
+          line: lineNumber,
           rule: 'unused-import',
           severity: 'warning',
           message: `Unused import "${name}"; remove it to keep code clean.`
