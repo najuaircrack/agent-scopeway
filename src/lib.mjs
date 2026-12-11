@@ -9,7 +9,6 @@ export const rootOf = value => path.resolve(value ?? process.cwd());
 export const packageRoot = () => path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const json = value => JSON.stringify(value, null, 2) + '\n';
 export const digest = value => crypto.createHash('sha256').update(value).digest('hex');
-export const fileDigest = file => digest(fs.readFileSync(file));
 export const exists = file => fs.existsSync(file);
 export const ensure = directory => fs.mkdirSync(directory, { recursive: true });
 export const assert = (condition, message) => { if (!condition) throw new Error(message); };

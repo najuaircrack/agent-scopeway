@@ -14,14 +14,14 @@ export const DEFAULT_UX_CONTRACT = {
     'Hick’s Law: Minimize choices in the primary flow; move secondary controls to menus or disclosures.',
     'Fitts’s Law: Make primary actions visually clear, reachable, and at least 44x44px on touch devices.',
     'Jakob’s Law: Reuse familiar interaction patterns from this app instead of inventing novel widgets.',
-    'Peak-End & Recovery: Make errors calm, specific, and recoverable in one click—never dead-end the user.'
+    'Peak-End & Recovery: Make errors calm, specific, and recoverable in one click without dead-ending the user.'
   ],
   requiredStates: ['empty', 'loading', 'error', 'mobile'],
   bannedPatterns: [
     {
       id: 'generic-purple-gradient',
       pattern: 'bg-gradient-to-[a-z]+\\s+[^"\'`]*(?:purple|indigo|violet|fuchsia)',
-      reason: 'Avoid generic AI-slop purple/indigo gradients; use the project palette.'
+      reason: 'Avoid generic off-palette purple/indigo gradients; use the project palette.'
     },
     {
       id: 'lorem-ipsum',
@@ -34,9 +34,9 @@ export const DEFAULT_UX_CONTRACT = {
       reason: 'Use in-app accessible feedback/dialogs instead of blocking browser alerts.'
     },
     {
-      id: 'placeholder-todo',
-      pattern: '\\b(?:TODO|FIXME|PLACEHOLDER)\\b',
-      reason: 'Resolve placeholders before finishing UI work.'
+      id: 'unfinished-todo-comment',
+      pattern: '(?://|/\\*|<!--)\\s*(?:TODO|FIXME)\\b',
+      reason: 'Resolve unfinished TODO/FIXME comments before finishing UI work.'
     }
   ]
 };

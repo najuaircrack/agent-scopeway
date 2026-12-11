@@ -18,10 +18,10 @@ Commands:
   blueprint add --id <id> --title <title> --files <glob1,glob2> [--example <path>] [--why <text>] [--rules <r1;r2>] [--avoid <a1;a2>]
   blueprint add <spec.json | ->
   blueprint remove <id>
-      Save golden patterns from strong models so smaller models copy the exact quality bar.
+      Save reference implementations and rules so every session follows the same conventions.
 
   check [--only <cmd>] [--file <path>] [--base <ref>] [--no-hygiene] [--strict]
-      Run configured tests/linters plus automated code-hygiene checks (no slop comments or TODOs).
+      Run configured tests/linters plus code-hygiene checks on changed files.
 
   verify run [contract.json] [--out .work/acceptance-evidence.json] [--junit <xml>] [--tap <tap>]
   verify check [contract.json] [evidence.json] [--base <sha>] [--format markdown] [--require]
@@ -29,7 +29,7 @@ Commands:
 
   ux init [--force]
   ux check [--file <path>] [--base <ref>] [--strict]
-      Enforce one project UI/UX contract (banned AI-slop patterns + empty/loading/error/mobile states).
+      Enforce one project UI/UX contract (banned patterns + empty/loading/error/mobile states).
 
   explain [--base <ref>] [--json]
       Generate a concise plain-English + Mermaid flowchart summary of current changes.

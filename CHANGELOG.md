@@ -2,14 +2,14 @@
 
 ## 0.2.0
 
-Streamlined Agent Scopeway into a focused, zero-dependency toolkit:
+Redesigned Agent Scopeway into a zero-dependency CLI focused on four workflows:
 
-- **Golden Blueprints (`scopeway blueprint`)**: Record reference examples, architectural rationale, and concrete Do/Don't rules so smaller models match strong-model quality.
-- **Clean Code & Hygiene (`scopeway check`)**: Run configured tests/linters plus automated code-hygiene checks (catches `TODO`/`FIXME` placeholders, obvious narrating comments, debug logs, and excessive comment ratios).
-- **1 Opinionated UI/UX Gate (`scopeway ux`)**: Replaces 30+ generic design skill files with one project UX contract (`.scopeway/ux.json`) grounded in UX psychology, banned AI-slop detectors, and `empty`/`loading`/`error`/`mobile` state checks.
-- **Commit-Bound Multi-Runner Verification (`scopeway verify`)**: Binds acceptance criteria to the current Git commit SHA without static 200-file arrays; supports `node:test`, JUnit XML (Vitest/Jest/Pytest/Go/Cargo), and TAP.
-- **Visual Explain & 3-Mode Communication (`scopeway explain`, `AGENTS.md`)**: Generates concise plain-English + Mermaid flowchart summaries of changes and establishes quiet routine execution with flowchart pauses on critical decisions.
-- **Lightweight Init (`scopeway init`)**: Removed heavy `.scopeway/runtime/` vendoring, base64 install receipts, regex import graph, literal search, and remote role importer.
+- **Reference Blueprints (`scopeway blueprint`)**: Record reference files, rationale, and explicit conventions so every session and model size stays consistent.
+- **Checks & Code Hygiene (`scopeway check`)**: Run configured tests/linters plus changed-file hygiene scanning for unfinished `TODO`/`FIXME` comments, obvious narrating comments, and debug logs.
+- **UX Contract Gate (`scopeway ux`)**: Replaces bundled design skills with one `.scopeway/ux.json` contract covering banned UI patterns and `empty`/`loading`/`error`/`mobile` states.
+- **Commit-Bound Verification (`scopeway verify`)**: Ties acceptance criteria to named tests on the current Git commit SHA using `node:test`, JUnit XML (Vitest, Jest, Pytest, Go, Cargo), or TAP.
+- **Visual Handoffs (`scopeway explain`, `AGENTS.md`)**: Generates concise Markdown + Mermaid summaries with diff stats and inter-file import edges.
+- **Lightweight Init (`scopeway init`)**: Removed vendored `.scopeway/runtime/` installs, base64 receipts, regex import graphs, literal search, and remote role imports.
 
 ## 0.1.0
 
