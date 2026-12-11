@@ -4,88 +4,109 @@
 
 <h1 align="center">Agent Scopeway</h1>
 
-<p align="center"><strong>Resume a coding task with its requirements and evidence intact.</strong></p>
+<p align="center"><strong>Keep coding agents clean, consistent, verified, and easy to understand.</strong></p>
 
-<p align="center">
-  <a href="#quickstart">Quickstart</a> &middot;
-  <a href="#review-an-agent-built-pr">PR evidence</a> &middot;
-  <a href="#agent-workflow">Agent workflow</a> &middot;
-  <a href="#benchmark-evidence">Benchmarks</a> &middot;
-  <a href="#develop-and-contribute">Contribute</a>
-</p>
+Agent Scopeway is a lightweight, zero-dependency CLI for coding agents (Codex, Claude Code, Cursor, Copilot, Antigravity). It solves four real everyday problems without heavy ceremony:
 
-Agent Scopeway is an open-source, repository-local toolkit for coding agents. Use it when a change spans sessions, contributors, or several parts of a codebase. A fresh session can recover the original acceptance criteria, find the applicable repository guidance, and check whether the recorded verification still covers the current code, tests, and data.
+```mermaid
+flowchart LR
+    A["1. Blueprints<br/>Big model saves golden examples<br/>& concrete rules"] --> B["2. Work + Hygiene<br/>Small model copies blueprints;<br/>auto-blocks slop & placeholders"]
+    B --> C["3. Verify<br/>Tests bound to current Git commit<br/>(Node, JUnit XML, TAP)"]
+    C --> D["4. Explain<br/>Plain-English + Mermaid flowchart<br/>so you understand your code"]
+```
 
 ## Quickstart
 
-Use Git and Node.js 22 or later with npm.
-
-### Try the handoff demo
+Requires **Node.js 22+** and **Git**. Zero runtime dependencies.
 
 ```sh
-git clone https://github.com/najuaircrack/agent-scopeway.git
-cd agent-scopeway
-npm run bench:handoff
+# Set up .scopeway/config.json, blueprints/, and AGENTS.md
+npx agent-scopeway init --dry-run
+npx agent-scopeway init
 ```
 
-The demo creates a disposable project and simulates two sessions working on a room-capacity rule. A policy change makes the old receipt stale even though the ordinary test still passes. The task closes after a fresh run of the bound check. [Demo and recorded output](docs/benchmarks/proof-handoff.md)
-
-### Add Scopeway to your repository
-
-From the Scopeway checkout, replace `../your-project` with your repository path. Review the preview before applying the install.
+Optional editor/agent adapters:
 
 ```sh
-node bin/scopeway.mjs init --root "../your-project" --dry-run
-node bin/scopeway.mjs init --root "../your-project"
+npx agent-scopeway init --claude --cursor --copilot
 ```
 
-In the target repository, verify the installation and route an affected file. Replace the example file and use a check ID listed by the route.
+## Core Workflow
+
+### 1. Big-Model → Small-Model Quality Transfer (`blueprint`)
+
+Smaller models struggle with 50 abstract rules, but they excel at copying a concrete reference file right in front of them. Save your best patterns as **Golden Blueprints**:
 
 ```sh
-node tools/scopeway.mjs verify
-node tools/scopeway.mjs route --file src/example.js --phase verify
-node tools/scopeway.mjs run test
+scopeway blueprint add \
+  --id api-route \
+  --title "REST API Route" \
+  --files "src/routes/**" \
+  --example src/routes/users.ts \
+  --why "Keep validation, auth, and error shapes identical across all endpoints." \
+  --rules "Validate input at the boundary;Return { data, error }" \
+  --avoid "Raw SQL strings;Silent empty catch blocks"
 ```
 
-The installer adds a pinned local CLI and a marked integration block to the project's instructions. It preserves existing instructions, application dependencies, and lockfiles. [Setup, upgrades, and removal](docs/setup/README.md)
-
-## Review an agent-built PR
-
-Put a few reviewed requirements and their exact Node test names in a checked-in contract. Scopeway records which named tests ran on the current commit and shows which requirements are passed, skipped, missing, failed, or stale. Add the report to an existing GitHub Actions job so a reviewer can see the gaps before merge. [Pull request acceptance workflow](docs/workflows/pr-acceptance.md)
-
-## Agent workflow
-
-Read the repository's `AGENTS.md` first. Run the commands below from the installed project's root. For work on Scopeway itself, use `node bin/scopeway.mjs`. [Scopeway repository instructions](AGENTS.md)
-
-| Situation | Next command |
-| --- | --- |
-| Start a substantial change | `node tools/scopeway.mjs route --file <path> --phase implement` |
-| Find unfinished work | `node tools/scopeway.mjs status --details` |
-| Resume a known task | `node tools/scopeway.mjs resume <id> --full` |
-| Load a relevant skill | `node tools/scopeway.mjs skills show <skill-id>` |
-| Run a registered check | `node tools/scopeway.mjs run <check-id>` |
-| Inspect whether task evidence is current | `node tools/scopeway.mjs task verify <id>` |
-
-Use a durable task record when work needs a handoff or carries substantial acceptance criteria. For a small edit, read the nearby instructions and run the affected project's ordinary check. [Task workflow](docs/workflows/tasks.md) / [Verification](docs/workflows/verification.md)
-
-For substantial UI work, Scopeway asks the agent to ground the layout in the product's content and inspect the rendered interaction and recovery states. The library includes pinned adaptations of the official BoardUI and shadcn/ui skills. [Design principles](docs/design/principles.md) / [Skill library](docs/skills/toolkit.md) / [Agent adapters](docs/adapters/README.md)
-
-## Benchmark evidence
-
-The local handoff demo passed all six controls. The benchmark index reports matched coding and design runs with their outcomes, tradeoffs, and incomplete measurements. [Benchmark evidence](docs/benchmarks/README.md)
-
-## Develop and contribute
-
-From the Scopeway checkout, install from the lockfile and verify the repository.
+Before editing a file, any agent runs:
 
 ```sh
-npm ci --ignore-scripts
-node bin/scopeway.mjs --help
+scopeway blueprint match --file src/routes/orders.ts
+scopeway blueprint show api-route
+```
+
+### 2. Clean Code & Anti-Slop (`check`)
+
+Run your project's configured checks (`test`, `lint`, `typecheck`) plus an automated code-hygiene scan on changed files (catches `TODO`/`FIXME` placeholders, obvious narrating AI comments, and excessive comment ratios):
+
+```sh
+scopeway check
+scopeway check --strict
+```
+
+### 3. Opinionated UI/UX Gate (`ux`)
+
+Replace dozens of generic design prompts with **one concrete project UX contract** (`.scopeway/ux.json`) grounded in UX psychology (Hick's Law, Fitts's Law, Jakob's Law, Peak-End recovery):
+
+```sh
+scopeway ux init
+scopeway ux check
+```
+
+Catches banned AI-slop patterns (generic purple/indigo gradients, `Lorem ipsum`, `window.alert`, placeholders) and flags UI components missing **empty**, **loading**, **error**, or **mobile** states.
+
+### 4. Commit-Bound Acceptance Verification (`verify`)
+
+Bind plain-English acceptance criteria in `scopeway.acceptance.json` to named tests on the **current Git commit**—works with Node's built-in test runner, **JUnit XML** (Vitest, Jest, Pytest, Go, Cargo), and **TAP**:
+
+```sh
+# Built-in node:test runner
+scopeway verify run
+
+# Or import results from Pytest / Vitest / Jest / Go / Cargo
+scopeway verify run --junit reports/junit.xml
+scopeway verify run --tap reports/results.tap
+
+# Check current commit & print PR-ready Markdown table
+scopeway verify check --base <base-sha> --format markdown --require
+```
+
+### 5. Human-Friendly Visual Handoffs (`explain`)
+
+Generate a concise plain-English + Mermaid flowchart summary of what changed so you actually understand your codebase after an agent finishes:
+
+```sh
+scopeway explain
+scopeway explain --base HEAD~1
+```
+
+## Develop
+
+```sh
+npm test
 npm run check
 ```
 
-The contributor guide maps features to their source and tests and walks through a first issue or pull request. The release guide covers building and verifying the npm artifact. [Contributing](CONTRIBUTING.md) / [Architecture](docs/architecture/README.md) / [Roadmap](docs/workflows/improvements.md) / [Releasing](docs/setup/release.md)
-
 ## License
 
-Original code and guidance use the MIT license. Bundled third-party material retains its own license and attribution. [MIT license](LICENSE) / [Third-party notices](NOTICE)
+MIT — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

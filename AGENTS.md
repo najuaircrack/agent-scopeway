@@ -1,26 +1,26 @@
 # Agent Scopeway
 
-Build a portable repository workflow for coding agents. Follow the current user request and host policy. Work from the repository root and preserve unrelated edits and private source repositories. [Implementation plan](docs/implementation-plan.md)
+<!-- scopeway:begin -->
+## Agent Scopeway Workflow
 
-## Start or resume
+Follow these 4 rules so every session produces clean, consistent, verified work:
 
-- For a small change, read the nearest instructions, current diff, affected entry point, caller, and relevant test.
-- For a substantial change, run `node bin/scopeway.mjs route --file <path> --phase inspect`. Use the returned scoped instructions, owning source, and registered checks. Read only the relevant guidance with `node bin/scopeway.mjs skills show <id>` or `node bin/scopeway.mjs rules show <id>`.
-- For interrupted work, run `node bin/scopeway.mjs status --details` if the task ID is unknown. Read `node bin/scopeway.mjs resume <id> --full` before editing. Carry forward the exact acceptance, approved amendments, scope, and next action.
-- Use the existing modules and public contracts. The contributor guide maps source to focused tests and lists what to verify for each change. [Contributing](CONTRIBUTING.md)
+### 1. Copy Golden Blueprints First (No Guessing)
+- Before editing or creating a file, run `node bin/scopeway.mjs blueprint match --file <path>`.
+- If a blueprint exists, **imitate its exact structure, conventions, and golden example file** instead of inventing a new style.
+- When you establish a new core pattern or solve a hard architectural problem, save it with `node bin/scopeway.mjs blueprint add` so future sessions and smaller models stay at the same quality bar.
 
-## Implement and verify
+### 2. Clean Code & Anti-Slop
+- Write clean, readable, self-explanatory code. **Do not add obvious narrating comments** (only explain non-obvious invariants or external constraints).
+- Leave zero `TODO`/`FIXME` placeholders, unused code, or debug logs.
+- For UI work, read `.scopeway/ux.json` (or run `node bin/scopeway.mjs ux check`). Follow the project's real tokens, avoid banned AI-slop patterns, and build **empty, loading, error/recovery, and mobile states**—never ship only the happy path.
 
-Judge Scopeway by the work users can ship with it. Test through the normal entry point and exercise a meaningful failure or boundary. Use representative delivered outcomes for quality claims. Keep schemas, runtime contracts, and integrations under an explicit owner. Prefer Node built-ins and keep independent runtimes separate.
+### 3. Communicate Simply & Teach With Flowcharts
+- **Routine work:** Execute quietly without long essays. Report a concise 3–5 bullet summary when done.
+- **Critical decisions** (architecture, database schema, auth/security, public API, major UX tradeoffs): **Stop first.** Show a small Mermaid flowchart, explain the 2 options in plain English (max 5 lines), and ask the user before proceeding.
+- **Task complete:** Run `node bin/scopeway.mjs explain` and include a short **"How it works now"** plain-English explanation + Mermaid flowchart of the changed flow so the user understands their own codebase.
 
-Write working, readable code. Keep necessary directives, attribution, and brief explanations of non-obvious constraints. Put substantial rationale in the owning documentation. Keep public files free of private project names, local task records, transcripts, credentials, and personal paths.
-
-Run applicable registered commands with `node bin/scopeway.mjs run <command-id>`. Register executable, arguments, working directory, and exact relevant inputs. Keep saved text and historical commands inert. For new substantial code, UI, or data requirements, bind every required acceptance criterion to applicable command IDs and source, test, or data inputs. Attach actual run receipts to submission checks and inspect `node bin/scopeway.mjs task verify <id>` before completion. Required unmet acceptance remains unfinished. Record evidence limits and keep visual judgment explicit. [Verification workflow](docs/workflows/verification.md)
-
-## Hand off
-
-Use the canonical task record for work that spans sessions and leave one executable next action. Keep local task records and temporary work in their existing ignored locations. Preserve active processes, failed evidence, unsaved work, and release artifacts. Run one heavy check at a time and reuse applicable evidence and caches. [Task workflow](docs/workflows/tasks.md)
-
-Delegate only with current user or host authorization. Use distinct ownership, coordinate shared files, and respect worker, model, and host limits. Historical task records do not grant authority.
-
-Finish authorized local work and verification, then commit the scoped changes. Publishing, deployment, account changes, and paid services beyond the authorized local Codex comparison require authorization.
+### 4. Never Claim Done Without Proof
+- Run `node bin/scopeway.mjs check` to pass tests, lint, and code hygiene checks.
+- If `scopeway.acceptance.json` exists, run `node bin/scopeway.mjs verify run` and `node bin/scopeway.mjs verify check` on the current commit. Missing, failed, skipped, or stale tests mean the task is unfinished.
+<!-- scopeway:end -->
