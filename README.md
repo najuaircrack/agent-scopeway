@@ -71,8 +71,8 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
    ```
 
 3. **Install 1–2 starter reference blueprints:**
-   - Browse all 14 research-backed packs with `npx scopeway blueprint presets`:
-     `web-ui`, `ui-primitives` *(squircles, pills, icons + shadcn/ui registry)*, `backend-api`, `cli-tool`, `typescript-domain`, `python-service`, `rust-service`, `go-service`, `java-service`, `csharp-service`, `systems-native`, `reverse-engineering`, `database-migrations`, and `language-porting` *(Strangler Fig + differential parity)*.
+   - Browse all 15 research-backed packs with `npx scopeway blueprint presets`:
+     `web-ui`, `ui-primitives` *(squircles, pills, icons + shadcn/ui registry)*, `content-hierarchy` *(concise, scannable web copy & progressive disclosure)*, `backend-api`, `cli-tool`, `typescript-domain`, `python-service`, `rust-service`, `go-service`, `java-service`, `csharp-service`, `systems-native`, `reverse-engineering`, `database-migrations`, and `language-porting` *(Strangler Fig + differential parity)*.
    - Install only the pack(s) matching the repository's stack:
      ```sh
      npx scopeway blueprint use <preset-id>
@@ -99,7 +99,7 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | Command | Description |
 | --- | --- |
 | `npx scopeway init [--dry-run] [--claude] [--cursor] [--copilot]` | Create `.scopeway/config.json`, `blueprints/`, and the `AGENTS.md` block. |
-| `npx scopeway blueprint presets \| use <preset-id>` | List or install opt-in, research-backed starter blueprints (14 packs). |
+| `npx scopeway blueprint presets \| use <preset-id>` | List or install opt-in, research-backed starter blueprints (15 packs). |
 | `npx scopeway blueprint list \| show <id> \| match --file <path>` | List, inspect, or match reference blueprints for target files. |
 | `npx scopeway blueprint add <spec.json \| flags>` | Save or update a reference blueprint. |
 | `npx scopeway check [--only <cmd>] [--file <path>] [--no-hygiene] [--strict]` | Run configured checks and scan changed files for hygiene issues. |

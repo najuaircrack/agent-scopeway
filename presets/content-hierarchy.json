@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "id": "content-hierarchy",
+  "title": "Focused, High-Signal Web Copy & Information Architecture",
+  "files": [
+    "src/pages/**",
+    "app/**/page.tsx",
+    "src/sections/**",
+    "site/**/*.html"
+  ],
+  "example": "examples/focused_landing.tsx",
+  "why": "Eye-tracking research shows web visitors read only ~20-28% of words on a page. AI agents habitually pad pages with repetitive feature grids, invented metrics, and competing CTAs that bury the product's real value.",
+  "rules": [
+    "Follow the Inverted Pyramid: put the core value, real proof, and single primary action above the fold (Nielsen Norman Group)",
+    "Cap every landing view to 3 essential jobs: (1) what it is in <=12 words, (2) 1 real proof artifact, (3) 1 primary CTA (Hick's Law)",
+    "Move secondary details, technical specs, and FAQs behind progressive disclosure (<details> or separate routes) instead of stacking filler sections",
+    "Keep paragraphs <= 2 short lines and bullet lists <= 4 scannable items; cut any section that repeats the headline in different words",
+    "Never invent fake stats ('10,000+ users', '99.99% uptime'), stock testimonials, or decorative badge walls"
+  ],
+  "avoid": [
+    "Redundant 6-card 'Features' + 'Why Choose Us' + 'How It Works' filler sections that say the same thing three times",
+    "Fake social proof, ungrounded numbers, or generic marketing adjectives ('revolutionary', 'seamless', 'next-gen')",
+    "Multiple competing primary buttons in the hero or walls of prose paragraphs"
+  ],
+  "sources": [
+    {
+      "title": "Nielsen Norman Group — How Little Do Users Read?",
+      "url": "https://www.nngroup.com/articles/how-little-do-users-read/"
+    },
+    {
+      "title": "Nielsen Norman Group — Progressive Disclosure",
+      "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+    },
+    {
+      "title": "Nielsen Norman Group — Inverted Pyramid Writing for the Web",
+      "url": "https://www.nngroup.com/articles/inverted-pyramid/"
+    },
+    {
+      "title": "Laws of UX — Hick's Law",
+      "url": "https://lawsofux.com/hicks-law/"
+    }
+  ],
+  "author": "agent-scopeway"
+}
