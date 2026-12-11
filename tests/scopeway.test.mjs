@@ -236,7 +236,7 @@ test('CLI help and version commands work cleanly', async () => {
 
 test('all built-in blueprint presets are research-backed, install cleanly, and pass checks', async () => {
   const catalog = listPresets();
-  assert.equal(catalog.presets.length >= 12, true);
+  assert.equal(catalog.presets.length >= 14, true);
   for (const preset of catalog.presets) {
     assert.equal(preset.sources.length >= 2, true, `Preset ${preset.id} needs >= 2 authoritative sources`);
     for (const source of preset.sources) {

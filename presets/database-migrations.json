@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "id": "database-migrations",
+  "title": "Zero-Downtime Expand-and-Contract SQL Migration",
+  "files": [
+    "migrations/**",
+    "db/migrations/**",
+    "prisma/migrations/**"
+  ],
+  "example": "examples/migration_safe.sql",
+  "why": "Destructive schema changes lock production tables and break rolling deploys. Expand-and-contract migrations add nullable columns and concurrent indexes first, backfill safely, and drop legacy columns only after application code stops reading them.",
+  "rules": [
+    "Use Expand-and-Contract: add new nullable columns before backfilling and enforcing NOT NULL (Martin Fowler)",
+    "Create indexes with CONCURRENTLY (PostgreSQL) or non-blocking online DDL to avoid table write locks",
+    "Keep every migration idempotent (IF NOT EXISTS) and backward-compatible with the currently deployed application version",
+    "Separate schema changes from large data backfills so rollbacks remain fast and predictable"
+  ],
+  "avoid": [
+    "Renaming or dropping a live column in the same deploy that updates application code",
+    "Adding a NOT NULL column with a volatile default on large tables without lock analysis",
+    "Combining destructive DROP TABLE/COLUMN statements with feature migrations"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler & Pramod Sadalage — Evolutionary Database Design",
+      "url": "https://martinfowler.com/articles/evodb.html"
+    },
+    {
+      "title": "PostgreSQL Documentation — Building Indexes Concurrently",
+      "url": "https://www.postgresql.org/docs/current/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY"
+    }
+  ],
+  "author": "agent-scopeway"
+}

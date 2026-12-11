@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Agent Scopeway — Reference blueprints, quality gates, and commit-bound verification for AI coding agents">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#17181C" flood-opacity="0.06"/>
+    </filter>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#17181C" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+
+  <!-- Warm Alabaster Canvas (60% Neutral) -->
+  <rect width="1600" height="900" fill="#FAF9F6"/>
+
+  <!-- Subtle architectural dot grid -->
+  <g fill="#E5E3DD" opacity="0.65">
+    <circle cx="80" cy="80" r="1.5"/><circle cx="160" cy="80" r="1.5"/><circle cx="240" cy="80" r="1.5"/><circle cx="1360" cy="80" r="1.5"/><circle cx="1440" cy="80" r="1.5"/><circle cx="1520" cy="80" r="1.5"/>
+    <circle cx="80" cy="820" r="1.5"/><circle cx="160" cy="820" r="1.5"/><circle cx="1440" cy="820" r="1.5"/><circle cx="1520" cy="820" r="1.5"/>
+  </g>
+
+  <!-- Top Pill Badge -->
+  <g transform="translate(96, 76)">
+    <rect width="340" height="40" rx="20" fill="#FFFFFF" stroke="#E5E3DD" stroke-width="1.2" filter="url(#softShadow)"/>
+    <circle cx="24" cy="20" r="5" fill="#16A34A"/>
+    <text x="40" y="25" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#17181C">Agent Scopeway v0.2 · Zero Dependencies</text>
+  </g>
+
+  <!-- Hero Display Headline -->
+  <text x="96" y="210" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="68" font-weight="750" letter-spacing="-2.4" fill="#17181C">
+    Ship Clean Agent Code.
+  </text>
+  <text x="96" y="286" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="68" font-weight="750" letter-spacing="-2.4" fill="#2563EB">
+    Every Model. Every Commit.
+  </text>
+
+  <!-- Subtitle -->
+  <text x="96" y="346" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="23" font-weight="450" fill="#525763">
+    Research-backed reference blueprints, automated code &amp; UX gates, visual diffs, and
+  </text>
+  <text x="96" y="378" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="23" font-weight="450" fill="#525763">
+    commit-bound test verification for Claude Code, Codex, Cursor, Copilot, and Antigravity.
+  </text>
+
+  <!-- 4 Proof Metric Cards (Concentric 20px radius) -->
+  <g transform="translate(96, 424)">
+    <!-- Card 1 -->
+    <rect x="0" y="0" width="332" height="148" rx="20" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <text x="26" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="0.6" fill="#6B707D">LIVE CODEX A/B SCORE</text>
+    <text x="26" y="96" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="48" font-weight="750" letter-spacing="-1.5" fill="#15803D">10 / 10</text>
+    <text x="26" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15" font-weight="500" fill="#525763">vs. 9/10 unguided baseline</text>
+
+    <!-- Card 2 -->
+    <rect x="358" y="0" width="332" height="148" rx="20" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <text x="384" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="0.6" fill="#6B707D">SESSION SPEED</text>
+    <text x="384" y="96" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="48" font-weight="750" letter-spacing="-1.5" fill="#2563EB">-7.1%</text>
+    <text x="384" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15" font-weight="500" fill="#525763">129.9s vs. 139.8s wall time</text>
+
+    <!-- Card 3 -->
+    <rect x="716" y="0" width="332" height="148" rx="20" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <text x="742" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="0.6" fill="#6B707D">BLUEPRINT PACKS</text>
+    <text x="742" y="96" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="48" font-weight="750" letter-spacing="-1.5" fill="#17181C">14 Packs</text>
+    <text x="742" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15" font-weight="500" fill="#525763">Rust, Go, TS, Python, UI, Porting</text>
+
+    <!-- Card 4 -->
+    <rect x="1074" y="0" width="334" height="148" rx="20" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <text x="1100" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600" letter-spacing="0.6" fill="#6B707D">FOOTPRINT</text>
+    <text x="1100" y="96" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="48" font-weight="750" letter-spacing="-1.5" fill="#17181C">0 Deps</text>
+    <text x="1100" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="15" font-weight="500" fill="#525763">Pure Node 22 · MIT License</text>
+  </g>
+
+  <!-- 1-Line AI Install Bar (Dark Graphite Contrast Anchor) -->
+  <g transform="translate(96, 622)">
+    <rect width="1408" height="132" rx="22" fill="#16181D" filter="url(#cardShadow)"/>
+    <text x="36" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="14" font-weight="600" letter-spacing="0.8" fill="#9CA3AF">1-LINE AI AGENT INSTALL — JUST PASTE INTO YOUR AGENT</text>
+    <rect x="32" y="60" width="1344" height="50" rx="12" fill="#22262F" stroke="#323846" stroke-width="1"/>
+    <text x="54" y="92" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#F9FAFB">
+      Install and set up https://github.com/najuaircrack/agent-scopeway in this repository.
+    </text>
+  </g>
+
+  <!-- Footer Standards Strip -->
+  <text x="96" y="818" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" font-weight="500" fill="#6B707D">
+    Backed by Apple HIG · W3C WCAG 2.2 &amp; OKLCH · RFC 9457 · OWASP API Top 10 · Rust API Guidelines · Effective Go · NIST SP 800-83 · Strangler Fig
+  </text>
+  <text x="1504" y="818" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="16" font-weight="600" fill="#17181C">
+    github.com/najuaircrack/agent-scopeway
+  </text>
+</svg>
