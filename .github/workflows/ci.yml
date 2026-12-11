@@ -10,8 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm test
       - run: npm run check
+      - run: node bin/scopeway.mjs blueprint match --file src/cli.mjs
+      - run: node bin/scopeway.mjs verify run
+      - run: node bin/scopeway.mjs verify check --format markdown --require
+      - run: node bin/scopeway.mjs explain --base HEAD~1
