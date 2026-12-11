@@ -28,7 +28,7 @@ Your agent will install Scopeway, detect your test and lint scripts, add starter
 Measured using Codex's default profile (`npm run bench:ab`, no custom `--profile`) on the exact same Invoice API + React UI task:
 
 <p align="center">
-  <img src="assets/comparison.svg" width="100%" alt="Live Codex A/B comparison: Baseline 9/10 (139.8s, UX Gate FAIL) vs Agent Scopeway 10/10 (129.9s, -7.1% faster, UX Gate PASS)" />
+  <img src="assets/comparison.svg" width="100%" alt="Live Codex A/B comparison: Baseline 9/10 (139.8s, UX Gate FAIL) vs Agent Scopeway 10/10 (129.9s, 7.1% faster, UX Gate PASS)" />
 </p>
 
 Reproduce it locally anytime with `npm run bench:ab` ([bench/live-ab.mjs](bench/live-ab.mjs)).
