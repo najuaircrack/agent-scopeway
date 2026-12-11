@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "id": "reverse-engineering",
+  "title": "Bounded Static-First Binary & Protocol Parser",
+  "files": [
+    "parsers/**",
+    "src/binary/**",
+    "src/protocol/**",
+    "tools/re/**"
+  ],
+  "example": "examples/binary_parser.mjs",
+  "why": "Untrusted binaries and wire captures must be analyzed statically first and parsed with LangSec-style length, endianness, and bounds checks before interpreting payloads.",
+  "rules": [
+    "Inspect unknown binaries statically first in an isolated environment before dynamic execution (NIST SP 800-83)",
+    "Validate magic bytes, version, header length, and remaining buffer bounds before reading every field (LangSec / CWE-125)",
+    "Check integer arithmetic for overflow before computing offsets or allocation sizes (CWE-190)",
+    "Record exact byte offsets, endianness, and hex context in parse errors so findings are reproducible"
+  ],
+  "avoid": [
+    "Executing untrusted samples on a host machine without isolation",
+    "Reading variable-length payloads without verifying offset + length <= buffer.byteLength",
+    "Implicit endianness assumptions or unchecked pointer/offset arithmetic"
+  ],
+  "sources": [
+    {
+      "title": "NIST SP 800-83 — Guide to Malware Incident Prevention and Handling",
+      "url": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+    },
+    {
+      "title": "MITRE CWE-125 — Out-of-bounds Read",
+      "url": "https://cwe.mitre.org/data/definitions/125.html"
+    },
+    {
+      "title": "MITRE CWE-190 — Integer Overflow or Wraparound",
+      "url": "https://cwe.mitre.org/data/definitions/190.html"
+    },
+    {
+      "title": "LangSec — Language-Theoretic Security Design Principles",
+      "url": "https://langsec.org/"
+    }
+  ],
+  "author": "agent-scopeway"
+}

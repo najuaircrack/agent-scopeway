@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "systems-native",
+  "title": "Memory-Safe Native C++ Boundary",
+  "files": [
+    "include/**/*.hpp",
+    "src/**/*.cpp",
+    "src/**/*.c",
+    "native/**"
+  ],
+  "example": "examples/safe_buffer.hpp",
+  "why": "Native boundaries must pass explicit span/length pairs, check integer arithmetic before indexing, and manage resources with RAII to prevent CWE-119/190/416 memory vulnerabilities.",
+  "rules": [
+    "Pass std::span or explicit pointer+size pairs at every buffer boundary (C++ Core Guidelines)",
+    "Check offset + count against size without overflow (use count <= size && offset <= size - count)",
+    "Use RAII containers and smart pointers instead of manual new/delete",
+    "Treat all external byte buffers as untrusted and test boundary/truncation cases"
+  ],
+  "avoid": [
+    "Raw pointer parameters without an explicit length bound",
+    "Unchecked offset + length additions that can wrap around",
+    "Manual malloc/free or owning raw pointers in C++"
+  ],
+  "sources": [
+    {
+      "title": "C++ Core Guidelines (isocpp)",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+    },
+    {
+      "title": "SEI CERT C++ Coding Standard",
+      "url": "https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046682"
+    },
+    {
+      "title": "NIST SP 800-218 — Secure Software Development Framework (SSDF)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    }
+  ],
+  "author": "agent-scopeway"
+}

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assert, exists, id, matchesGlob, nonempty, readJson, readText, safePath, slash, writeAtomic } from './lib.mjs';
+import { assert, exists, id, matchesGlob, nonempty, packageRoot, readJson, readText, safePath, slash, writeAtomic } from './lib.mjs';
 
 const BLUEPRINTS_DIR = '.scopeway/blueprints';
 
@@ -14,7 +14,20 @@ function stringList(values, label, { required = false, max = 30 } = {}) {
   return values.map(item => nonempty(item, label, 500));
 }
 
-function validateBlueprint(spec) {
+function validateSources(values) {
+  if (values === undefined) return [];
+  assert(Array.isArray(values) && values.length <= 20, 'Invalid blueprint sources');
+  return values.map(entry => {
+    assert(entry && typeof entry === 'object' && !Array.isArray(entry), 'Invalid blueprint source entry');
+    const title = nonempty(entry.title, 'source title', 200);
+    const url = nonempty(entry.url, 'source url', 500);
+    const parsed = new URL(url);
+    assert(parsed.protocol === 'https:', `Blueprint source must use https: ${url}`);
+    return { title, url };
+  });
+}
+
+export function validateBlueprint(spec) {
   assert(spec && typeof spec === 'object' && !Array.isArray(spec), 'Blueprint must be an object');
   const blueprintId = id(spec.id, 'blueprint id');
   const title = nonempty(spec.title, 'blueprint title', 160);
@@ -23,6 +36,7 @@ function validateBlueprint(spec) {
   const why = spec.why ? nonempty(spec.why, 'architectural rationale', 1000) : null;
   const rules = stringList(spec.rules, 'blueprint rules', { max: 30 });
   const avoid = stringList(spec.avoid, 'blueprint anti-patterns', { max: 30 });
+  const sources = validateSources(spec.sources);
   const author = spec.author ? nonempty(spec.author, 'author', 100) : null;
   assert(example || rules.length > 0, 'Blueprint needs an example file or at least one concrete rule');
   return {
@@ -34,6 +48,7 @@ function validateBlueprint(spec) {
     why,
     rules,
     avoid,
+    ...(sources.length ? { sources } : {}),
     author,
     updatedAt: spec.updatedAt ?? new Date().toISOString()
   };
@@ -61,13 +76,14 @@ export function listBlueprints(root) {
       files: bp.files,
       example: bp.example,
       rulesCount: bp.rules.length,
-      avoidCount: bp.avoid.length
+      avoidCount: bp.avoid.length,
+      sourcesCount: bp.sources?.length ?? 0
     };
   });
   return { schemaVersion: 2, blueprints };
 }
 
-export function showBlueprint(root, blueprintId, { includeCode = true, maxLines = 120 } = {}) {
+export function showBlueprint(root, blueprintId, { includeCode = true, maxLines = 150 } = {}) {
   const cleanId = id(blueprintId, 'blueprint id');
   const relative = `${BLUEPRINTS_DIR}/${cleanId}.json`;
   const blueprint = validateBlueprint(readJson(root, relative));
@@ -93,7 +109,7 @@ export function matchBlueprints(root, targetFiles) {
       schemaVersion: 2,
       files: targetFiles.map(slash),
       matches: [],
-      guidance: 'No blueprints recorded yet. After building a clean reference pattern, save it with `scopeway blueprint add`.'
+      guidance: 'No blueprints recorded yet. Save one with `npx scopeway blueprint add` or install a starter pack with `npx scopeway blueprint use <preset>`.'
     };
   }
   const normalizedTargets = targetFiles.map(file => slash(file).replace(/^\.\//, ''));
@@ -115,7 +131,8 @@ export function matchBlueprints(root, targetFiles) {
         why: bp.why,
         rules: bp.rules,
         avoid: bp.avoid,
-        showCommand: `scopeway blueprint show ${bp.id}`
+        ...(bp.sources?.length ? { sources: bp.sources } : {}),
+        showCommand: `npx scopeway blueprint show ${bp.id}`
       });
     }
   }
@@ -124,7 +141,7 @@ export function matchBlueprints(root, targetFiles) {
     files: normalizedTargets,
     matches,
     guidance: matches.length
-      ? 'Read the golden example file(s) and match their exact structure, naming, and error handling.'
+      ? 'Read the reference example file(s) and match their exact structure, naming, and error handling.'
       : 'No matching blueprint for these files. Keep changes consistent with neighboring code.'
   };
 }
@@ -136,4 +153,54 @@ export function removeBlueprint(root, blueprintId) {
   const removed = exists(target);
   if (removed) fs.unlinkSync(target);
   return { schemaVersion: 2, id: cleanId, removed };
+}
+
+export function listPresets() {
+  const presetsRoot = path.join(packageRoot(), 'presets');
+  if (!exists(presetsRoot)) return { schemaVersion: 2, presets: [] };
+  const files = fs.readdirSync(presetsRoot).filter(name => name.endsWith('.json')).sort();
+  const presets = files.map(name => {
+    const bp = validateBlueprint(readJson(packageRoot(), `presets/${name}`));
+    return {
+      id: bp.id,
+      title: bp.title,
+      files: bp.files,
+      example: bp.example,
+      sources: bp.sources ?? []
+    };
+  });
+  return { schemaVersion: 2, presets };
+}
+
+export function usePreset(root, presetId, { force = false } = {}) {
+  const cleanId = id(presetId, 'preset id');
+  const pkgRoot = packageRoot();
+  const presetFile = `presets/${cleanId}.json`;
+  assert(exists(safePath(pkgRoot, presetFile)), `Unknown blueprint preset: ${cleanId}`);
+  const preset = validateBlueprint(readJson(pkgRoot, presetFile));
+
+  const targetBlueprint = `${BLUEPRINTS_DIR}/${cleanId}.json`;
+  assert(force || !exists(safePath(root, targetBlueprint)), `Blueprint already exists: ${cleanId} (pass --force to overwrite)`);
+
+  let installedExample = null;
+  if (preset.example) {
+    const sourceExample = `presets/${preset.example}`;
+    const code = readText(pkgRoot, sourceExample);
+    installedExample = `${BLUEPRINTS_DIR}/examples/${path.posix.basename(preset.example)}`;
+    writeAtomic(root, installedExample, code);
+  }
+
+  const saved = {
+    ...preset,
+    example: installedExample,
+    updatedAt: new Date().toISOString()
+  };
+  writeAtomic(root, targetBlueprint, saved);
+  return {
+    schemaVersion: 2,
+    preset: cleanId,
+    saved: targetBlueprint,
+    example: installedExample,
+    blueprint: saved
+  };
 }

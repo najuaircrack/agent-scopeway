@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 2,
+  "id": "web-ui",
+  "title": "Accessible Interactive Web Component",
+  "files": [
+    "src/components/**",
+    "src/pages/**",
+    "app/**/*.tsx",
+    "src/**/*.tsx",
+    "src/**/*.jsx"
+  ],
+  "example": "examples/web-ui-panel.tsx",
+  "why": "Interactive UI views must handle loading, empty, error, and responsive states explicitly while meeting WCAG 2.2 AA accessibility and usability heuristics.",
+  "rules": [
+    "Provide one clear primary action per view or section (Hick's Law)",
+    "Keep interactive targets at least 44x44px and keyboard reachable (WCAG 2.2 / Fitts's Law)",
+    "Render explicit loading, empty, and recoverable error states with aria-live feedback",
+    "Use semantic HTML landmarks, labels, and button elements instead of clickable divs",
+    "Use existing CSS custom properties or design tokens instead of ad-hoc colors"
+  ],
+  "avoid": [
+    "Happy-path-only views that omit loading, empty, or error recovery",
+    "Blocking browser alert(), confirm(), or prompt() dialogs",
+    "Lorem ipsum or fake placeholder metrics",
+    "Clickable <div> elements without semantic roles or keyboard handlers"
+  ],
+  "sources": [
+    {
+      "title": "W3C WCAG 2.2 Recommendation (Target Size & Accessibility)",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+      "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
+      "url": "https://www.w3.org/WAI/ARIA/apg/"
+    },
+    {
+      "title": "Nielsen Norman Group — 10 Usability Heuristics for User Interface Design",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+    }
+  ],
+  "author": "agent-scopeway"
+}
