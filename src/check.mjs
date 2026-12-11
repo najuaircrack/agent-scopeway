@@ -8,7 +8,10 @@ const CODE_EXTENSIONS = new Set([
 ]);
 
 const NARRATING_COMMENT = /^\s*(?:\/\/|#)\s*(?:import|export|define|create|initialize|set|get|return|check if|loop through|iterate over|increment|decrement|update the|call the)\b/i;
-const PLACEHOLDER_PATTERN = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b|throw\s+new\s+Error\(\s*['"`]not implemented/i;
+const RATIONALE_WORD = /\b(?:because|since|workaround|required|avoid|otherwise|prevent|invariant|quirk|safari|windows|linux|race)\b/i;
+const DIRECTIVE_COMMENT = /^\s*(?:\/\/|#)\s*(?:@ts-|eslint-|prettier-|biome-|istanbul|c8\s|noqa|type:|region|endregion)/i;
+const COMMENT_PLACEHOLDER = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b/i;
+const STUB_THROW = /throw\s+new\s+Error\(\s*['"`]not implemented/i;
 
 export function scanCodeHygiene(root, files, options = {}) {
   const maxCommentRatio = options.maxCommentRatio ?? 0.3;
@@ -48,19 +51,19 @@ export function scanCodeHygiene(root, files, options = {}) {
       const trimmed = line.trim();
       if (!trimmed) continue;
 
+      let isCommentLine = false;
       if (inBlockComment) {
+        isCommentLine = true;
         commentLines++;
         if (trimmed.includes('*/')) inBlockComment = false;
-        continue;
-      }
-      if (trimmed.startsWith('/*')) {
-        commentLines++;
+      } else if (trimmed.startsWith('/*')) {
+        isCommentLine = true;
+        if (!trimmed.startsWith('/**')) commentLines++;
         if (!trimmed.includes('*/')) inBlockComment = true;
-        continue;
-      }
-      if (trimmed.startsWith('//') || (file.endsWith('.py') && trimmed.startsWith('#'))) {
-        commentLines++;
-        if (NARRATING_COMMENT.test(trimmed)) {
+      } else if (trimmed.startsWith('//') || (file.endsWith('.py') && trimmed.startsWith('#'))) {
+        isCommentLine = true;
+        if (!DIRECTIVE_COMMENT.test(trimmed)) commentLines++;
+        if (NARRATING_COMMENT.test(trimmed) && !RATIONALE_WORD.test(trimmed) && !DIRECTIVE_COMMENT.test(trimmed)) {
           issues.push({
             file,
             line: index + 1,
@@ -73,7 +76,7 @@ export function scanCodeHygiene(root, files, options = {}) {
         codeLines++;
       }
 
-      if (disallowPlaceholders && !isTestFile && PLACEHOLDER_PATTERN.test(line)) {
+      if (disallowPlaceholders && !isTestFile && ((isCommentLine && COMMENT_PLACEHOLDER.test(trimmed)) || (!isCommentLine && STUB_THROW.test(line)))) {
         issues.push({
           file,
           line: index + 1,
@@ -83,7 +86,7 @@ export function scanCodeHygiene(root, files, options = {}) {
         });
       }
 
-      if (disallowConsoleLog && !isTestFile && /\bconsole\.log\s*\(/.test(line)) {
+      if (disallowConsoleLog && !isTestFile && !isCommentLine && /\bconsole\.log\s*\(/.test(line)) {
         issues.push({
           file,
           line: index + 1,
@@ -146,6 +149,9 @@ export async function runCheck(root, { only, files, base, hygiene: enableHygiene
     if (!targetFiles.length) {
       try {
         targetFiles = await gitChangedFiles(root, base);
+        if (!targetFiles.length && !base) {
+          targetFiles = await gitChangedFiles(root, 'HEAD~1');
+        }
       } catch {
         targetFiles = [];
       }

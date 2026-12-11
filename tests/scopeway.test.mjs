@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { matchesGlob, parseFlags, writeAtomic } from '../src/lib.mjs';
+import { detectCommands } from '../src/config.mjs';
 import { initRepository } from '../src/init.mjs';
 import { addBlueprint, listBlueprints, matchBlueprints, removeBlueprint, showBlueprint } from '../src/blueprints.mjs';
 import { scanCodeHygiene } from '../src/check.mjs';
@@ -85,6 +86,25 @@ test('blueprints add, match by glob, and show golden example code', () => {
   }
 });
 
+test('detectCommands skips recursive scopeway scripts and build', () => {
+  const root = makeTempRepo();
+  try {
+    writeAtomic(root, 'package.json', {
+      name: 'demo-app',
+      scripts: {
+        test: 'node --test',
+        lint: 'eslint .',
+        check: 'npx scopeway check',
+        build: 'tsc'
+      }
+    });
+    const commands = detectCommands(root);
+    assert.deepEqual(Object.keys(commands).sort(), ['lint', 'test']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('hygiene scanner flags placeholders and obvious narrating comments', () => {
   const root = makeTempRepo();
   try {
@@ -93,7 +113,8 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
       'src/messy.mjs',
       [
         '// import something',
-        '// define the helper function',
+        '// Return early because Safari throws on empty ranges',
+        '// @ts-expect-error legacy browser signature',
         'export function add(a, b) {',
         '  // return the sum',
         '  // TODO: handle overflow',
@@ -109,8 +130,9 @@ test('hygiene scanner flags placeholders and obvious narrating comments', () => 
     });
     assert.equal(report.passed, false);
     assert.equal(report.issues.some(i => i.rule === 'placeholder'), true);
-    assert.equal(report.issues.some(i => i.rule === 'narrating-comment'), true);
     assert.equal(report.issues.some(i => i.rule === 'debug-log'), true);
+    const narrating = report.issues.filter(i => i.rule === 'narrating-comment');
+    assert.equal(narrating.length, 2);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -122,6 +144,7 @@ test('ux check catches banned AI-slop patterns and warns on missing states', asy
     initUxContract(root);
     const lines = [
       'export function Hero() {',
+      '  const [items, setItems] = useState([]);',
       '  const handleClick = () => alert("hi");',
       '  return (',
       '    <section className="bg-gradient-to-r from-purple-500 to-indigo-600">',
@@ -132,13 +155,15 @@ test('ux check catches banned AI-slop patterns and warns on missing states', asy
       '}'
     ];
     writeAtomic(root, 'src/Hero.tsx', lines.join('\n'));
+    writeAtomic(root, 'src/Footer.tsx', Array.from({ length: 30 }, (_, i) => `<p>Link ${i}</p>`).join('\n'));
 
-    const report = await checkUx(root, { files: ['src/Hero.tsx'] });
+    const report = await checkUx(root, { files: ['src/Hero.tsx', 'src/Footer.tsx'] });
     assert.equal(report.passed, false);
     assert.equal(report.violations.some(v => v.rule === 'generic-purple-gradient'), true);
     assert.equal(report.violations.some(v => v.rule === 'lorem-ipsum'), true);
     assert.equal(report.violations.some(v => v.rule === 'browser-alert'), true);
     assert.equal(report.stateWarnings.length, 1);
+    assert.equal(report.stateWarnings[0].file, 'src/Hero.tsx');
     assert.deepEqual(report.stateWarnings[0].missingStates.sort(), ['empty', 'error', 'loading', 'mobile']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

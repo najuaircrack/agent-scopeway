@@ -71,8 +71,8 @@ export function detectCommands(root) {
     try {
       const pkg = readJson(root, 'package.json');
       const scripts = pkg.scripts ?? {};
-      for (const name of ['test', 'lint', 'typecheck', 'check', 'build']) {
-        if (typeof scripts[name] === 'string' && scripts[name].trim()) {
+      for (const name of ['test', 'lint', 'typecheck']) {
+        if (typeof scripts[name] === 'string' && scripts[name].trim() && !/\bscopeway\b/i.test(scripts[name])) {
           commands[name] = { executable: 'npm', args: ['run', name], cwd: '.' };
         }
       }
