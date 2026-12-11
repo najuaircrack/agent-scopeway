@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "src-module",
+  "title": "Scopeway Core Module",
+  "files": [
+    "src/*.mjs"
+  ],
+  "example": "src/blueprints.mjs",
+  "why": "Keep every CLI feature in one small, zero-dependency ES module using Node built-ins and shared helpers from src/lib.mjs.",
+  "rules": [
+    "Use only Node.js built-ins and imports from ./lib.mjs or ./config.mjs",
+    "Validate all repository-relative paths through safePath before reading or writing",
+    "Return plain JSON-serializable objects with schemaVersion: 2",
+    "Write self-explanatory code without narrating comments"
+  ],
+  "avoid": [
+    "External runtime dependencies",
+    "shell: true in child_process calls",
+    "Giant static file arrays when glob patterns or Git suffice",
+    "console.log debug output inside library modules"
+  ],
+  "author": "scopeway-v0.2",
+  "updatedAt": "2026-12-11T15:00:00.000Z"
+}

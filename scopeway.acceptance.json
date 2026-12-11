@@ -1,43 +1,38 @@
 {
-  "schemaVersion": 1,
-  "source": "docs/workflows/tasks.md#executed-proof-for-explicit-requirements",
+  "schemaVersion": 2,
+  "source": "README.md#core-workflow",
   "requirements": [
     {
-      "id": "failed-check",
-      "requirement": "A failed or unexecuted check cannot close a task that requires it.",
+      "id": "blueprint-match",
+      "requirement": "Golden blueprints match target files by glob and expose the reference example code.",
       "test": {
-        "file": "tests/tasks.test.mjs",
-        "name": "associated failures invalidate passed claims and unexecuted checks prevent completion"
-      },
-      "inputs": [
-        "src/tasks.mjs",
-        "src/commands.mjs"
-      ]
+        "file": "tests/scopeway.test.mjs",
+        "name": "blueprints add, match by glob, and show golden example code"
+      }
     },
     {
-      "id": "input-drift",
-      "requirement": "Editing or deleting a bound input after submission prevents task completion.",
+      "id": "hygiene-slop",
+      "requirement": "Code hygiene scanner flags TODO placeholders, narrating comments, and excessive comment ratios.",
       "test": {
-        "file": "tests/tasks.test.mjs",
-        "name": "file drift, deletion and transitive evidence input drift are checked at completion"
-      },
-      "inputs": [
-        "src/tasks.mjs",
-        "src/commands.mjs",
-        "src/lib.mjs"
-      ]
+        "file": "tests/scopeway.test.mjs",
+        "name": "hygiene scanner flags placeholders and obvious narrating comments"
+      }
     },
     {
-      "id": "proof-amendment",
-      "requirement": "Removing a proof binding requires an explicit authorized amendment.",
+      "id": "ux-gate",
+      "requirement": "UX check catches banned AI-slop patterns and missing empty/loading/error/mobile states.",
       "test": {
-        "file": "tests/tasks.test.mjs",
-        "name": "an amendment cannot omit a proof-bound criterion without authorizing proof removal"
-      },
-      "inputs": [
-        "src/tasks.mjs",
-        "schemas/task.schema.json"
-      ]
+        "file": "tests/scopeway.test.mjs",
+        "name": "ux check catches banned AI-slop patterns and warns on missing states"
+      }
+    },
+    {
+      "id": "multi-runner-verify",
+      "requirement": "Verification parses JUnit XML and TAP outputs and detects stale commits.",
+      "test": {
+        "file": "tests/scopeway.test.mjs",
+        "name": "verify parses JUnit XML and TAP test results accurately"
+      }
     }
   ]
 }
