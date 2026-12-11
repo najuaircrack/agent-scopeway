@@ -12,6 +12,9 @@
   "example": "examples/web-ui-panel.tsx",
   "why": "Calm, non-generic interfaces rely on perceptual OKLCH color contrast (60-30-10 rule), concentric border-radius math (outer = inner + inset), an 8pt spatial rhythm, tabular numerals, and explicit WCAG 2.2 AA accessibility across all interaction states.",
   "rules": [
+    "Separate Universal Laws from Brand Identity: imitate the math, spacing, and UX states, NEVER copy the example's literal colors or fonts verbatim",
+    "Derive the project's own OKLCH accent hue, typography pairing, and corner personality (sharp / rounded / squircle) in .scopeway/ux.json before building",
+    "Pass the Brand Swap Test: if swapping the logo and product name still leaves a generic template, redesign the hierarchy around the real product object",
     "Use perceptual OKLCH tokens following the 60-30-10 rule: neutral canvas (60%), elevated surface (30%), single restrained accent (10%) (W3C CSS Color 4)",
     "Apply concentric border-radius geometry: outer radius = inner radius + padding inset (Apple HIG)",
     "Follow an 8pt spacing grid (4, 8, 12, 16, 24, 32px) with hairline dividers instead of nested cards-inside-cards",
