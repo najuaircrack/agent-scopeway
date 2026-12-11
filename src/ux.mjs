@@ -91,14 +91,17 @@ export async function checkUx(root, { files, base, strict = false } = {}) {
       }
     }
 
-    const isComponent = /\.(?:tsx|jsx|vue|svelte|html)$/i.test(file) && lines.length >= 25;
-    if (isComponent) {
+    const isInteractiveView =
+      /\.(?:tsx|jsx|vue|svelte|html)$/i.test(file) &&
+      lines.length >= 25 &&
+      /\b(?:fetch\s*\(|useQuery|useEffect|useState|async\s|onSubmit|\.map\s*\(|createSignal|onMount)\b/.test(content);
+    if (isInteractiveView) {
       const missingStates = requiredStates.filter(state => STATE_SIGNALS[state] && !STATE_SIGNALS[state].test(content));
       if (missingStates.length > 0) {
         stateWarnings.push({
           file,
           missingStates,
-          note: 'Confirm whether this view needs explicit handling for these UX states.'
+          note: 'Confirm whether this interactive view needs explicit handling for these UX states.'
         });
       }
     }

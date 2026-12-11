@@ -8,6 +8,8 @@ const CODE_EXTENSIONS = new Set([
 ]);
 
 const NARRATING_COMMENT = /^\s*(?:\/\/|#)\s*(?:import|export|define|create|initialize|set|get|return|check if|loop through|iterate over|increment|decrement|update the|call the)\b/i;
+const RATIONALE_WORD = /\b(?:because|since|workaround|required|avoid|otherwise|prevent|invariant|quirk|safari|windows|linux|race)\b/i;
+const DIRECTIVE_COMMENT = /^\s*(?:\/\/|#)\s*(?:@ts-|eslint-|prettier-|biome-|istanbul|c8\s|noqa|type:|region|endregion)/i;
 const PLACEHOLDER_PATTERN = /\b(?:TODO|FIXME|XXX|PLACEHOLDER)\b|throw\s+new\s+Error\(\s*['"`]not implemented/i;
 
 export function scanCodeHygiene(root, files, options = {}) {
@@ -54,13 +56,13 @@ export function scanCodeHygiene(root, files, options = {}) {
         continue;
       }
       if (trimmed.startsWith('/*')) {
-        commentLines++;
+        if (!trimmed.startsWith('/**')) commentLines++;
         if (!trimmed.includes('*/')) inBlockComment = true;
         continue;
       }
       if (trimmed.startsWith('//') || (file.endsWith('.py') && trimmed.startsWith('#'))) {
-        commentLines++;
-        if (NARRATING_COMMENT.test(trimmed)) {
+        if (!DIRECTIVE_COMMENT.test(trimmed)) commentLines++;
+        if (NARRATING_COMMENT.test(trimmed) && !RATIONALE_WORD.test(trimmed) && !DIRECTIVE_COMMENT.test(trimmed)) {
           issues.push({
             file,
             line: index + 1,
@@ -146,6 +148,9 @@ export async function runCheck(root, { only, files, base, hygiene: enableHygiene
     if (!targetFiles.length) {
       try {
         targetFiles = await gitChangedFiles(root, base);
+        if (!targetFiles.length && !base) {
+          targetFiles = await gitChangedFiles(root, 'HEAD~1');
+        }
       } catch {
         targetFiles = [];
       }

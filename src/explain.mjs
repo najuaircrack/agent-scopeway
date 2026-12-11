@@ -1,32 +1,62 @@
 import path from 'node:path';
-import { gitExec, slash } from './lib.mjs';
+import { exists, gitExec, readText, safePath, slash } from './lib.mjs';
 import { matchBlueprints } from './blueprints.mjs';
 
 function areaOf(file) {
   const parts = slash(file).split('/');
-  if (parts.length === 1) return 'root';
-  return parts[0];
+  return parts.length === 1 ? 'root' : parts[0];
 }
 
 function nodeId(label) {
-  return 'area_' + label.replace(/[^a-zA-Z0-9]/g, '_');
+  return 'n_' + label.replace(/[^a-zA-Z0-9]/g, '_');
+}
+
+function relativeImports(file, content, changedSet) {
+  const edges = [];
+  const dir = path.posix.dirname(file);
+  const pattern = /\b(?:import|export)\s+(?:[^;"'`]*?\s+from\s*)?["'](\.[^"'\r\n]+)["']/g;
+  let match;
+  while ((match = pattern.exec(content)) !== null) {
+    const resolved = path.posix.normalize(path.posix.join(dir, match[1]));
+    for (const candidate of [resolved, `${resolved}.mjs`, `${resolved}.js`, `${resolved}.ts`, `${resolved}.tsx`]) {
+      if (changedSet.has(candidate) && candidate !== file) {
+        edges.push({ from: file, to: candidate });
+        break;
+      }
+    }
+  }
+  return edges;
 }
 
 export async function generateExplain(root, { base } = {}) {
   const ref = base ?? 'HEAD';
   const nameStatus = await gitExec(root, ['diff', '--name-status', ref], { codes: [0, 128] });
+  const numstat = await gitExec(root, ['diff', '--numstat', ref], { codes: [0, 128] });
   const untracked = base ? { output: '' } : await gitExec(root, ['ls-files', '--others', '--exclude-standard']);
+
+  const stats = new Map();
+  if (numstat.exitCode === 0) {
+    for (const line of numstat.output.split(/\r?\n/).filter(Boolean)) {
+      const [added, removed, ...rest] = line.split('\t');
+      const file = slash(rest.at(-1) ?? '');
+      if (file) stats.set(file, { added: Number(added) || 0, removed: Number(removed) || 0 });
+    }
+  }
 
   const entries = [];
   if (nameStatus.exitCode === 0) {
     for (const line of nameStatus.output.split(/\r?\n/).filter(Boolean)) {
       const [status, ...rest] = line.split('\t');
       const file = slash(rest.at(-1) ?? '');
-      if (file) entries.push({ status: status[0], file });
+      if (file) {
+        const delta = stats.get(file) ?? { added: 0, removed: 0 };
+        entries.push({ status: status[0], file, ...delta });
+      }
     }
   }
   for (const line of untracked.output.split(/\r?\n/).filter(Boolean)) {
-    entries.push({ status: 'A', file: slash(line) });
+    const file = slash(line);
+    entries.push({ status: 'A', file, added: 0, removed: 0 });
   }
 
   const byArea = new Map();
@@ -37,7 +67,17 @@ export async function generateExplain(root, { base } = {}) {
   }
 
   const allFiles = entries.map(item => item.file);
+  const changedSet = new Set(allFiles);
+  const importEdges = [];
+  for (const file of allFiles) {
+    if (!/\.(?:[cm]?js|[cm]?ts|jsx|tsx)$/i.test(file)) continue;
+    if (!exists(safePath(root, file))) continue;
+    importEdges.push(...relativeImports(file, readText(root, file), changedSet));
+  }
+
   const matchedBlueprints = allFiles.length ? matchBlueprints(root, allFiles).matches : [];
+  const totalAdded = entries.reduce((sum, item) => sum + item.added, 0);
+  const totalRemoved = entries.reduce((sum, item) => sum + item.removed, 0);
 
   const areas = [...byArea.entries()].map(([name, items]) => ({
     area: name,
@@ -45,16 +85,15 @@ export async function generateExplain(root, { base } = {}) {
     files: items
   }));
 
-  const mermaidLines = ['flowchart LR', '    Change["Current Change"]'];
-  for (const group of areas) {
-    const id = nodeId(group.area);
-    mermaidLines.push(`    Change --> ${id}["${group.area} (${group.count} file${group.count === 1 ? '' : 's'})"]`);
-  }
-  if (matchedBlueprints.length) {
-    mermaidLines.push('    BP["Matched Blueprints"]');
-    for (const bp of matchedBlueprints) {
-      const id = nodeId('bp_' + bp.id);
-      mermaidLines.push(`    BP --> ${id}["${bp.title}"]`);
+  const mermaidLines = ['flowchart LR'];
+  if (importEdges.length > 0 && importEdges.length <= 20) {
+    for (const edge of importEdges) {
+      mermaidLines.push(`    ${nodeId(edge.from)}["${edge.from}"] --> ${nodeId(edge.to)}["${edge.to}"]`);
+    }
+  } else {
+    mermaidLines.push('    Change["Current Change"]');
+    for (const group of areas) {
+      mermaidLines.push(`    Change --> ${nodeId(group.area)}["${group.area} (${group.count} file${group.count === 1 ? '' : 's'})"]`);
     }
   }
 
@@ -63,14 +102,18 @@ export async function generateExplain(root, { base } = {}) {
     '',
     entries.length === 0
       ? 'No uncommitted changes found (pass `--base <commit>` to explain a committed range).'
-      : `Changed **${entries.length}** file${entries.length === 1 ? '' : 's'} across **${areas.length}** area${areas.length === 1 ? '' : 's'}:`,
+      : `Changed **${entries.length}** file${entries.length === 1 ? '' : 's'} across **${areas.length}** area${areas.length === 1 ? '' : 's'} (\`+${totalAdded} / -${totalRemoved}\`):`,
     ''
   ];
 
   if (entries.length > 0) {
     markdownLines.push('```mermaid', ...mermaidLines, '```', '');
     for (const group of areas) {
-      markdownLines.push(`- **${group.area}/**: ${group.files.map(f => `\`${path.posix.basename(f.file)}\` (${f.status})`).join(', ')}`);
+      markdownLines.push(
+        `- **${group.area}/**: ${group.files
+          .map(f => `\`${path.posix.basename(f.file)}\` (${f.status}${f.added || f.removed ? `, +${f.added}/-${f.removed}` : ''})`)
+          .join(', ')}`
+      );
     }
     markdownLines.push('');
   }
@@ -83,18 +126,15 @@ export async function generateExplain(root, { base } = {}) {
     markdownLines.push('');
   }
 
-  markdownLines.push(
-    '### Next Steps',
-    '- Run `scopeway check` to verify tests and code hygiene.',
-    '- Review any critical decisions with the user before merging.'
-  );
-
   return {
     schemaVersion: 2,
     kind: 'explain-summary',
     base: ref,
     totalFiles: entries.length,
+    totalAdded,
+    totalRemoved,
     areas,
+    importEdges,
     blueprints: matchedBlueprints.map(bp => bp.id),
     mermaid: mermaidLines.join('\n'),
     markdown: markdownLines.join('\n') + '\n'

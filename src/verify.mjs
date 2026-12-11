@@ -62,7 +62,13 @@ export function parseJunitXml(xmlText, contract) {
     const body = match[2] ?? '';
     const nameMatch = /\bname="([^"]+)"/.exec(attrs);
     if (!nameMatch) continue;
-    const name = nameMatch[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+    const name = nameMatch[1]
+      .replaceAll('&quot;', '"')
+      .replaceAll('&apos;', "'")
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&');
     const fileMatch = /\bfile="([^"]+)"/.exec(attrs);
     const file = fileMatch ? slash(fileMatch[1]) : null;
     let status = 'passed';
