@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "source": "README.md#core-workflow",
+  "source": "README.md#what-it-does",
   "requirements": [
     {
       "id": "blueprint-match",
@@ -23,7 +23,7 @@
       "requirement": "UX check catches banned UI patterns, allows HTML placeholder attributes, and warns on missing states.",
       "test": {
         "file": "tests/scopeway.test.mjs",
-        "name": "ux check catches banned UI patterns, allows HTML placeholder attributes, and warns on missing states"
+        "name": "ux check catches banned UI patterns, allows HTML placeholders, and warns on missing states"
       }
     },
     {
