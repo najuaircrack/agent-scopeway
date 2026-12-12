@@ -1,0 +1,47 @@
+name: Scopeway quality
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify current merge revision
+        run: |
+          mkdir -p .work
+          node bin/scopeway.mjs verify run > .work/receipt.json
+          echo "DIGEST=$(node -p "require('./.work/receipt.json').sha256")" >> "$GITHUB_ENV"
+      - name: Publish quality report
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p .work
+          status=0
+          node bin/scopeway.mjs report --strict --base "$BASE" --sha256 "${DIGEST:-missing}" > .work/quality.md || status=$?
+          if [ ! -s .work/quality.md ]; then
+            echo 'Scopeway could not finish. See the job log.' > .work/quality.md
+            status=1
+          fi
+          cat .work/quality.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scopeway-quality
+          include-hidden-files: true
+          path: |
+            .work/quality.md
+            .work/visual/*.png
+          retention-days: 7

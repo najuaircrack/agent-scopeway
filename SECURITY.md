@@ -8,7 +8,9 @@ Verification runs committed tests and optional external runner commands from a d
 
 - **No implicit shells:** Subprocess execution uses `child_process.spawn` with `shell: false`.
 - **Repository-scoped paths:** File reads and writes reject absolute paths, `..` traversal, Windows reserved device names, and symlinks via `safePath`.
-- **Zero runtime dependencies:** Only Node.js built-in modules are used at runtime.
+- **Optional visual tooling** loads pngjs and Playwright from the selected project. Only use trusted projects and URLs.
+- **Evidence integrity** uses SHA-256. Preserve an independent expected digest to detect replacement. A local hash alone cannot establish authorship.
+- **MCP** exposes read-only tools, including blueprint examples that may contain private code. Connect trusted clients only.
 
 ## Reporting a Vulnerability
 

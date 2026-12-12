@@ -72,7 +72,10 @@ async function inCommitCheckout(root, revision, callback) {
     await gitExec(root, ['worktree', 'add', '--detach', '--quiet', checkout, revision], { timeoutMs: 180000 });
     registered = true;
     const project = prefix ? safePath(checkout, prefix, { allowMissing: false }) : checkout;
-    return await callback(project);
+    const result = await callback(project);
+    assert(await gitHead(project) === revision && await gitIsClean(project),
+      'Test runner changed tracked files or HEAD in the verification checkout.');
+    return result;
   } finally {
     try {
       if (registered) await gitExec(root, ['worktree', 'remove', '--force', checkout], { timeoutMs: 180000 });
@@ -97,7 +100,7 @@ async function runNodeTests(root, contract) {
   });
   assert(run.exitCode === 0 && !run.timedOut && !run.truncated,
     'Node test runner failed: ' + (run.errorOutput.trim() || run.output.trim() || 'no complete result'));
-  return { result: JSON.parse(run.output), elapsedMs: run.elapsedMs };
+  return { result: JSON.parse(run.output), elapsedMs: run.elapsedMs, reportSha256: digest(run.output) };
 }
 
 async function runExternalTests(root, contract, { report, parse, runnerCommand }) {
@@ -110,7 +113,7 @@ async function runExternalTests(root, contract, { report, parse, runnerCommand }
     : exists(reportFile) ? readText(root, report, 16 * 1024 * 1024) : '';
   const result = parse(reportText, contract, { root });
   result.suitePassed = result.suitePassed && run.exitCode === 0 && !run.timedOut;
-  return { result, elapsedMs: run.elapsedMs };
+  return { result, elapsedMs: run.elapsedMs, reportSha256: digest(reportText) };
 }
 
 export async function runVerification(root, {
@@ -131,7 +134,8 @@ export async function runVerification(root, {
 
   let execution;
   if (provenance === 'external-import') {
-    execution = { result: parse(readText(root, report, 16 * 1024 * 1024), contract, { root }), elapsedMs: 0 };
+    const text = readText(root, report, 16 * 1024 * 1024);
+    execution = { result: parse(text, contract, { root }), elapsedMs: 0, reportSha256: digest(text) };
   } else {
     execution = await inCommitCheckout(root, revision, async checkout => {
       const committed = readText(checkout, contractPath);
@@ -150,10 +154,13 @@ export async function runVerification(root, {
     revision,
     contractSha256,
     node: process.version,
+    reportSha256: execution.reportSha256,
+    commandSha256: digest(JSON.stringify(report ? runnerCommand : ['node:test', contract.requirements.map(r => r.test)])),
     elapsedMs: execution.elapsedMs,
     recordedAt: new Date().toISOString(),
     result: execution.result
   };
+  evidence.payloadSha256 = digest(JSON.stringify(evidence));
   writeAtomic(root, out, evidence);
   return {
     schemaVersion: 2,
@@ -161,6 +168,7 @@ export async function runVerification(root, {
     provenance,
     revision,
     evidence: out,
+    sha256: evidence.payloadSha256,
     suitePassed: evidence.result.suitePassed
   };
 }
@@ -193,7 +201,7 @@ const NEXT_ACTIONS = {
   ambiguous: 'Give this test a unique name in its file.'
 };
 
-export async function checkVerification(root, { contract: contractPath = DEFAULT_CONTRACT, evidence: evidencePath = DEFAULT_EVIDENCE, base } = {}) {
+export async function checkVerification(root, { contract: contractPath = DEFAULT_CONTRACT, evidence: evidencePath = DEFAULT_EVIDENCE, base, sha256 } = {}) {
   assert(
     exists(safePath(root, contractPath)),
     `Missing acceptance contract "${contractPath}". Create ${contractPath} with schemaVersion: 2 and requirements before running verify.`
@@ -210,9 +218,13 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
     evidence = readJson(root, evidencePath);
   }
 
+  if (sha256 !== undefined) assert(typeof sha256 === 'string' && /^[a-f0-9]{64}$/.test(sha256), 'Expected a SHA-256 hex digest');
+  const { payloadSha256, ...payload } = evidence ?? {};
+  const integrity = Boolean(payloadSha256 && payloadSha256 === digest(JSON.stringify(payload)) &&
+    (sha256 === undefined || sha256 === payloadSha256));
   const stale = Boolean(
     evidence &&
-      (!clean || evidence.revision !== revision || evidence.contractSha256 !== contractSha256)
+      (!integrity || !clean || evidence.revision !== revision || evidence.contractSha256 !== contractSha256)
   );
 
   const resultMap = new Map();
@@ -237,7 +249,7 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
   });
 
   const provenance = evidence?.provenance ?? null;
-  const verifiedSource = evidence?.schemaVersion === 2 && provenance === 'commit-checkout' && ['node:test', 'junit-xml', 'tap'].includes(evidence.runner);
+  const verifiedSource = integrity && evidence?.schemaVersion === 2 && provenance === 'commit-checkout' && ['node:test', 'junit-xml', 'tap'].includes(evidence.runner);
   const suitePassed = evidence && !stale ? evidence.result?.suitePassed === true : null;
   const passed = verifiedSource && suitePassed === true && requirements.every(row => row.status === 'passed');
 
@@ -250,6 +262,8 @@ export async function checkVerification(root, { contract: contractPath = DEFAULT
     runner: evidence?.runner ?? null,
     provenance,
     verifiedSource,
+    integrity,
+    sha256: payloadSha256 ?? null,
     contractSha256,
     source: contract.source,
     changes,
@@ -280,7 +294,9 @@ export function formatVerificationMarkdown(report) {
     lines.push(parts.length ? `Contract diff vs \`${report.changes.base.slice(0, 12)}\`: ${parts.join(' | ')}` : `No contract changes vs \`${report.changes.base.slice(0, 12)}\`.`, '');
   }
   if (!report.clean) lines.push('> Working tree has uncommitted changes; re-run on a clean commit.', '');
-  if (report.evidence && report.verifiedSource === false) {
+  if (report.evidence && report.integrity === false) {
+    lines.push('> Evidence digest missing or mismatched. Run verification again and check the trusted digest.', '');
+  } else if (report.evidence && report.verifiedSource === false) {
     lines.push('> This receipt has no commit-checkout run. Use `verify run` or pass a runner after `--` to record fresh evidence.', '');
   }
   lines.push('| Requirement | Status | Test | Next Action |', '| --- | --- | --- | --- |');

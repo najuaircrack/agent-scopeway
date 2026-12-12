@@ -23,6 +23,19 @@ Your agent will install Scopeway, detect your test and lint scripts, add starter
 
 ---
 
+## Try the new workflows
+
+| Goal | Command |
+| --- | --- |
+| Preview conventions from tracked code | `npx scopeway blueprint extract` |
+| Connect a read-only agent client | `npx scopeway mcp` |
+| Plan 30 paired coding tasks without calling a model | `npx scopeway bench plan` |
+| Inspect saved context estimates | `npx scopeway analytics` |
+| Compare screenshots with approved PNGs | `npx scopeway visual check` |
+| Review a branch against its base | `npx scopeway report --base origin/main --strict` |
+
+See the [workflow guide](docs/workflows.md) for receipt pinning, MCP setup, measured token usage and cost, custom benchmarks, optional browser dependencies and automatic PR reports.
+
 ## Live Codex A/B Comparison
 
 The A/B benchmark gives Codex the same invoice API and React task in two temporary repositories. One receives Scopeway reference blueprints. The grader exercises authorization, validation, and persistence, then renders the React panel and tests its states and buttons. Hygiene and UX scanner results appear alongside the behavioral score.
@@ -102,7 +115,7 @@ When asked to install **Agent Scopeway** in a repository (requires Node.js `>=22
 | `npx scopeway check [--only <cmd>] [--file <path>] [--no-hygiene] [--strict]` | Run configured checks and scan changed files for hygiene issues. |
 | `npx scopeway ux init \| check [--file <path>] [--strict]` | Create or check `.scopeway/ux.json` against changed UI files. |
 | `npx scopeway verify run [contract] [--junit <xml> \| --tap <tap>] [-- <command...>]` | Run Node tests or an external runner in a disposable checkout and record evidence. Passing an existing report by itself records a diagnostic import. |
-| `npx scopeway verify check [contract] [evidence] [--base <sha>] [--format markdown] [--require]` | Validate evidence against `HEAD` and print a PR Markdown table. |
+| `npx scopeway verify check [contract] [evidence] [--base <sha>] [--format markdown] [--sha256 <digest>] [--require]` | Validate evidence against `HEAD` and print a PR Markdown table. |
 | `npx scopeway explain [--base <ref>] [--json]` | Generate a Markdown + Mermaid summary of changed files and imports. |
 | `npx scopeway run [--max-lines <n>] -- <command...>` | Run a noisy command, return only errors/summary, and save full output to `.work/last-run.log`. |
 | `npx scopeway search <query> [--file <path>] [--limit <n>]` | Zero-dependency BM25 snippet search over saved logs or large files. |

@@ -97,7 +97,7 @@ export function writeAtomic(root, relative, value) {
   const temporary = `${target}.${crypto.randomUUID()}.tmp`;
   const descriptor = fs.openSync(temporary, 'wx', 0o600);
   try {
-    fs.writeFileSync(descriptor, typeof value === 'string' ? value : json(value));
+    fs.writeFileSync(descriptor, typeof value === 'string' || Buffer.isBuffer(value) ? value : json(value));
     fs.fsyncSync(descriptor);
   } finally {
     fs.closeSync(descriptor);
@@ -142,6 +142,7 @@ export function matchesGlob(filePath, pattern) {
 const BOOLEAN_FLAGS = new Set([
   'json',
   'dry-run',
+  'write',
   'help',
   'version',
   'all',

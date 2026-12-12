@@ -97,6 +97,70 @@
         "file": "tests/regressions.test.mjs",
         "name": "strict hygiene and UX catch inline comments and short interactive views"
       }
+    },
+    {
+      "id": "evidence-integrity",
+      "requirement": "Verification detects modified receipts, wrong pins and tracked edits during tests.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "verification detects modified receipts, wrong pins and tracked edits during tests"
+      }
+    },
+    {
+      "id": "blueprint-extraction",
+      "requirement": "Extraction previews tracked conventions and preserves edited blueprints.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "extraction previews tracked conventions and preserves edited blueprints"
+      }
+    },
+    {
+      "id": "cost-analytics",
+      "requirement": "Analytics separates token estimates and metered cached usage.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "analytics separates token estimates and metered cached usage"
+      }
+    },
+    {
+      "id": "mcp-stdio",
+      "requirement": "MCP stdio negotiates tools and rejects unsafe arguments without executing commands.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "MCP stdio negotiates tools and rejects unsafe arguments without executing commands"
+      }
+    },
+    {
+      "id": "visual-diff",
+      "requirement": "Visual comparisons flag changed pixels and dimensions with explicit tolerance.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "visual comparisons flag changed pixels and dimensions with explicit tolerance"
+      }
+    },
+    {
+      "id": "quality-report",
+      "requirement": "Quality reports include changed files and fail on missing evidence or failed commands.",
+      "test": {
+        "file": "tests/features.test.mjs",
+        "name": "quality reports include changed files and fail on missing evidence or failed commands"
+      }
+    },
+    {
+      "id": "experiment-plan",
+      "requirement": "Benchmark plans reproducible trials and groups uncertainty by task.",
+      "test": {
+        "file": "tests/benchmark.test.mjs",
+        "name": "benchmark plans reproducible trials and groups uncertainty by task"
+      }
+    },
+    {
+      "id": "experiment-runs",
+      "requirement": "Paired benchmark isolates arms and scores executed solutions with usage.",
+      "test": {
+        "file": "tests/benchmark.test.mjs",
+        "name": "paired benchmark isolates arms and scores executed solutions with usage"
+      }
     }
   ]
 }

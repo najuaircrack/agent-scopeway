@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { recordCompaction } from './analytics.mjs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline';
@@ -105,7 +106,9 @@ export async function runCompact(root, commandArgs, { maxLines = 40, out = '.wor
     const collector = collectSummary(maxLines);
     for await (const line of logLines(temporary)) collector.add(line);
     const summary = collector.finish();
+    const rawBytes = fs.statSync(temporary).size;
     replaceFile(temporary, target);
+    const usage = recordCompaction(root, rawBytes, Buffer.byteLength(summary.lines.join('\n')));
     return {
       schemaVersion: 2,
       kind: 'compact-run',
@@ -119,6 +122,7 @@ export async function runCompact(root, commandArgs, { maxLines = 40, out = '.wor
       shownLines: summary.shownLines,
       omittedLines: summary.omittedLines,
       logFile: out,
+      usage,
       ...(summary.omittedLines > 0 ? { hint: 'Use scopeway search "<query>" --file ' + out + ' to inspect omitted lines.' } : {}),
       output: summary.lines
     };

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Verify checkout cleanliness after execution, record runner and report digests and optionally pin the expected receipt. Regenerate old receipts.
+- Add seeded paired benchmarks with 30 tasks, per-model comparisons, token counts and optional cost estimates.
+- Preview local blueprints, expose read-only MCP tools and measure log compaction.
+- Compare PNGs and Chromium screenshots and publish quality reports in GitHub Actions.
+
 ## 0.2.0
 
 Redesigned Agent Scopeway into a zero-dependency CLI focused on four workflows:

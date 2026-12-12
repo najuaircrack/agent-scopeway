@@ -19,6 +19,7 @@ Commands:
   blueprint match --file <path>
   blueprint add --id <id> --title <title> --files <glob1,glob2> [--example <path>] [--why <text>] [--rules <r1;r2>] [--avoid <a1;a2>]
   blueprint add <spec.json | ->
+  blueprint extract [--glob <pattern>] [--min 2] [--write]
   blueprint remove <id>
       Save or install research-backed reference implementations and conventions.
 
@@ -26,7 +27,7 @@ Commands:
       Run configured tests/linters plus code-hygiene checks on changed files.
 
   verify run [contract.json] [--out .work/acceptance-evidence.json] [--junit <xml> | --tap <tap>] [-- <test command...>]
-  verify check [contract.json] [evidence.json] [--base <sha>] [--format markdown] [--require]
+  verify check [contract.json] [evidence.json] [--base <sha>] [--format markdown] [--sha256 <digest>] [--require]
       Verify a clean checkout of the current commit. Use --tap - to read a fresh runner's stdout.
 
   ux init [--force]
@@ -41,6 +42,17 @@ Commands:
 
   search <query> [--file .work/last-run.log] [--limit <n>] [--chunk-lines <n>]
       BM25 snippet search over saved logs or large files so raw dumps stay out of context.
+
+  mcp
+      Serve read-only MCP tools on standard input and output.
+  analytics [--file <events.jsonl> [--baseline <events.jsonl>]] [--rates <prices.json>]
+      Summarize compact log estimates or compare recorded Codex usage.
+  bench [plan | run] [--suite <tasks.json>] [--models <a,b>] [--repeats 3] [--seed 42] [--rates <prices.json>]
+      Preview paired trials. Only bench run invokes Codex and executes generated code.
+  visual [check | update] [--config .scopeway/visual.json]
+      Compare screenshots or explicitly approve new baselines.
+  report [--base <ref>] [--strict] [--sha256 <digest>] [--json]
+      Run quality checks and summarize results for a pull request.
 
   version | help
 `;
@@ -114,6 +126,11 @@ export async function run(args, io = {}) {
             ...(flags.author ? { author: flags.author } : {})
           };
       result = bp.addBlueprint(root, spec);
+    } else if (subcommand === 'extract') {
+      const { extractBlueprints } = await import('./extract.mjs');
+      result = await extractBlueprints(root, {
+        pattern: flags.glob, minimum: Number(flags.min ?? 2), write: flags.write === true && !flags['dry-run']
+      });
     } else if (subcommand === 'remove') {
       assert(rest[0], 'Blueprint id is required');
       result = bp.removeBlueprint(root, rest[0]);
@@ -146,6 +163,7 @@ export async function run(args, io = {}) {
       result = await verify.checkVerification(root, {
         contract: rest[0],
         evidence: rest[1],
+        sha256: flags.sha256,
         base: typeof flags.base === 'string' ? flags.base : undefined
       });
       if (flags.require && !result.passed) process.exitCode = 1;
@@ -169,6 +187,34 @@ export async function run(args, io = {}) {
       if (!result.passed) process.exitCode = 1;
     } else {
       throw new Error(`Unknown ux subcommand: ${subcommand}`);
+    }
+  } else if (command === 'mcp') {
+    const { serve } = await import('./mcp.mjs');
+    return serve(root, manifest.version, write);
+  } else if (command === 'analytics') {
+    const { analytics } = await import('./analytics.mjs');
+    result = analytics(root, { file: flags.file, baseline: flags.baseline, rates: flags.rates });
+  } else if (command === 'bench') {
+    assert(!subcommand || ['plan', 'run'].includes(subcommand), 'Expected bench plan or bench run');
+    const { benchmark } = await import('./benchmark.mjs');
+    result = await benchmark(root, {
+      suite: flags.suite, models: flags.models === undefined ? undefined : splitList(flags.models),
+      repeats: Number(flags.repeats ?? 3), seed: Number(flags.seed ?? 42),
+      rates: flags.rates, dryRun: subcommand !== 'run' || Boolean(flags['dry-run'])
+    });
+    if (result.complete === false) process.exitCode = 1;
+  } else if (command === 'visual') {
+    assert(!subcommand || ['check', 'update'].includes(subcommand), 'Expected visual check or visual update');
+    const { visual } = await import('./visual.mjs');
+    result = await visual(root, { config: flags.config, update: subcommand === 'update' });
+    if (!result.passed) process.exitCode = 1;
+  } else if (command === 'report') {
+    const { qualityReport } = await import('./report.mjs');
+    result = await qualityReport(root, { base: flags.base, strict: Boolean(flags.strict), sha256: flags.sha256 });
+    if (!result.passed) process.exitCode = 1;
+    if (!flags.json) {
+      write(result.markdown);
+      return result;
     }
   } else if (command === 'explain') {
     const { generateExplain } = await import('./explain.mjs');

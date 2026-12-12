@@ -37,6 +37,8 @@
     "bench:ab": "node bench/live-ab.mjs"
   },
   "files": [
+    "bench/tasks.json",
+    "docs/workflows.md",
     "bin",
     "src",
     "presets",
